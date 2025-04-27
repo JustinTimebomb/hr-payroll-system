@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}QCB Mfg. Corp.{% endblock %}</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="{% static 'ui/images/LOGO.jpg' %}" alt="CompanyLogo" class="logo">
+                <h2>QCB MFg. Corp.</h2>
+            </div>
+            <ul class="sidebar-links">
+                <h4>
+                    <span>Main Menu</span>
+                    <div class="menu-separator"></div>
+                </h4>
+                <li>
+                    <a href="{% url 'dashboard' %}">
+                        <span class="material-symbols-outlined"> dashboard </span>Dashboard</a>
+                </li>
+                <li>
+                    <a href="{% url 'add_employees' %}"><span class="material-symbols-outlined"> person_add </span>Manage Employee</a>
+                </li>
+                <li>
+                    <a href="{% url 'attendance' %}"><span class="material-symbols-outlined"> how_to_reg </span>Attendance</a>
+                </li>
+                <li>
+                    <a href="{% url 'payroll_computations' %}"><span class="material-symbols-outlined"> calculate </span>Payroll Computations</a>
+                </li>
+                <li>
+                    <a href="{% url 'reports' %}"><span class="material-symbols-outlined"> description </span>Reports Generated</a>
+                </li>
+                <h4>
+                    <span>Account</span>
+                    <div class="menu-separator"></div>
+                </h4>
+                <li>
+                    <a href="{% url 'user_profile' %}"><span class="material-symbols-outlined"> person </span>User Profile</a>
+                </li>
+                <li>
+                    <a href="{% url 'logout' %}"><span class="material-symbols-outlined"> logout </span>Logout</a>
+                </li>
+            </ul>
+            <div class="user-account">
+                <div class="user-profile">
+                    <img src="{% static 'ui/images/profile-img.jpg' %}" alt="Profile Image" id="dashboard-profile-img">
+                    <div class="user-detail">
+                        <h3 id="profile-name">{{ user.first_name }} {{ user.last_name }}</h3>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

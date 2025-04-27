@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Computations</title>
+    <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="{% static 'ui/css/payroll_computations.css' %}">
+    <link rel="stylesheet" href="{% static 'ui/css/payroll_computations.css' %}">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="{% static 'ui/images/LOGO.jpg' %}" alt="CompanyLogo" class="logo">
+                <h2>QCB MFg. Corp.</h2>
+            </div>
+            <ul class="sidebar-links">
+                <h4>
+                    <span>Main Menu</span>
+                    <div class="menu-separator"></div>
+                  </h4>
+                  <li>
+                    <a href="{% url 'dashboard' %}">
+                      <span class="material-symbols-outlined"> dashboard </span>Dashboard</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'add_employees' %}"><span class="material-symbols-outlined"> person_add </span>Manage Employee</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'attendance' %}"><span class="material-symbols-outlined"> how_to_reg </span>Attendance</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'payroll_computations' %}"><span class="material-symbols-outlined"> calculate </span>Payroll Computations</a>
+                  </li>
+
+                  <li>
+                    <a href="{% url 'reports' %}"><span class="material-symbols-outlined"> description </span>Reports Generated</a>
+                  </li>
+                  <h4>
+                    <span>Account</span>
+                    <div class="menu-separator"></div>
+                  </h4>
+                  <li>
+                    <a href="{% url 'user_profile' %}"><span class="material-symbols-outlined"> person </span>User Profile</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'logout' %}"><span class="material-symbols-outlined"> logout </span>Logout</a>
+                  </li>
+            </ul>
+            <div class="user-account">
+                <div class="user-profile">
+                    <img src="{% static 'ui/images/profile-img.jpg' %}" alt="Profile Image" id="dashboard-profile-img">
+                    <div class="user-detail">
+                      <h3 id="profile-name">{{ user.first_name }} {{ user.last_name }}</h3>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    <div class="main-content">
+        <h1>Payroll Management System</h1>
+        <h2>Payroll Computations</h2>
+      
+        <table>
+          <thead>
+            <tr>
+              <th>Contribution</th>
+              <th>Employee Share</th>
+              <th>Employer Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SSS</td>
+              <td>30%</td>
+              <td>70%</td>
+            </tr>
+            <tr>
+              <td>Phil-Health</td>
+              <td>2.5%</td>
+              <td>2.5%</td>
+            </tr>
+            <tr>
+              <td>Pag-IBIG</td>
+              <td>100PHP</td>
+              <td>100PHP</td>
+            </tr>
+          </tbody>
+        </table>
+      
+        <label for="payroll-frequency">Select Payroll Frequency:</label>
+        <select id="payroll-frequency" name="payroll-frequency">
+          <option>Weekly (Every Friday)</option>
+          <option>Monthly (15th & 30th)</option>
+        </select>
+        <button type="submit" class="submit-btn">Generate Payslip</button>
+      </div>
+      <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            loadDashboardProfileData();
+        });
+    
+        function loadDashboardProfileData() {
+            const profileImage = localStorage.getItem('profile_image');
+            if (profileImage) {
+                document.getElementById('dashboard-profile-img').src = profileImage;
+            }
+    
+            const firstName = localStorage.getItem('first_name');
+            const lastName = localStorage.getItem('last_name');
+            if (firstName && lastName) {
+                document.getElementById('dashboard-profile-name').innerText = `${firstName} ${lastName}`;
+            }
+        }
+        </script>
+</body>
+</html>

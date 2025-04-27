@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="{% static 'ui/css/user_profile.css' %}">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="{% static 'ui/images/LOGO.jpg' %}" alt="CompanyLogo" class="logo">
+                <h2>QCB MFg. Corp.</h2>
+            </div>
+            <ul class="sidebar-links">
+                <h4>
+                    <span>Main Menu</span>
+                    <div class="menu-separator"></div>
+                </h4>
+                <li>
+                    <a href="{% url 'dashboard' %}">
+                        <span class="material-symbols-outlined"> dashboard </span>Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'add_employees' %}">
+                        <span class="material-symbols-outlined"> person_add </span>Manage Employee
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'attendance' %}">
+                        <span class="material-symbols-outlined"> how_to_reg </span>Attendance
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'payroll_computations' %}">
+                        <span class="material-symbols-outlined"> calculate </span>Salary Computations
+                    </a>
+                </li>
+                <h4>
+                    <span>Account</span>
+                    <div class="menu-separator"></div>
+                </h4>
+                <li>
+                    <a href="{% url 'user_profile' %}">
+                        <span class="material-symbols-outlined"> person </span>User Profile
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'logout' %}">
+                        <span class="material-symbols-outlined"> logout </span>Logout
+                    </a>
+                </li>
+            </ul>
+            <div class="user-account">
+                <div class="user-profile">
+                    <img src="{% static 'ui/images/profile-img.jpg' %}" alt="Profile Image" id="profile-img">
+                    <div class="user-detail">
+                        <h3 id="profile-name">{{ user.first_name }} {{ user.last_name }}</h3>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    <div class="main-content">
+        <h1>Payroll Management System</h1>
+        <h2>User Profile</h2>
+        <div class="profile-card">
+            <div class="profile-header">
+                <img src="{% static 'ui/images/profile-img.jpg' %}" alt="Profile Image" class="profile-img" id="profile-img-header">
+                <div class="profile-info">
+                    <h3 id="profile-name-header">{{ user.first_name }} {{ user.last_name }}</h3>
+                    <input type="file" id="profile-image" accept="image/*" style="display: none;" onchange="uploadProfileImage(event)">
+                    <button type="button" id="change-profile-image-btn" onclick="document.getElementById('profile-image').click()" style="display: none;">Change Profile Image</button>
+                    <form id="edit-profile-form" action="{% url 'edit_profile' %}" method="post" style="display: none;">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="first_name">First Name:</label>
+                            <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name">Last Name:</label>
+                            <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}">
+                        </div>
+                    </form>
+                </div>
+                <div class="profile-actions">
+                    <button class="export-btn" id="export-btn">Export Data</button>
+                    <button class="edit-btn" id="edit-btn" onclick="editProfile()">Edit Profile</button>
+                    <button type="button" class="save-btn" id="save-btn" onclick="saveProfile()" style="display: none;">Save</button>
+                    <button type="button" class="cancel-btn" id="cancel-btn" onclick="cancelEdit()" style="display: none;">Cancel</button>
+                </div>
+            </div>
+            <div class="profile-details">
+                <div class="section" id="basic-info">
+                    <h3>Basic Info <button class="edit-section-btn" onclick="editSection('basic-info')">Edit</button></h3>
+                    <div class="section-content">
+                        <p><strong>First Name:</strong> <span id="first_name-text">{{ user.first_name1 }}</span></p>
+                        <p><strong>Last Name:</strong> <span id="last_name-text">{{ user.last_name2 }}</span></p>
+                        <p><strong>Gender:</strong> <span id="gender-text">{{ user.gender }}</span></p>
+                        <p><strong>Position:</strong> <span id="position-text">{{ user.position }}</span></p>
+                        <p><strong>Date of Birth:</strong> <span id="dob-text">{{ user.dob }}</span></p>
+                        <p><strong>Contact Number:</strong> <span id="contact_number-text">{{ user.contact_number }}</span></p>
+                    </div>
+                </div>
+                <div class="section" id="personal-info">
+                    <h3>Personal Info <button class="edit-section-btn" onclick="editSection('personal-info')">Edit</button></h3>
+                    <div class="section-content">
+                        <p><strong>Blood Type:</strong> <span id="blood_type-text">{{ user.blood_type }}</span></p>
+                        <p><strong>Marital Status:</strong> <span id="marital_status-text">{{ user.marital_status }}</span></p>
+                        <p><strong>Place of Birth:</strong> <span id="place_of_birth-text">{{ user.place_of_birth }}</span></p>
+                        <p><strong>Email Account:</strong> <span id="email-text">{{ user.email }}</span></p>
+                        <p><strong>Bank Name:</strong> <span id="bank_name-text">{{ user.bank_name }}</span></p>
+                        <p><strong>Bank Account No:</strong> <span id="bank_account_no-text">{{ user.bank_account_no }}</span></p>
+                    </div>
+                </div>
+                <div class="section" id="address">
+                    <h3>Address <button class="edit-section-btn" onclick="editSection('address')">Edit</button></h3>
+                    <div class="section-content">
+                        <p><strong>Current Address:</strong> <span id="current_address-text">{{ user.current_address }}</span></p>
+                        <p><strong>Permanent Address:</strong> <span id="permanent_address-text">{{ user.permanent_address }}</span></p>
+                        <p><strong>Provincial Address:</strong> <span id="provincial_address-text">{{ user.provincial_address }}</span></p>
+                    </div>
+                </div>
+                <div class="section" id="household-members">
+                    <h3>Household Members <button class="edit-section-btn" onclick="editSection('household-members')">Edit</button></h3>
+                    <div class="section-content">
+                        <p><strong>Father Name:</strong> <span id="father_name-text">{{ user.father_name }}</span></p>
+                        <p><strong>Mobile No:</strong> <span id="father_mobile-text">{{ user.father_mobile }}</span></p>
+                        <p><strong>Mother Name:</strong> <span id="mother_name-text">{{ user.mother_name }}</span></p>
+                        <p><strong>Mobile No:</strong> <span id="mother_mobile-text">{{ user.mother_mobile }}</span></p>
+                    </div>
+                </div>
+                <div class="section" id="educational-details">
+                    <h3>Educational Details <button class="edit-section-btn" onclick="editSection('educational-details')">Edit</button></h3>
+                    <div class="section-content">
+                        <p><strong>High School:</strong> <span id="high_school-text">{{ user.high_school }}</span></p>
+                        <p><strong>Year:</strong> <span id="high_school_year-text">{{ user.high_school_year }}</span></p>
+                        <p><strong>College:</strong> <span id="college-text">{{ user.college }}</span></p>
+                        <p><strong>Year:</strong> <span id="college_year-text">{{ user.college_year }}</span></p>
+                    </div>
+                </div>
+                <div class="section" id="experience-details">
+                    <h3>Experience Details <button class="edit-section-btn" onclick="editSection('experience-details')">Edit</button></h3>
+                    <div class="section-content">
+                        <p><strong>Company Name:</strong> <span id="company_name_1-text">{{ user.company_name_1 }}</span></p>
+                        <p><strong>Position:</strong> <span id="position_1-text">{{ user.position_1 }}</span></p>
+                        <p><strong>Company Name:</strong> <span id="company_name_2-text">{{ user.company_name_2 }}</span></p>
+                        <p><strong>Position:</strong> <span id="position_2-text">{{ user.position_2 }}</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+        loadProfileData();
+        loadProfileImage();
+    });
+
+    function uploadProfileImage(event) {
+        const file = event.target.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const profileImage = e.target.result;
+            localStorage.setItem('profile_image', profileImage);
+            document.getElementById('profile-img').src = profileImage;
+            document.getElementById('profile-img-header').src = profileImage;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function loadProfileImage() {
+        const profileImage = localStorage.getItem('profile_image');
+        if (profileImage) {
+            document.getElementById('profile-img').src = profileImage;
+            document.getElementById('profile-img-header').src = profileImage;
+        }
+    }
+
+    function editSection(sectionId) {
+        const section = document.getElementById(sectionId);
+        const content = section.querySelector('.section-content');
+        const editButton = section.querySelector('.edit-section-btn');
+
+        const inputs = Array.from(content.querySelectorAll('p')).map(p => {
+            const label = p.querySelector('strong').innerText;
+            const value = p.querySelector('span').innerText || '';
+            const id = p.querySelector('span').id.replace('-text', '');
+            return `<p><strong>${label}</strong> <input type="text" id="${id}" value="${value}"></p>`;
+        }).join('');
+
+        content.innerHTML = inputs;
+        editButton.innerText = 'Save';
+        editButton.onclick = () => saveSection(sectionId);
+    }
+
+    function saveSection(sectionId) {
+        const section = document.getElementById(sectionId);
+        const content = section.querySelector('.section-content');
+        const editButton = section.querySelector('.edit-section-btn');
+
+        const inputs = content.querySelectorAll('input');
+        const updatedContent = Array.from(inputs).map(input => {
+            const label = input.previousElementSibling.innerText;
+            const value = input.value;
+            const id = input.id;
+            localStorage.setItem(id, value);
+            return `<p><strong>${label}</strong> <span id="${id}-text">${value}</span></p>`;
+        }).join('');
+
+        content.innerHTML = updatedContent;
+        editButton.innerText = 'Edit';
+        editButton.onclick = () => editSection(sectionId);
+    }
+
+    function loadProfileData() {
+        const fields = [
+            'first_name', 'last_name', 'gender', 'position', 'dob', 'contact_number',
+            'blood_type', 'marital_status', 'place_of_birth', 'email', 'bank_name', 'bank_account_no',
+            'current_address', 'permanent_address', 'provincial_address',
+            'father_name', 'father_mobile', 'mother_name', 'mother_mobile',
+            'high_school', 'high_school_year', 'college', 'college_year',
+            'company_name_1', 'position_1', 'company_name_2', 'position_2'
+        ];
+
+        fields.forEach(field => {
+            const value = localStorage.getItem(field);
+            if (value) {
+                document.getElementById(`${field}-text`).innerText = value;
+            }
+        });
+    }
+
+    function editProfile() {
+        const profileForm = document.getElementById('edit-profile-form');
+        const profileNameHeader = document.getElementById('profile-name-header');
+        const exportBtn = document.getElementById('export-btn');
+        const editBtn = document.getElementById('edit-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const changeProfileImageBtn = document.getElementById('change-profile-image-btn');
+
+        profileForm.style.display = 'block';
+        profileNameHeader.style.display = 'none';
+        exportBtn.style.display = 'none';
+        editBtn.style.display = 'none';
+        saveBtn.style.display = 'inline-block';
+        cancelBtn.style.display = 'inline-block';
+        changeProfileImageBtn.style.display = 'inline-block';
+    }
+
+    function saveProfile() {
+        const profileForm = document.getElementById('edit-profile-form');
+        profileForm.submit();
+    }
+
+    function cancelEdit() {
+        const profileForm = document.getElementById('edit-profile-form');
+        const profileNameHeader = document.getElementById('profile-name-header');
+        const exportBtn = document.getElementById('export-btn');
+        const editBtn = document.getElementById('edit-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const changeProfileImageBtn = document.getElementById('change-profile-image-btn');
+
+
+        profileForm.style.display = 'none';
+        profileNameHeader.style.display = 'block';
+        exportBtn.style.display = 'inline-block';
+        editBtn.style.display = 'inline-block';
+        saveBtn.style.display = 'none';
+        cancelBtn.style.display = 'none';
+        changeProfileImageBtn.style.display = 'none';
+    }
+    </script>
+</body>
+</html>
