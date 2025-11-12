@@ -1,0 +1,114 @@
+/* General Calendar Styles */
+.calendar-container-django {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.calendar-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.calendar-table th, .calendar-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+    vertical-align: top;
+    height: 120px; /* Give cells a fixed height */
+}
+
+.calendar-table th {
+    background-color: #f7f7f7;
+    font-weight: bold;
+    height: auto;
+}
+
+.day-number {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #333;
+    text-align: left;
+}
+
+.noday {
+    background-color: #f9f9f9;
+}
+
+.today .day-number {
+    background-color: #1a237e;
+    color: white;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Event-specific styles */
+.calendar-table ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 5px 0 0 0;
+}
+
+.calendar-table li {
+    padding: 3px 6px;
+    border-radius: 4px;
+    color: #fff;
+    margin-bottom: 4px;
+    font-size: 0.85em;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.event-payday {
+    background-color: #4CAF50; /* Green */
+}
+
+.event-cutoff {
+    background-color: #f44336; /* Red */
+}
+
+.event-holiday {
+    background-color: #2196F3; /* Blue */
+}
+
+.event-custom {
+    background-color: #ff9800; /* Orange */
+}
+
+/* Navigation */
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.calendar-nav a {
+    text-decoration: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    background-color: #1a237e;
+    color: white;
+    transition: background-color 0.3s ease;
+}
+
+.calendar-nav a:hover {
+    background-color: #534bae;
+}
+
+.event-link {
+    color: white;
+    text-decoration: none;
+    display: block;
+}
+
+.event-link:hover {
+    text-decoration: underline;
+}

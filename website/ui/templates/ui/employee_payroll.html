@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Payroll - Employee Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        :root {
+            /* Corporate Blue Theme - Professional & Clean */
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            
+            /* Background Colors */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            
+            /* Text Colors */
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            
+            /* Border & Shadow */
+            --border-color: #e2e8f0;
+            --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --card-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            
+            /* Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            padding: 2rem 2rem 2rem;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 20px 16px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 6px;
+        }
+
+        .sidebar-nav li {
+            position: relative;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+            font-size: 15px;
+            position: relative;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: var(--light-blue);
+            color: var(--dark-blue);
+            transform: translateX(2px);
+        }
+
+        .sidebar-nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+        }
+
+        .nav-icon {
+            margin-right: 14px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Visual divider above logout */
+        .nav-separator {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--border-color), transparent);
+            margin: auto 8px 16px 8px;
+            opacity: 0.6;
+            flex-shrink: 0;
+        }
+
+        /* Logout button at bottom */
+        .nav-logout {
+            margin-top: 0;
+            flex-shrink: 0;
+        }
+
+        .nav-logout a {
+            color: #6b7280;
+        }
+
+        .nav-logout a:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+            transform: translateX(2px);
+        }
+
+        .nav-logout a .nav-icon {
+            color: #6b7280;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-title .material-symbols-outlined {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+        }
+
+        /* Payroll Grid */
+        .payroll-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .payroll-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        /* Current Pay Period Summary */
+        .pay-period-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pay-period-date {
+            background: var(--warning-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .pay-summary {
+            padding: 2rem 1.5rem;
+        }
+
+        .gross-pay {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .gross-pay-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .gross-pay-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .deductions-section {
+            margin-bottom: 2rem;
+        }
+
+        .deduction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-left: 3px solid var(--danger-color);
+            padding-left: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .deduction-label {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .deduction-amount {
+            color: var(--danger-color);
+            font-weight: 600;
+        }
+
+        .total-deductions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 1rem;
+        }
+
+        .total-deductions-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .total-deductions-amount {
+            font-weight: 700;
+            color: var(--danger-color);
+            font-size: 1.1rem;
+        }
+
+        .net-pay {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-top: 2px solid var(--border-color);
+            margin-top: 1rem;
+        }
+
+        .net-pay-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .net-pay-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .payslip-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-download {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-download:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-print {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-print:hover {
+            background-color: #475569;
+            transform: translateY(-1px);
+        }
+
+        /* Right Panel Cards */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .status-card {
+            background: var(--success-color);
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius-xl);
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .status-description {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .compliance-card {
+            background: var(--success-color);
+            color: white;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .compliance-header {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .compliance-content {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-primary);
+            padding: 1.5rem;
+        }
+
+        .contribution-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .contribution-item:last-child {
+            border-bottom: none;
+        }
+
+        .contribution-rates {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .tax-info {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .tax-info h6 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .tax-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Payroll History */
+        .history-card {
+            background: #8b5cf6;
+            color: white;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .history-header {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .history-table {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .history-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th {
+            background: rgba(139, 92, 246, 0.1);
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-table td {
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .view-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .view-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .payroll-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .payslip-actions {
+                flex-direction: column;
+            }
+
+            .history-table {
+                overflow-x: auto;
+            }
+        }
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>QCB Mfg. Corp.</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li>
+                    <a href="{% url 'dashboard' %}">
+                        <span class="material-symbols-outlined nav-icon">dashboard</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'employee_attendance' %}">
+                        <span class="material-symbols-outlined nav-icon">schedule</span>
+                        <span>My Attendance</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'employee_payroll' %}" class="active">
+                        <span class="material-symbols-outlined nav-icon">payments</span>
+                        <span>My Payroll</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'employee_profile' %}">
+                        <span class="material-symbols-outlined nav-icon">person</span>
+                        <span>My Profile</span>
+                    </a>
+                </li>
+                
+                <!-- Visual divider above logout -->
+                <li class="nav-separator"></li>
+                
+                <!-- Logout at bottom -->
+                <li class="nav-logout">
+                    <a href="{% url 'logout' %}">
+                        <span class="material-symbols-outlined nav-icon">logout</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <span class="material-symbols-outlined">payments</span>
+                My Payroll
+            </h1>
+        </div>
+
+        <!-- Payroll Grid -->
+        <div class="payroll-grid">
+            <!-- Current Pay Period Summary -->
+            <div class="payroll-card">
+                <div class="pay-period-header">
+                    <span class="material-symbols-outlined">calendar_today</span>
+                    Current Pay Period Summary
+                </div>
+                <div class="pay-period-date" id="payPeriodDate">
+                    Pay Period: {{ current_payroll.period_start|date:"F j" }} – {{ current_payroll.period_end|date:"F j, Y" }}
+                </div>
+                
+                <div class="pay-summary">
+                    <div class="gross-pay">
+                        <span class="gross-pay-label">Gross Pay</span>
+                        <span class="gross-pay-amount" id="grossPay">₱{{ current_payroll.gross_pay|floatformat:2|default:"0.00" }}</span>
+                    </div>
+
+                    <div class="deductions-section">
+                        <div class="deduction-item">
+                            <span class="deduction-label">SSS Contributions</span>
+                            <span class="deduction-amount">₱{{ current_payroll.sss_contribution|floatformat:2|default:"0.00" }}</span>
+                        </div>
+                        <div class="deduction-item">
+                            <span class="deduction-label">PhilHealth Contributions</span>
+                            <span class="deduction-amount">₱{{ current_payroll.philhealth_contribution|floatformat:2|default:"0.00" }}</span>
+                        </div>
+                        <div class="deduction-item">
+                            <span class="deduction-label">Pag-IBIG Contributions</span>
+                            <span class="deduction-amount">₱{{ current_payroll.pagibig_contribution|floatformat:2|default:"0.00" }}</span>
+                        </div>
+                        <div class="deduction-item">
+                            <span class="deduction-label">St. Peter Benefit</span>
+                            <span class="deduction-amount">₱{{ current_payroll.st_peter_benefit|floatformat:2|default:"0.00" }}</span>
+                        </div>
+                        <div class="deduction-item">
+                            <span class="deduction-label">Late Deduction</span>
+                            <span class="deduction-amount">₱{{ current_payroll.late_deduction|floatformat:2|default:"0.00" }}</span>
+                        </div>
+                        <div class="deduction-item">
+                            <span class="deduction-label">Other Deductions</span>
+                            <span class="deduction-amount">₱{{ current_payroll.other_deductions|floatformat:2|default:"0.00" }}</span>
+                        </div>
+
+                        <div class="total-deductions">
+                            <span class="total-deductions-label">Total Deductions</span>
+                            <span class="total-deductions-amount">₱{{ current_payroll.total_deductions|floatformat:2|default:"0.00" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="net-pay">
+                        <span class="net-pay-label">Net Pay</span>
+                        <span class="net-pay-amount">₱{{ current_payroll.net_pay|floatformat:2|default:"0.00" }}</span>
+                    </div>
+
+                    <div class="payslip-actions">
+                        <button class="btn-download" onclick="downloadPayslip()">
+                            <span class="material-symbols-outlined">download</span>
+                            Download Payslip
+                        </button>
+                        <button class="btn-print" onclick="printPayslip()">
+                            <span class="material-symbols-outlined">print</span>
+                            Print Payslip
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- Payroll Status -->
+                <div class="status-card">
+                    <div class="status-header">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        <span class="status-title">Payroll Status</span>
+                    </div>
+                    <div class="status-description">
+                        <strong>{{ current_payroll.status|default:"APPROVED" }}</strong><br>
+                        Salary will be credited to your account by 12:00 PM<br>
+                        You will receive SMS notification upon disbursement.
+                    </div>
+                </div>
+
+                <!-- Compliance Information -->
+                <div class="compliance-card">
+                    <div class="compliance-header">
+                        <span class="material-symbols-outlined">info</span>
+                        Compliance Information
+                    </div>
+                    <div class="compliance-content">
+                        <h6>Statutory Contributions (Monthly)</h6>
+                        <div class="contribution-item">
+                            <span>SSS Rate:</span>
+                            <span class="contribution-rates">11% (Employee: 4.5%)</span>
+                        </div>
+                        <div class="contribution-item">
+                            <span>PhilHealth Rate:</span>
+                            <span class="contribution-rates">5% (Employee: 2.5%)</span>
+                        </div>
+                        <div class="contribution-item">
+                            <span>Pag-IBIG Rate:</span>
+                            <span class="contribution-rates">2% (Employee: 1%)</span>
+                        </div>
+                        
+                        <div class="tax-info">
+                            <h6>Tax Withholding</h6>
+                            <p>Tax withholding is computed based on BIR guidelines for your income bracket. Annual ITR filing is required by April 15, 2026.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payroll History -->
+                <div class="history-card">
+                    <div class="history-header">
+                        <span class="material-symbols-outlined">history</span>
+                        Payroll History
+                    </div>
+                    <div class="history-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pay Period</th>
+                                    <th>Gross Pay</th>
+                                    <th>Deductions</th>
+                                    <th>Net Pay</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payrollHistoryTable">
+                                {% for payroll in payroll_history %}
+                                <tr>
+                                    <td>{{ payroll.period_start|date:"M j" }} - {{ payroll.period_end|date:"M j" }}</td>
+                                    <td>₱{{ payroll.gross_pay|floatformat:2 }}</td>
+                                    <td>₱{{ payroll.total_deductions|floatformat:2 }}</td>
+                                    <td>₱{{ payroll.net_pay|floatformat:2 }}</td>
+                                    <td><span class="status-badge">{{ payroll.status|default:"DISBURSED" }}</span></td>
+                                    <td><a href="#" class="view-link" onclick="viewPayslip({{ payroll.id }})">View Payslip</a></td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--text-secondary);">No payroll history available</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Download Payslip functionality
+        function downloadPayslip() {
+            // This will be implemented to generate and download PDF payslip
+            alert('Download Payslip functionality will be implemented');
+        }
+
+        // Print Payslip functionality
+        function printPayslip() {
+            window.print();
+        }
+
+        // View historical payslip
+        function viewPayslip(payrollId) {
+            // This will be implemented to show payslip details
+            alert('View Payslip functionality will be implemented for ID: ' + payrollId);
+        }
+    </script>
+    </div>
+</body>
+</html>

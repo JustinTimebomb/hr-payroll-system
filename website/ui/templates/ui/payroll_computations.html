@@ -1,0 +1,3239 @@
+{% extends 'ui/modern_base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% load custom_filters %}
+
+{% block title %}Payroll Computations{% endblock %}
+
+{% block extra_css %}
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    /* Root Variables - Aligned with site theme */
+    :root {
+        --primary-color: #2563eb;
+        --primary-hover: #1d4ed8;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --danger-color: #ef4444;
+        --text-primary: #1f2937;
+        --text-secondary: #6b7280;
+        --text-muted: #9ca3af;
+        --bg-primary: #ffffff;
+        --bg-secondary: #f9fafb;
+        --bg-light: #f8fafc;
+        --border-color: #e5e7eb;
+        --border-light: #f1f5f9;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        --radius: 8px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+    }
+
+    /* Page Layout */
+    .payroll-container {
+        background-color: var(--bg-secondary);
+        min-height: 100vh;
+        padding: 0;
+    }
+
+    /* Modern Page Header */
+    .page-header {
+        background: var(--bg-primary);
+        border-bottom: 1px solid var(--border-color);
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        margin: 0.25rem 0 0 0;
+    }
+
+    /* Setup Card Styling */
+    .setup-card {
+        background: var(--bg-primary);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .setup-card-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+        color: white;
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+
+    .setup-card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .setup-card-body {
+        padding: 2rem;
+    }
+
+    /* Form Styling */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        background: var(--bg-primary);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        background: var(--bg-primary);
+        outline: none;
+    }
+
+    .form-help-text {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+
+    /* Buttons */
+    .btn-primary-custom {
+        background: var(--primary-color);
+        border: 1px solid var(--primary-color);
+        border-radius: var(--radius);
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary-custom:hover {
+        background: var(--primary-hover);
+        border-color: var(--primary-hover);
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow);
+    }
+
+    .btn-secondary-custom {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: var(--text-secondary);
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-secondary-custom:hover {
+        background: var(--bg-light);
+        border-color: var(--text-secondary);
+        color: var(--text-primary);
+    }
+
+    /* Payroll Controls Header */
+    .payroll-controls {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .controls-row {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .control-group input.form-control {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        background: var(--bg-light);
+        border: 1px solid var(--border-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0; /* Allow shrinking below content size */
+        max-width: 100%;
+    }
+
+    .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 150px;
+        flex: 0 0 auto;
+        max-width: 100%;
+    }
+    
+    .control-group.period-control {
+        min-width: 220px;
+        flex: 0 0 220px;
+        max-width: 280px;
+    }
+    
+    .control-group.frequency-control {
+        min-width: 180px;
+        flex: 0 0 180px;
+        max-width: 200px;
+    }
+
+    .control-group label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+
+    .search-group {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        font-size: 1rem;
+        background: var(--bg-secondary);
+        position: relative;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-left: auto;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .summary-card {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .summary-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--card-accent, var(--primary-color));
+    }
+
+    .summary-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    .summary-card.employees { --card-accent: var(--primary-color); }
+    .summary-card.gross-pay { --card-accent: var(--success-color); }
+    .summary-card.deductions { --card-accent: var(--danger-color); }
+    .summary-card.net-pay { --card-accent: var(--primary-color); }
+
+    .summary-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .summary-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.125rem;
+        color: white;
+        background: var(--card-accent, var(--primary-color));
+    }
+
+    .summary-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin: 0;
+    }
+
+    .summary-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+    }
+
+    .summary-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+
+    /* Employee Cards Grid */
+    .employee-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .employee-card {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .employee-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary-color), var(--primary-hover));
+    }
+
+    .employee-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    /* Employee Header */
+    .employee-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-light);
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .employee-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        font-weight: 700;
+        color: white;
+        text-transform: uppercase;
+        background: var(--primary-color);
+        flex-shrink: 0;
+    }
+
+    .employee-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .employee-name {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 0.25rem 0;
+        line-height: 1.2;
+    }
+
+    .employee-position {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin: 0 0 0.125rem 0;
+    }
+
+    .employee-id {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-family: 'SF Mono', Monaco, monospace;
+        margin: 0;
+    }
+
+    .employee-status {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-end;
+    }
+
+    .employee-status .badge {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border: none;
+        min-width: 80px;
+        text-align: center;
+    }
+
+    /* Employment Status Colors */
+    .employee-status .badge.bg-success {
+        background: linear-gradient(135deg, #10b981, #059669) !important;
+        color: white;
+        box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+    }
+
+    .employee-status .badge.bg-warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+        color: white;
+        box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+    }
+
+    .employee-status .badge.bg-info {
+        background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+        color: white;
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Attendance Status Badges */
+    .employee-status .badge.bg-success.ms-1 {
+        background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+        font-size: 0.7rem;
+        min-width: auto;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .employee-status .badge.bg-danger.ms-1 {
+        background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+        font-size: 0.7rem;
+        min-width: auto;
+        padding: 0.25rem 0.5rem;
+    }
+
+    /* Status Badge Container for Detail Rows */
+    .status-badge-container {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .status-badge-regular {
+        background: linear-gradient(135deg, #10b981, #059669) !important;
+        color: white !important;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border: none;
+        box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+    }
+
+    .status-badge-probationary {
+        background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+        color: white !important;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border: none;
+        box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+    }
+
+    .status-badge-contractual {
+        background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+        color: white !important;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border: none;
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Employee Body */
+    .employee-body {
+        padding: 1.5rem;
+    }
+
+    /* Payroll Sections */
+    .payroll-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .payroll-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .section-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        color: white;
+    }
+
+    .section-icon.earnings { background: var(--success-color); }
+    .section-icon.deductions { background: var(--danger-color); }
+    .section-icon.summary { background: var(--primary-color); }
+
+    .section-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    /* Detail Rows */
+    .detail-grid {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem;
+        background: var(--bg-light);
+        border-radius: var(--radius);
+        border: 1px solid var(--border-light);
+    }
+
+    .detail-label {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .detail-value {
+        font-family: 'SF Mono', Monaco, monospace;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+
+    .detail-input {
+        width: 90px;
+        padding: 0.35rem 0.6rem;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        font-family: 'SF Mono', Monaco, monospace;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-align: right;
+        background: var(--bg-primary);
+    }
+
+    .detail-input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        outline: none;
+    }
+
+    /* Summary Sections */
+    .gross-pay-section {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border: 2px solid var(--success-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        margin: 1rem 0;
+        text-align: center;
+    }
+
+    .gross-pay-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #166534;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .gross-pay-amount {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #166534;
+        font-family: 'SF Mono', Monaco, monospace;
+        margin: 0;
+    }
+
+    .deductions-section {
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        border: 2px solid var(--danger-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        margin: 1rem 0;
+    }
+
+    .deductions-total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: var(--radius);
+        margin-top: 0.75rem;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .deductions-total-label {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #991b1b;
+    }
+
+    .deductions-total-value {
+        font-family: 'SF Mono', Monaco, monospace;
+        font-weight: 700;
+        font-size: 1rem;
+        color: #991b1b;
+    }
+
+    .net-pay-section {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border: 2px solid var(--primary-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        margin: 1rem 0;
+        text-align: center;
+    }
+
+    .net-pay-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1e40af;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .net-pay-amount {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1e40af;
+        font-family: 'SF Mono', Monaco, monospace;
+        margin: 0;
+    }
+
+    /* Employee Actions */
+    .employee-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .btn-action {
+        flex: 1;
+        padding: 0.65rem 1rem;
+        border-radius: var(--radius);
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+    }
+
+
+
+    .btn-print {
+        background: var(--text-secondary);
+        color: white;
+    }
+
+    .btn-print:hover {
+        background: var(--text-primary);
+        transform: translateY(-1px);
+    }
+
+    /* Alert Styling */
+    .alert-info {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border: 1px solid #93c5fd;
+        border-left: 4px solid var(--primary-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.5rem;
+        margin-bottom: 2rem;
+        color: #1e40af;
+    }
+
+    .alert-info .alert-icon {
+        color: var(--primary-color);
+        margin-right: 0.75rem;
+        font-size: 1.25rem;
+    }
+
+    .alert-title {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .alert-text {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .employee-grid {
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        }
+
+        .summary-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 1rem;
+        }
+
+        .page-header {
+            padding: 1.5rem 0;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+        }
+
+        .employee-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .controls-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+        
+        .control-group.period-control,
+        .control-group.frequency-control {
+            min-width: 180px;
+            flex: 1;
+            max-width: 100%;
+        }
+        
+        .period-header-badge {
+            min-width: 240px;
+            max-width: 100%;
+            padding: 0.6rem 1rem;
+        }
+        
+        .period-date-range {
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+        
+        .period-frequency {
+            font-size: 0.7rem;
+        }
+        
+        .controls-row {
+            gap: 0.75rem;
+        }
+
+        .action-buttons {
+            margin-left: 0;
+            margin-top: 1rem;
+        }
+
+        .setup-card-body {
+            padding: 1.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .employee-header {
+            padding: 1rem;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+
+        .employee-status {
+            align-items: flex-start;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .employee-status .badge {
+            font-size: 0.8rem;
+            min-width: 70px;
+            padding: 0.3rem 0.6rem;
+        }
+
+        .employee-body {
+            padding: 1rem;
+        }
+
+        .summary-value {
+            font-size: 1.5rem;
+        }
+
+        .gross-pay-amount,
+        .net-pay-amount {
+            font-size: 1.25rem;
+        }
+        
+        .control-group.period-control,
+        .control-group.frequency-control {
+            min-width: 140px;
+            flex: 1;
+        }
+        
+        .period-header-badge {
+            min-width: 200px;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .period-date-range {
+            font-size: 0.9rem;
+        }
+        
+        .period-frequency {
+            font-size: 0.75rem;
+        }
+        
+        .controls-row {
+            gap: 0.5rem;
+        }
+        
+        .control-group input.form-control {
+            font-size: 0.9rem;
+            padding: 0.6rem 0.75rem;
+        }
+        
+        .control-group label {
+            font-size: 0.8rem;
+        }
+    }
+
+    /* Loading States */
+    .loading-shimmer {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: var(--radius);
+        height: 1rem;
+    }
+
+    @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    /* Utility Classes */
+    .text-success { color: var(--success-color) !important; }
+    .text-danger { color: var(--danger-color) !important; }
+    .text-warning { color: var(--warning-color) !important; }
+    .text-primary { color: var(--primary-color) !important; }
+
+    .bg-success-light { background-color: #f0fdf4 !important; }
+    .bg-danger-light { background-color: #fef2f2 !important; }
+    .bg-warning-light { background-color: #fffbeb !important; }
+    .bg-primary-light { background-color: #eff6ff !important; }
+    
+    /* Text overflow utilities */
+    .text-truncate-custom {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+    
+    /* Attendance Labels */
+    .attendance-label {
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+    
+    /* No Attendance Warning */
+    .no-attendance-warning {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    /* Pay Period Selector Styles */
+    .pay-period-selector {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-light);
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        margin: 0.5rem 0;
+    }
+
+    .period-nav-btn {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .period-nav-btn:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow);
+    }
+
+    .period-nav-btn:active {
+        transform: translateY(0);
+    }
+
+    .period-nav-btn:disabled {
+        background: var(--text-muted);
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .period-display {
+        text-align: center;
+        min-width: 200px;
+    }
+
+    .period-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .period-type {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Dynamic Header Badge Styles */
+    .period-header-badge {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+        color: white;
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+        text-align: center;
+        min-width: 260px;
+        max-width: 380px;
+        word-wrap: break-word;
+        overflow: hidden;
+        /* Sit inline at the right edge and align with the header */
+        position: static;
+        margin-left: auto;
+    }
+
+    /* Ensure tight alignment with the header row */
+    .page-header .d-flex.align-items-center.justify-content-between {
+        align-items: center;
+        gap: 1rem;
+    }
+
+    /* Responsive behavior: on small screens, allow wrapping with spacing */
+    @media (max-width: 992px) {
+        .page-header .d-flex.align-items-center.justify-content-between {
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .period-header-badge {
+            width: 100%;
+            max-width: none;
+        }
+    }
+
+    .period-date-range {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    .period-frequency {
+        font-size: 0.75rem;
+        opacity: 0.9;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+{% endblock %}
+
+{% block page_header %}
+    <div class="page-header">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h1 class="page-title">Payroll Computations</h1>
+                    <p class="page-subtitle">Quality Corrugated Box Manufacturing Corporation</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    {% if step == 'compute' or step == 'result' %}
+                    <div class="period-header-badge" id="period-header-badge">
+                        <div class="period-date-range" id="header-period-text">
+                            <i class="fas fa-calendar-alt me-1"></i>
+                            {{ start_date|date:"M d" }} - {{ end_date|date:"M d, Y" }}
+                        </div>
+                        <div class="period-frequency" id="header-frequency-text">
+                            {% if start_date.day == 1 %}1st Half{% else %}2nd Half{% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="payroll-container">
+    <div class="container-fluid">
+        {% if step == 'setup' or not step %}
+        <!-- Setup Instructions -->
+        <div class="alert-info d-flex align-items-start mb-4">
+            <i class="fas fa-info-circle alert-icon"></i>
+            <div>
+                <div class="alert-title">Payroll Setup Instructions</div>
+                <p class="alert-text">Select the department and pay period to begin payroll computation. The system supports weekly, bi-weekly, and monthly frequencies as per QCBMC policy. All calculations will be automatically processed based on attendance data and employee profiles.</p>
+            </div>
+        </div>
+
+        <!-- Setup Form -->
+        <div class="setup-card">
+            <div class="setup-card-header">
+                <h3 class="setup-card-title">
+                    <i class="fas fa-cog"></i>
+                    Payroll Setup
+                </h3>
+            </div>
+            <div class="setup-card-body">
+                <form method="post" id="payrollSetupForm">
+                    {% csrf_token %}
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="department" class="form-label">Department Selection</label>
+                                <select id="department" name="department" required class="form-select">
+                                    <option value="" disabled selected>Choose Department</option>
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-help-text">Select the department for payroll computation</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-label">Pay Period Selection</label>
+                                <div class="pay-period-selector">
+                                    <button type="button" id="prev-period-btn" class="period-nav-btn" title="Previous Period">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <div class="period-display" id="current-period-display">
+                                        <div class="period-text" id="period-text">Loading...</div>
+                                        <div class="period-type">Semi-Monthly Period</div>
+                                    </div>
+                                    <button type="button" id="next-period-btn" class="period-nav-btn" title="Next Period">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                                <div class="form-help-text">Use the arrows to navigate between semi-monthly pay periods</div>
+                                <!-- Hidden inputs for form submission -->
+                                <input type="hidden" id="start_date" name="start_date" required>
+                                <input type="hidden" id="end_date" name="end_date" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button type="submit" name="setup_payroll" class="btn-primary-custom">
+                            <i class="fas fa-calculator"></i>
+                            Start Payroll Computation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if step == 'compute' %}
+        <!-- Payroll Controls Header -->
+        <div class="payroll-controls">
+            <div class="controls-row">
+                <div class="control-group period-control">
+                    <label>Period</label>
+                    <input type="text" id="controls-period-display" value="{{ start_date|date:'M d' }} - {{ end_date|date:'M d, Y' }}" class="form-control" readonly>
+                </div>
+                <div class="control-group frequency-control">
+                    <label>Frequency</label>
+                    <input type="text" id="controls-frequency-display" value="{% if start_date.day == 1 %}1st Half{% else %}2nd Half{% endif %}" class="form-control" readonly>
+                </div>
+                <div class="search-group position-relative">
+                    <label>Search Employees</label>
+                    <input type="text" class="search-input" placeholder="Search by name or ID..." id="employeeSearch">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-secondary-custom" onclick="toggleFilters()">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                    <button type="button" class="btn-secondary-custom" onclick="exportToExcel()">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                    <button type="submit" form="payrollComputationForm" name="compute_payroll" class="btn-primary-custom" id="computeBtn">
+                        <span class="btn-text">
+                            <i class="fas fa-calculator"></i>
+                            Compute Payroll
+                        </span>
+                        <span class="btn-loading d-none">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            Computing...
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" id="payrollComputationForm">
+            {% csrf_token %}
+            <!-- Hidden flag to ensure the view detects compute action even if the submit button is outside the form -->
+            <input type="hidden" name="compute_payroll" value="1">
+            <input type="hidden" name="department_payroll_frequency" value="{{ department_payroll_frequency }}">
+            <input type="hidden" name="start_date" value="{{ start_date }}">
+            <input type="hidden" name="end_date" value="{{ end_date }}">
+
+            <!-- Dynamic Summary Cards -->
+            <div class="summary-grid">
+                <div class="summary-card employees">
+                    <div class="summary-header">
+                        <div class="summary-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="summary-title">Total Employees</h3>
+                    </div>
+                    <div class="summary-value" id="totalEmployees">{{ employees|length }}</div>
+                    <div class="summary-subtitle">Active employees in payroll</div>
+                </div>
+                <div class="summary-card gross-pay">
+                    <div class="summary-header">
+                        <div class="summary-icon">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <h3 class="summary-title">Total Gross Pay</h3>
+                    </div>
+                    <div class="summary-value" id="totalGrossPay">₱0.00</div>
+                    <div class="summary-subtitle">Before deductions</div>
+                </div>
+                <div class="summary-card deductions">
+                    <div class="summary-header">
+                        <div class="summary-icon">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <h3 class="summary-title">Total Deductions</h3>
+                    </div>
+                    <div class="summary-value" id="totalDeductions">₱0.00</div>
+                    <div class="summary-subtitle">All deductions combined</div>
+                </div>
+                <div class="summary-card net-pay">
+                    <div class="summary-header">
+                        <div class="summary-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <h3 class="summary-title">Total Net Pay</h3>
+                    </div>
+                    <div class="summary-value" id="totalNetPay">₱0.00</div>
+                    <div class="summary-subtitle">Final amount to be paid</div>
+                </div>
+            </div>
+
+            <!-- Modern Employee Cards Grid -->
+            <div class="employee-grid">
+                {% for emp in employees %}
+                <div class="employee-card" data-employee-id="{{ emp.id }}" {% if emp.hourly_rate %}data-hourly-rate="{{ emp.hourly_rate|floatformat:4 }}"{% endif %}>
+                    <input type="hidden" name="employee_id" value="{{ emp.id }}">
+
+                    <!-- Employee Header -->
+                    <div class="employee-header">
+                        <div class="employee-avatar" style="background: {% cycle 'var(--primary-color)' 'var(--success-color)' 'var(--warning-color)' 'var(--danger-color)' '#6366f1' %};">
+                            {{ emp.name|first|upper }}{{ emp.name|slice:"1:2"|upper }}
+                        </div>
+                        <div class="employee-info">
+                            <h4 class="employee-name">{{ emp.name }}</h4>
+                            <p class="employee-position">{{ emp.employmentdetails.position.position_name|default:'No Position' }}</p>
+                            <p class="employee-id">{{ emp.employee_id|to_username_format|default:'N/A' }}</p>
+                        </div>
+                        <div class="employee-status">
+                            <span class="badge bg-{% if emp.employmentdetails.status == 'Regular' %}success{% elif emp.employmentdetails.status == 'Probationary' %}warning{% else %}info{% endif %}">
+                                {{ emp.employmentdetails.status|default:'Probationary' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Summary -->
+                    <div class="attendance-summary" style="background: #f8f9fa; padding: 12px; margin-bottom: 16px; border-radius: 8px; border-left: 4px solid {% if emp.days_present > 0 %}var(--success-color){% else %}var(--danger-color){% endif %};">
+                        <div class="row">
+                            <div class="col-3">
+                                <div class="text-muted attendance-label">Days Present</div>
+                                <div class="fw-bold">{{ emp.days_present|default:0 }}</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="text-muted attendance-label">Hours Worked</div>
+                                <div class="fw-bold">{{ emp.total_worked_hours|floatformat:1|default:0 }}</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="text-muted attendance-label">Regular Hours</div>
+                                <div class="fw-bold">{{ emp.regular_hours|floatformat:1|default:0 }}</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="text-muted attendance-label">Overtime Hours</div>
+                                <div class="fw-bold text-primary">{{ emp.total_ot_hours|floatformat:1|default:0 }}</div>
+                            </div>
+                        </div>
+                        {% if emp.days_present == 0 %}
+                        <div class="mt-2">
+                            <div class="text-danger no-attendance-warning"><i class="fas fa-exclamation-triangle"></i> No attendance records found - no pay calculated</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Employee Body -->
+                    <div class="employee-body">
+                        <!-- Earnings Section -->
+                        <div class="payroll-section">
+                            <div class="section-header">
+                                <div class="section-icon earnings">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                                <h5 class="section-title">Earnings</h5>
+                            </div>
+                            <div class="detail-grid">
+                                <div class="detail-row">
+                                    <span class="detail-label">Basic Salary</span>
+                                    <span class="detail-value text-success" data-basic-salary>₱{{ emp.basic_pay|floatformat:2|default:"0.00" }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Allowances</span>
+                                    <input type="number" name="allowances" value="{{ emp.allowances|default:0 }}" step="0.01" class="detail-input" data-allowances>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Overtime Hours</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="detail-value" data-overtime-hours data-hours="{{ emp.total_ot_hours|floatformat:2|default:'0.00' }}" style="color: var(--text-secondary);">{{ emp.total_ot_hours|floatformat:2|default:"0.00" }} hrs</span>
+                                        <span class="detail-value text-success" data-overtime-pay>₱{{ emp.overtime_pay|floatformat:2|default:"0.00" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gross Pay Section -->
+                        <div class="gross-pay-section">
+                            <div class="gross-pay-label">Gross Pay</div>
+                            <div class="gross-pay-amount" data-gross-pay>₱{{ emp.gross_pay|floatformat:2|default:"0.00" }}</div>
+                        </div>
+
+                        <!-- Deductions Section -->
+                        <div class="payroll-section">
+                            <div class="section-header">
+                                <div class="section-icon deductions">
+                                    <i class="fas fa-minus"></i>
+                                </div>
+                                <h5 class="section-title">Deductions</h5>
+                            </div>
+                            <div class="detail-grid">
+                                <div class="detail-row">
+                                    <span class="detail-label">SSS Contribution</span>
+                                    <span class="detail-value text-danger" data-sss>₱{{ emp.sss_contribution|floatformat:2|default:"0.00" }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">PhilHealth</span>
+                                    <span class="detail-value text-danger" data-philhealth>₱{{ emp.philhealth_contribution|floatformat:2|default:"0.00" }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Pag-IBIG</span>
+                                    <span class="detail-value text-danger" data-pagibig>₱{{ emp.pagibig_contribution|floatformat:2|default:"0.00" }}</span>
+                                </div>
+                                {% if emp.employmentdetails.status == 'Regular' %}
+                                <div class="detail-row">
+                                    <span class="detail-label">St. Peter Benefit</span>
+                                    <span class="detail-value text-danger" data-st-peter>₱{{ emp.st_peter_benefit|floatformat:2|default:"0.00" }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Health Card</span>
+                                    <span class="detail-value text-danger" data-health-card>₱{{ emp.health_card|floatformat:2|default:"0.00" }}</span>
+                                </div>
+                                {% endif %}
+                                <div class="detail-row">
+                                    <span class="detail-label">Late Hours</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="detail-value" data-late-hours data-hours="{{ emp.total_late_hours|floatformat:2|default:'0.00' }}" style="color: var(--text-secondary);">{{ emp.total_late_hours|floatformat:2|default:"0.00" }} hrs</span>
+                                        <span class="detail-value text-danger" data-late-deduction>-₱{{ emp.late_deduction|floatformat:2|default:"0.00" }}</span>
+                                    </div>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Withholding Tax</span>
+                                    <span class="detail-value text-danger" data-withholding-tax>₱0.00</span>
+                                </div>
+                            </div>
+                            <div class="deductions-total-row">
+                                <span class="deductions-total-label">Total Deductions</span>
+                                <span class="deductions-total-value" data-total-deductions>₱{{ emp.total_deductions|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Net Pay Section -->
+                        <div class="net-pay-section">
+                            <div class="net-pay-label">Net Pay</div>
+                            <div class="net-pay-amount" data-net-pay>₱{{ emp.net_pay|floatformat:2|default:"0.00" }}</div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="employee-actions">
+                            <button type="button" class="btn-action btn-print" onclick="printPayslip('{{ emp.id }}', '{{ emp.name|escapejs }}', '{{ emp.employmentdetails.position.position_name|default:'No Position'|escapejs }}', '{{ emp.employee_id|to_username_format|default:'N/A'|escapejs }}', '{{ emp.employmentdetails.status|default:'Probationary'|escapejs }}')">
+                                <i class="fas fa-print"></i>Print
+                            </button>
+                        </div>
+
+                        <!-- Expandable Details Section (Initially Hidden) -->
+                        <div class="employee-details mt-3" style="display: none;">
+                            <div class="detail-grid">
+                                <div class="detail-row">
+                                    <span class="detail-label">Employee ID</span>
+                                    <span class="detail-value">{{ emp.employee_id|to_username_format|default:'N/A' }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Department</span>
+                                    <span class="detail-value">{{ emp.employmentdetails.department.name|default:'N/A' }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Hourly Rate</span>
+                                    <span class="detail-value">₱{{ emp.basic_salary|default:25000|divide:160|floatformat:2 }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Employment Status</span>
+                                    <div class="status-badge-container">
+                                        <span class="badge status-badge-{% if emp.employmentdetails.status == 'Regular' %}regular{% elif emp.employmentdetails.status == 'Probationary' %}probationary{% else %}contractual{% endif %}">
+                                            {{ emp.employmentdetails.status|default:'Probationary' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </form>
+        {% endif %}
+
+        {% if step == 'result' %}
+        <!-- Results Header -->
+        <div class="payroll-controls">
+            <div class="controls-row">
+                <div class="control-group period-control">
+                    <label>Period</label>
+                    <input type="text" id="results-period-display" value="{{ start_date|date:'M d' }} - {{ end_date|date:'M d, Y' }}" class="form-control" readonly>
+                </div>
+                <div class="control-group frequency-control">
+                    <label>Frequency</label>
+                    <input type="text" id="results-frequency-display" value="{% if start_date.day == 1 %}1st Half{% else %}2nd Half{% endif %}" class="form-control" readonly>
+                </div>
+                <div class="search-group position-relative">
+                    <label>Search Results</label>
+                    <input type="text" class="search-input" placeholder="Search by name or ID..." id="employeeSearchResults" onkeyup="filterEmployees()">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-secondary-custom" onclick="toggleFilters()">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                    <button type="button" class="btn-secondary-custom" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i>
+                        Export
+                    </button>
+                    <button type="button" class="btn-primary-custom" onclick="window.location.href='{% url 'payroll_computations' %}'">
+                        <i class="fas fa-plus"></i>
+                        New Computation
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Final Summary Cards -->
+        <div class="summary-grid">
+            <div class="summary-card employees">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="summary-title">Total Employees</h3>
+                </div>
+                <div class="summary-value">{{ payroll_data|length }}</div>
+                <div class="summary-subtitle">Employees processed</div>
+            </div>
+            <div class="summary-card gross-pay">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <h3 class="summary-title">Total Gross Pay</h3>
+                </div>
+                <div class="summary-value">{{ total_gross_pay|currency }}</div>
+                <div class="summary-subtitle">Before deductions</div>
+            </div>
+            <div class="summary-card deductions">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <h3 class="summary-title">Total Deductions</h3>
+                </div>
+                <div class="summary-value">{{ total_deductions|currency }}</div>
+                <div class="summary-subtitle">All deductions combined</div>
+            </div>
+            <div class="summary-card net-pay">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <h3 class="summary-title">Total Net Pay</h3>
+                </div>
+                <div class="summary-value">{{ total_net_pay|currency }}</div>
+                <div class="summary-subtitle">Final amount to be paid</div>
+            </div>
+        </div>
+        <!-- Employee Results Grid -->
+        <div class="employee-grid">
+            {% for item in payroll_data %}
+            <div class="employee-card" data-employee-name="{{ item.employee_name|lower }}">
+                <!-- Employee Header -->
+                <div class="employee-header">
+                    <div class="employee-avatar" style="background: {% cycle 'var(--primary-color)' 'var(--success-color)' 'var(--warning-color)' 'var(--danger-color)' '#6366f1' %};">
+                        {{ item.employee_name|first|upper }}{{ item.employee_name|slice:"1:2"|upper }}
+                    </div>
+                    <div class="employee-info">
+                        <h4 class="employee-name">{{ item.employee_name }}</h4>
+                        <p class="employee-position">{{ item.employee_position|default:'No Position' }}</p>
+                        <p class="employee-id">{{ item.employee_id|to_username_format }}</p>
+                    </div>
+                    <div class="employee-status">
+                        <span class="badge bg-{% if item.employee_status == 'Regular' %}success{% elif item.employee_status == 'Probationary' %}warning{% else %}info{% endif %}">
+                            {{ item.employee_status }}
+                        </span>
+                        {% if item.days_present > 0 %}
+                            <span class="badge bg-success ms-1">{{ item.days_present }} days present</span>
+                        {% else %}
+                            <span class="badge bg-danger ms-1">No attendance</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Attendance Summary -->
+                <div class="attendance-summary" style="background: #f8f9fa; padding: 12px; margin-bottom: 16px; border-radius: 8px; border-left: 4px solid {% if item.days_present > 0 %}var(--success-color){% else %}var(--danger-color){% endif %};">
+                    <div class="row">
+                        <div class="col-3">
+                            <div class="text-muted attendance-label">Days Present</div>
+                            <div class="fw-bold">{{ item.days_present|default:0 }}</div>
+                        </div>
+                        <div class="col-3">
+                            <div class="text-muted attendance-label">Hours Worked</div>
+                            <div class="fw-bold">{{ item.total_worked_hours|floatformat:1|default:0 }}</div>
+                        </div>
+                        <div class="col-3">
+                            <div class="text-muted attendance-label">Regular Hours</div>
+                            <div class="fw-bold">{{ item.regular_hours|floatformat:1|default:0 }}</div>
+                        </div>
+                        <div class="col-3">
+                            <div class="text-muted attendance-label">Overtime Hours</div>
+                            <div class="fw-bold text-primary">{{ item.overtime_hours|floatformat:1|default:0 }}</div>
+                        </div>
+                    </div>
+                    {% if item.days_present == 0 %}
+                    <div class="mt-2">
+                        <div class="text-danger no-attendance-warning"><i class="fas fa-exclamation-triangle"></i> No attendance records found - no pay calculated</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Employee Body -->
+                <div class="employee-body">
+                    <!-- Earnings Section -->
+                    <div class="payroll-section">
+                        <div class="section-header">
+                            <div class="section-icon earnings">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <h5 class="section-title">Earnings</h5>
+                        </div>
+                        <div class="detail-grid">
+                            <div class="detail-row">
+                                <span class="detail-label">Basic Salary</span>
+                                <span class="detail-value text-success">{{ item.basic_pay|currency }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Allowances</span>
+                                <span class="detail-value text-success">{{ item.allowances|currency }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Overtime ({{ item.overtime_hours|floatformat:1 }} hrs)</span>
+                                <span class="detail-value text-success">{{ item.overtime_pay|currency }}</span>
+                            </div>
+                        </div>
+                        <div class="gross-pay-section">
+                            <div class="gross-pay-label">Gross Pay</div>
+                            <div class="gross-pay-amount">{{ item.gross_pay|currency }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Deductions Section -->
+                    <div class="payroll-section">
+                        <div class="section-header">
+                            <div class="section-icon deductions">
+                                <i class="fas fa-minus"></i>
+                            </div>
+                            <h5 class="section-title">Deductions</h5>
+                        </div>
+                        <div class="detail-grid">
+                            <div class="detail-row">
+                                <span class="detail-label">SSS Contribution</span>
+                                <span class="detail-value text-danger">{{ item.sss_contribution|currency }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">PhilHealth</span>
+                                <span class="detail-value text-danger">{{ item.philhealth_contribution|currency }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Pag-IBIG</span>
+                                <span class="detail-value text-danger">{{ item.pagibig_contribution|currency }}</span>
+                            </div>
+                            {% if item.employee_status == 'Regular' %}
+                            <div class="detail-row">
+                                <span class="detail-label">St. Peter Benefit</span>
+                                <span class="detail-value text-danger">{{ item.st_peter_benefit|currency }}</span>
+                            </div>
+                            {% if item.health_card > 0 %}
+                            <div class="detail-row">
+                                <span class="detail-label">Health Card</span>
+                                <span class="detail-value text-danger">{{ item.health_card|currency }}</span>
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                            <div class="detail-row">
+                                <span class="detail-label">Late ({{ item.late_hours|floatformat:1 }} hrs)</span>
+                                <span class="detail-value text-danger">{{ item.late_deduction|currency }}</span>
+                            </div>
+                        </div>
+                        <div class="deductions-total-row">
+                            <span class="deductions-total-label">Total Deductions</span>
+                            <span class="deductions-total-value">{{ item.total_deductions|currency }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Net Pay Section -->
+                    <div class="net-pay-section">
+                        <div class="net-pay-label">Net Pay</div>
+                        <div class="net-pay-amount">{{ item.net_pay|currency }}</div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="employee-actions">
+                        <button type="button" class="btn-action btn-print" onclick="printPayslipFromData('{{ item.employee_name|escapejs }}', '{{ item.employee_position|escapejs }}', '{{ item.employee_id|to_username_format|escapejs }}', '{{ item.employee_status|escapejs }}', {{ item.basic_pay }}, {{ item.allowances }}, {{ item.overtime_pay }}, {{ item.gross_pay }}, {{ item.sss_contribution }}, {{ item.philhealth_contribution }}, {{ item.pagibig_contribution }}, {{ item.st_peter_benefit }}, {% if item.health_card %}{{ item.health_card }}{% else %}0{% endif %}, {{ item.late_deduction }}, {{ item.total_deductions }}, {{ item.net_pay }})">
+                            <i class="fas fa-print"></i>Print
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-4" style="border-top: 1px solid var(--border-color);">
+            <button type="button" onclick="window.location.href='{% url 'payroll_computations' %}'" class="btn-secondary-custom">
+                <i class="fas fa-arrow-left"></i>
+                Back to Setup
+            </button>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn-secondary-custom" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel"></i>
+                    Export Results
+                </button>
+                <button type="button" class="btn-primary-custom" onclick="processPayroll()" style="background: var(--success-color); border-color: var(--success-color);">
+                    <i class="fas fa-check"></i>
+                    Process Payroll
+                </button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize the page
+        initializePayrollSystem();
+
+        // Setup form pay period navigation
+        if (document.getElementById('payrollSetupForm')) {
+            setupPayPeriodNavigation();
+        }
+
+        // Initialize compute step header if we're in compute or result mode
+        if (document.getElementById('payrollComputationForm') || document.getElementById('results-period-display')) {
+            initializeComputeStepHeader();
+        }
+
+        // Initialize real-time calculations for compute step
+        if (document.getElementById('payrollComputationForm')) {
+            initializeCalculations();
+        }
+
+        // Initialize search functionality
+        initializeSearch();
+    });
+
+    function initializePayrollSystem() {
+        console.log('Payroll system initialized');
+
+        // Add loading states to buttons
+        const computeBtn = document.getElementById('computeBtn');
+        if (computeBtn) {
+            computeBtn.addEventListener('click', function(e) {
+                console.log('Compute Payroll button clicked');
+
+                // Validate form data
+                const form = document.getElementById('payrollComputationForm');
+                if (!form) {
+                    console.error('Payroll computation form not found');
+                    alert('Error: Form not found. Please refresh the page and try again.');
+                    return false;
+                }
+
+                const startDate = form.querySelector('input[name="start_date"]');
+                const endDate = form.querySelector('input[name="end_date"]');
+                const employeeInputs = form.querySelectorAll('input[name="employee_id"]');
+
+                console.log('Start date:', startDate ? startDate.value : 'Not found');
+                console.log('End date:', endDate ? endDate.value : 'Not found');
+                console.log('Employee count:', employeeInputs.length);
+
+                if (!startDate || !startDate.value) {
+                    alert('Error: Start date is missing. Please go back to setup and select dates.');
+                    return false;
+                }
+
+                if (!endDate || !endDate.value) {
+                    alert('Error: End date is missing. Please go back to setup and select dates.');
+                    return false;
+                }
+
+                if (employeeInputs.length === 0) {
+                    alert('Error: No employees selected. Please go back to setup and select employees.');
+                    return false;
+                }
+
+                showButtonLoading(this);
+
+                // Add form submission event listener to track what happens
+                form.addEventListener('submit', function(submitEvent) {
+                    console.log('Form is being submitted...');
+                    
+                    // Preserve period information before submission
+                    const startDateInput = form.querySelector('input[name="start_date"]');
+                    const endDateInput = form.querySelector('input[name="end_date"]');
+                    
+                    if (startDateInput && endDateInput) {
+                        console.log('Preserving period info:', {
+                            start: startDateInput.value,
+                            end: endDateInput.value
+                        });
+                        
+                        // Store in session storage as backup
+                        sessionStorage.setItem('payroll_start_date', startDateInput.value);
+                        sessionStorage.setItem('payroll_end_date', endDateInput.value);
+                    }
+                });
+
+                // Add a timeout to restore button state if form doesn't submit
+                setTimeout(() => {
+                    if (this.disabled) {
+                        console.log('Form submission timeout - restoring button');
+                        hideButtonLoading(this);
+                        alert('Form submission timed out. Check server logs for errors.');
+                    }
+                }, 10000); // Reduced to 10 seconds for faster feedback
+
+                // Force form submission
+                console.log('Manually submitting form...');
+                form.submit();
+            });
+        }
+    }
+
+    function setupPayPeriodNavigation() {
+        // Initialize with current semi-monthly period
+        const today = new Date();
+        const currentPeriod = getSemiMonthlyRangeForDate(today);
+        setCurrentPayPeriod(currentPeriod.start, currentPeriod.end);
+        
+        // Add event listeners for navigation buttons
+        const prevBtn = document.getElementById('prev-period-btn');
+        const nextBtn = document.getElementById('next-period-btn');
+        
+        if (prevBtn) {
+            prevBtn.addEventListener('click', moveToPreviousPeriod);
+        }
+        
+        if (nextBtn) {
+            nextBtn.addEventListener('click', moveToNextPeriod);
+        }
+    }
+    
+    // Semi-monthly period calculation (copied from reports.js)
+    function getSemiMonthlyRangeForDate(d) {
+        const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        date.setHours(0,0,0,0);
+        if (date.getDate() <= 15) {
+            return {
+                start: new Date(date.getFullYear(), date.getMonth(), 1),
+                end: new Date(date.getFullYear(), date.getMonth(), 15)
+            };
+        } else {
+            return {
+                start: new Date(date.getFullYear(), date.getMonth(), 16),
+                end: lastDayOfMonth(date)
+            };
+        }
+    }
+    
+    function lastDayOfMonth(d) {
+        const dt = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+        dt.setHours(0,0,0,0);
+        return dt;
+    }
+    
+    function setCurrentPayPeriod(start, end) {
+        const startDateInput = document.getElementById('start_date');
+        const endDateInput = document.getElementById('end_date');
+        const periodTextEl = document.getElementById('period-text');
+        const periodTypeEl = document.querySelector('.period-type');
+        const headerPeriodEl = document.getElementById('header-period-text');
+        const headerFrequencyEl = document.getElementById('header-frequency-text');
+        
+        if (startDateInput) {
+            startDateInput.value = formatDateForInput(start);
+        }
+        
+        if (endDateInput) {
+            endDateInput.value = formatDateForInput(end);
+        }
+        
+        if (periodTextEl) {
+            const periodText = `${formatDateDisplay(start)} - ${formatDateDisplay(end)}`;
+            periodTextEl.textContent = periodText;
+        }
+        
+        if (periodTypeEl) {
+            const isFirstHalf = start.getDate() === 1;
+            const halfText = isFirstHalf ? '1st Half' : '2nd Half';
+            periodTypeEl.textContent = `${halfText} (Semi-Monthly)`;
+        }
+        
+        // Update header badge (if in compute/result step)
+        if (headerPeriodEl) {
+            const headerDateText = `${formatDateForHeader(start)} - ${formatDateForHeader(end)}`;
+            headerPeriodEl.innerHTML = `<i class="fas fa-calendar-alt me-1"></i>${headerDateText}`;
+        }
+        
+        if (headerFrequencyEl) {
+            const isFirstHalf = start.getDate() === 1;
+            const halfText = isFirstHalf ? '1st Half' : '2nd Half';
+            headerFrequencyEl.textContent = `${halfText} (Semi-Monthly)`;
+        }
+        
+        // Update controls section (if in compute step)
+        const controlsPeriodEl = document.getElementById('controls-period-display');
+        const controlsFrequencyEl = document.getElementById('controls-frequency-display');
+        
+        if (controlsPeriodEl) {
+            // Use compact format for controls to prevent overflow
+            const controlsDateText = `${formatDateCompact(start)} - ${formatDateCompact(end)}${start.getFullYear() !== end.getFullYear() ? ', ' + end.getFullYear() : ''}`;
+            controlsPeriodEl.value = controlsDateText;
+        }
+        
+        if (controlsFrequencyEl) {
+            const isFirstHalf = start.getDate() === 1;
+            const halfText = isFirstHalf ? '1st Half' : '2nd Half';
+            controlsFrequencyEl.value = halfText;
+        }
+        
+        // Update navigation buttons state
+        updateNavigationButtons(start, end);
+    }
+    
+    function moveToPreviousPeriod() {
+        const startDateInput = document.getElementById('start_date');
+        if (!startDateInput || !startDateInput.value) return;
+        
+        const currentStart = new Date(startDateInput.value);
+        let newStart, newEnd;
+        
+        if (currentStart.getDate() === 1) {
+            // Move to previous month's 16th - last day
+            const prevMonth = new Date(currentStart.getFullYear(), currentStart.getMonth(), 0);
+            newEnd = new Date(prevMonth.getFullYear(), prevMonth.getMonth(), prevMonth.getDate());
+            newStart = new Date(prevMonth.getFullYear(), prevMonth.getMonth(), 16);
+        } else {
+            // Move to same month's 1st - 15th
+            newStart = new Date(currentStart.getFullYear(), currentStart.getMonth(), 1);
+            newEnd = new Date(currentStart.getFullYear(), currentStart.getMonth(), 15);
+        }
+        
+        setCurrentPayPeriod(newStart, newEnd);
+    }
+    
+    function moveToNextPeriod() {
+        const startDateInput = document.getElementById('start_date');
+        if (!startDateInput || !startDateInput.value) return;
+        
+        const currentStart = new Date(startDateInput.value);
+        let newStart, newEnd;
+        
+        if (currentStart.getDate() === 1) {
+            // Move to same month's 16th - last day
+            newStart = new Date(currentStart.getFullYear(), currentStart.getMonth(), 16);
+            newEnd = lastDayOfMonth(currentStart);
+        } else {
+            // Move to next month's 1st - 15th
+            const nextMonth = new Date(currentStart.getFullYear(), currentStart.getMonth() + 1, 1);
+            newStart = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), 1);
+            newEnd = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), 15);
+        }
+        
+        // Don't allow navigation beyond current period
+        const today = new Date();
+        const currentPeriod = getSemiMonthlyRangeForDate(today);
+        if (newStart > currentPeriod.start) {
+            return; // Don't navigate beyond current period
+        }
+        
+        setCurrentPayPeriod(newStart, newEnd);
+    }
+    
+    function updateNavigationButtons(start, end) {
+        const prevBtn = document.getElementById('prev-period-btn');
+        const nextBtn = document.getElementById('next-period-btn');
+        const today = new Date();
+        const currentPeriod = getSemiMonthlyRangeForDate(today);
+        
+        // Disable next button if we're at the current period
+        if (nextBtn) {
+            nextBtn.disabled = (start.getTime() >= currentPeriod.start.getTime());
+        }
+        
+        // Always enable prev button (no limit on past periods)
+        if (prevBtn) {
+            prevBtn.disabled = false;
+        }
+    }
+    
+    function formatDateForInput(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+    
+    function formatDateDisplay(date) {
+        const months = ['January', 'February', 'March', 'April', 'May', 'June',
+                       'July', 'August', 'September', 'October', 'November', 'December'];
+        return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+    }
+    
+    function formatDateForHeader(date) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+    }
+    
+    function formatDateCompact(date) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${months[date.getMonth()]} ${date.getDate()}`;
+    }
+    
+    function initializeComputeStepHeader() {
+        // Get period dates from Django template context or hidden form inputs
+        let startDateStr = '{{ start_date }}';
+        let endDateStr = '{{ end_date }}';
+        
+        // Fallback to form inputs if template variables are not available
+        if (!startDateStr || startDateStr === '' || startDateStr === 'None') {
+            const startDateInput = document.querySelector('input[name="start_date"]');
+            if (startDateInput && startDateInput.value) {
+                startDateStr = startDateInput.value;
+            } else {
+                // Try session storage as last resort
+                const sessionStart = sessionStorage.getItem('payroll_start_date');
+                if (sessionStart) {
+                    startDateStr = sessionStart;
+                }
+            }
+        }
+        
+        if (!endDateStr || endDateStr === '' || endDateStr === 'None') {
+            const endDateInput = document.querySelector('input[name="end_date"]');
+            if (endDateInput && endDateInput.value) {
+                endDateStr = endDateInput.value;
+            } else {
+                // Try session storage as last resort
+                const sessionEnd = sessionStorage.getItem('payroll_end_date');
+                if (sessionEnd) {
+                    endDateStr = sessionEnd;
+                }
+            }
+        }
+        
+        console.log('Initialize header with dates:', startDateStr, endDateStr);
+        
+        if (startDateStr && endDateStr && startDateStr !== '' && endDateStr !== '') {
+            try {
+                const startDate = new Date(startDateStr);
+                const endDate = new Date(endDateStr);
+                
+                // Validate dates
+                if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                    console.error('Invalid dates detected:', startDateStr, endDateStr);
+                    return;
+                }
+                
+                // Update header elements
+                const headerPeriodEl = document.getElementById('header-period-text');
+                const headerFrequencyEl = document.getElementById('header-frequency-text');
+                const controlsPeriodEl = document.getElementById('controls-period-display');
+                const controlsFrequencyEl = document.getElementById('controls-frequency-display');
+                const resultsPeriodEl = document.getElementById('results-period-display');
+                const resultsFrequencyEl = document.getElementById('results-frequency-display');
+                
+                // Determine if it's first or second half based on start date
+                const isFirstHalf = startDate.getDate() === 1;
+                const halfText = isFirstHalf ? '1st Half' : '2nd Half';
+                
+                console.log('Calculated period info:', {
+                    isFirstHalf,
+                    halfText,
+                    startDate: startDate.toDateString(),
+                    endDate: endDate.toDateString()
+                });
+                
+                if (headerPeriodEl) {
+                    const headerDateText = `${formatDateForHeader(startDate)} - ${formatDateForHeader(endDate)}`;
+                    headerPeriodEl.innerHTML = `<i class="fas fa-calendar-alt me-1"></i>${headerDateText}`;
+                    console.log('Updated header period:', headerDateText);
+                }
+                
+                if (headerFrequencyEl) {
+                    headerFrequencyEl.textContent = halfText;
+                    console.log('Updated header frequency:', halfText);
+                }
+                
+                if (controlsPeriodEl) {
+                    const controlsDateText = `${formatDateCompact(startDate)} - ${formatDateCompact(endDate)}${startDate.getFullYear() !== endDate.getFullYear() ? ', ' + endDate.getFullYear() : ''}`;
+                    controlsPeriodEl.value = controlsDateText;
+                    console.log('Updated controls period:', controlsDateText);
+                }
+                
+                if (controlsFrequencyEl) {
+                    controlsFrequencyEl.value = halfText;
+                    console.log('Updated controls frequency:', halfText);
+                }
+                
+                // Update result step controls if present
+                if (resultsPeriodEl) {
+                    const resultsDateText = `${formatDateCompact(startDate)} - ${formatDateCompact(endDate)}${startDate.getFullYear() !== endDate.getFullYear() ? ', ' + endDate.getFullYear() : ''}`;
+                    resultsPeriodEl.value = resultsDateText;
+                    console.log('Updated results period:', resultsDateText);
+                }
+                
+                if (resultsFrequencyEl) {
+                    resultsFrequencyEl.value = halfText;
+                    console.log('Updated results frequency:', halfText);
+                }
+            } catch (error) {
+                console.error('Error initializing compute step header:', error);
+            }
+        } else {
+            console.warn('Missing start or end date for header initialization');
+        }
+    }
+
+    function initializeCalculations() {
+        // Add event listeners to all input fields for real-time calculation
+        const employeeCards = document.querySelectorAll('.employee-card');
+
+        employeeCards.forEach(card => {
+            const inputs = card.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    updateEmployeeCalculations(card);
+                    updateSummaryTotals();
+                });
+            });
+        });
+
+        // Initial calculation
+        updateAllCalculations();
+    }
+
+    function updateEmployeeCalculations(card) {
+        const basicSalary = parseFloat(card.querySelector('[data-basic-salary]')?.textContent.replace('₱', '').replace(',', '') || 0);
+        const allowances = parseFloat(card.querySelector('[data-allowances]')?.value || 0);
+        const otEl = card.querySelector('[data-overtime-hours]');
+        const lateEl = card.querySelector('[data-late-hours]');
+        const overtimeHours = parseFloat(otEl?.getAttribute('data-hours') || otEl?.textContent || 0);
+        const lateHours = parseFloat(lateEl?.getAttribute('data-hours') || lateEl?.textContent || 0);
+
+        // Use hourly rate sourced from backend policy when available for consistency
+        const providedRate = parseFloat(card.getAttribute('data-hourly-rate'));
+        const hourlyRate = !isNaN(providedRate) ? providedRate : (basicSalary / 160);
+
+        // Only recalculate if this is an input change - preserve backend calculations for display
+        if (basicSalary === 0) {
+            // No attendance = no pay, skip calculations
+            updateElement(card, '[data-overtime-pay]', formatCurrency(0));
+            updateElement(card, '[data-late-deduction]', formatCurrency(0));
+            updateElement(card, '[data-gross-pay]', formatCurrency(0));
+            updateElement(card, '[data-sss]', formatCurrency(0));
+            updateElement(card, '[data-philhealth]', formatCurrency(0));
+            updateElement(card, '[data-pagibig]', formatCurrency(0));
+            updateElement(card, '[data-withholding-tax]', formatCurrency(0));
+            updateElement(card, '[data-total-deductions]', formatCurrency(0));
+            updateElement(card, '[data-net-pay]', formatCurrency(0));
+            return;
+        }
+
+        // Calculate values only for input changes
+        const overtimePay = overtimeHours * hourlyRate * 1.25;
+        const lateDeduction = lateHours * hourlyRate;
+        const grossPay = basicSalary + allowances + overtimePay;
+
+        // Get employee status for benefits calculation
+        const employeeStatus = card.querySelector('.employee-status .badge')?.textContent?.trim();
+        
+        // Standard deductions
+        const sssContribution = Math.min(grossPay * 0.045, 900);
+        const philHealthContribution = Math.min(grossPay * 0.025, 2500);
+        const pagibigContribution = Math.min(grossPay * 0.02, 100);
+        
+        // Additional benefits only for Regular employees
+        let stPeterBenefit = 0;
+        let healthCard = 0;
+        if (employeeStatus && employeeStatus.toLowerCase().includes('regular')) {
+            stPeterBenefit = 100;
+            healthCard = 50;
+        }
+        
+        const withholdingTax = 0; // Simplified for now
+
+        const totalDeductions = sssContribution + philHealthContribution + pagibigContribution + 
+                               stPeterBenefit + healthCard + lateDeduction + withholdingTax;
+        const netPay = grossPay - totalDeductions;
+
+        // Update display elements
+        updateElement(card, '[data-overtime-pay]', formatCurrency(overtimePay));
+        updateElement(card, '[data-late-deduction]', '-' + formatCurrency(lateDeduction));
+        updateElement(card, '[data-gross-pay]', formatCurrency(grossPay));
+        updateElement(card, '[data-sss]', formatCurrency(sssContribution));
+        updateElement(card, '[data-philhealth]', formatCurrency(philHealthContribution));
+        updateElement(card, '[data-pagibig]', formatCurrency(pagibigContribution));
+        
+        // Update status-dependent benefits
+        if (employeeStatus && employeeStatus.toLowerCase().includes('regular')) {
+            updateElement(card, '[data-st-peter]', formatCurrency(stPeterBenefit));
+            updateElement(card, '[data-health-card]', formatCurrency(healthCard));
+        }
+        
+        updateElement(card, '[data-withholding-tax]', formatCurrency(withholdingTax));
+        updateElement(card, '[data-total-deductions]', formatCurrency(totalDeductions));
+        updateElement(card, '[data-net-pay]', formatCurrency(netPay));
+    }
+
+    function updateElement(container, selector, value) {
+        const element = container.querySelector(selector);
+        if (element) {
+            element.textContent = value;
+        }
+    }
+
+    function updateAllCalculations() {
+        const employeeCards = document.querySelectorAll('.employee-card');
+        employeeCards.forEach(card => {
+            updateEmployeeCalculations(card);
+        });
+        updateSummaryTotals();
+    }
+
+    function updateSummaryTotals() {
+        const employeeCards = document.querySelectorAll('.employee-card');
+        let totalGross = 0;
+        let totalDeductions = 0;
+        let totalNet = 0;
+
+        employeeCards.forEach(card => {
+            const grossPay = parseFloat(card.querySelector('[data-gross-pay]')?.textContent.replace('₱', '').replace(',', '') || 0);
+            const deductions = parseFloat(card.querySelector('[data-total-deductions]')?.textContent.replace('₱', '').replace(',', '') || 0);
+            const netPay = parseFloat(card.querySelector('[data-net-pay]')?.textContent.replace('₱', '').replace(',', '') || 0);
+
+            totalGross += grossPay;
+            totalDeductions += deductions;
+            totalNet += netPay;
+        });
+
+        // Update summary cards
+        updateElement(document, '#totalGrossPay', formatCurrency(totalGross));
+        updateElement(document, '#totalDeductions', formatCurrency(totalDeductions));
+        updateElement(document, '#totalNetPay', formatCurrency(totalNet));
+    }
+
+    function initializeSearch() {
+        const searchInputs = document.querySelectorAll('#employeeSearch, #employeeSearchResults');
+
+        searchInputs.forEach(input => {
+            if (input) {
+                input.addEventListener('input', function() {
+                    filterEmployees(this.value);
+                });
+            }
+        });
+    }
+
+    function filterEmployees(searchTerm = '') {
+        const employeeCards = document.querySelectorAll('.employee-card');
+        const searchValue = searchTerm.toLowerCase() ||
+                           document.getElementById('employeeSearch')?.value.toLowerCase() ||
+                           document.getElementById('employeeSearchResults')?.value.toLowerCase() || '';
+
+        employeeCards.forEach(card => {
+            const employeeName = card.querySelector('.employee-name')?.textContent.toLowerCase() || '';
+            const employeeId = card.querySelector('.employee-id')?.textContent.toLowerCase() || '';
+            const employeePosition = card.querySelector('.employee-position')?.textContent.toLowerCase() || '';
+
+            const isVisible = employeeName.includes(searchValue) ||
+                             employeeId.includes(searchValue) ||
+                             employeePosition.includes(searchValue);
+
+            card.style.display = isVisible ? 'block' : 'none';
+        });
+    }
+
+
+
+    function printPayslip(employeeId, employeeName, position, empId, employeeStatus) {
+        // Create a new window for printing
+        const printWindow = window.open('', '_blank', 'width=800,height=600');
+
+        // Get the employee card data from the current page
+        const employeeCard = document.querySelector(`input[value="${employeeId}"]`)?.closest('.employee-card');
+
+        if (!employeeCard) {
+            alert('Employee data not found');
+            printWindow.close();
+            return;
+        }
+
+        // Extract data from the current page (preserving dynamic calculations)
+        const basicPay = employeeCard.querySelector('[data-basic-salary]')?.textContent?.replace(/[₱,]/g, '') || '0';
+        const allowances = employeeCard.querySelector('[data-allowances]')?.value || '0';
+        const overtimePay = employeeCard.querySelector('[data-overtime-pay]')?.textContent?.replace(/[₱,]/g, '') || '0';
+        const grossPay = employeeCard.querySelector('[data-gross-pay]')?.textContent?.replace(/[₱,]/g, '') || '0';
+        const sss = employeeCard.querySelector('[data-sss]')?.textContent?.replace(/[₱,]/g, '') || '0';
+        const philhealth = employeeCard.querySelector('[data-philhealth]')?.textContent?.replace(/[₱,]/g, '') || '0';
+        const pagibig = employeeCard.querySelector('[data-pagibig]')?.textContent?.replace(/[₱,]/g, '') || '0';
+        
+        // Conditional benefits based on employee status
+        let stPeter = '0';
+        let healthCard = '0';
+        if (employeeStatus === 'Regular') {
+            stPeter = employeeCard.querySelector('[data-st-peter]')?.textContent?.replace(/[₱,]/g, '') || '0';
+            healthCard = employeeCard.querySelector('[data-health-card]')?.textContent?.replace(/[₱,]/g, '') || '0';
+        }
+        
+        const lateDeduction = employeeCard.querySelector('[data-late-deduction]')?.textContent?.replace(/[₱,-]/g, '') || '0';
+        const totalDeductions = employeeCard.querySelector('[data-total-deductions]')?.textContent?.replace(/[₱,]/g, '') || '0';
+        const netPay = employeeCard.querySelector('[data-net-pay]')?.textContent?.replace(/[₱,]/g, '') || '0';
+
+        // Generate the payslip HTML
+        const payslipHtml = generatePayslipHTML(employeeName, position, empId, employeeStatus, basicPay, allowances, overtimePay, grossPay, sss, philhealth, pagibig, stPeter, healthCard, lateDeduction, totalDeductions, netPay);
+
+        printWindow.document.write(payslipHtml);
+        printWindow.document.close();
+        printWindow.focus();
+    }
+
+    function toggleFilters() {
+        // Show the filter modal
+        const filterModal = document.getElementById('filterModal');
+        if (filterModal) {
+            filterModal.style.display = 'flex';
+        }
+    }
+
+    function closeFilterModal() {
+        const filterModal = document.getElementById('filterModal');
+        if (filterModal) {
+            filterModal.style.display = 'none';
+        }
+    }
+
+    function applyFilters() {
+        const selectedFilter = document.querySelector('input[name="filterType"]:checked')?.value;
+        const selectedOrder = document.querySelector('input[name="sortOrder"]:checked')?.value;
+        
+        if (!selectedFilter || !selectedOrder) {
+            alert('Please select both a filter type and sort order.');
+            return;
+        }
+
+        const employeeGrid = document.querySelector('.employee-grid');
+        const employeeCards = Array.from(employeeGrid.querySelectorAll('.employee-card'));
+        
+        // Sort the employee cards based on selected criteria
+        employeeCards.sort((a, b) => {
+            let valueA, valueB;
+            
+            switch (selectedFilter) {
+                case 'alphabetical':
+                    valueA = a.querySelector('.employee-name').textContent.trim().toLowerCase();
+                    valueB = b.querySelector('.employee-name').textContent.trim().toLowerCase();
+                    break;
+                    
+                case 'status':
+                    valueA = a.querySelector('.employee-status .badge').textContent.trim().toLowerCase();
+                    valueB = b.querySelector('.employee-status .badge').textContent.trim().toLowerCase();
+                    break;
+                    
+                case 'netpay':
+                    valueA = parseFloat(a.querySelector('[data-net-pay]').textContent.replace(/[₱,]/g, '')) || 0;
+                    valueB = parseFloat(b.querySelector('[data-net-pay]').textContent.replace(/[₱,]/g, '')) || 0;
+                    break;
+                    
+                default:
+                    return 0;
+            }
+            
+            // Handle string vs number comparison
+            let comparison;
+            if (typeof valueA === 'string') {
+                comparison = valueA.localeCompare(valueB);
+            } else {
+                comparison = valueA - valueB;
+            }
+            
+            return selectedOrder === 'desc' ? -comparison : comparison;
+        });
+        
+        // Clear and re-append sorted cards
+        employeeGrid.innerHTML = '';
+        employeeCards.forEach(card => employeeGrid.appendChild(card));
+        
+        // Close the modal
+        closeFilterModal();
+        
+        // Show success message
+        showFilterNotification(`Sorted by ${selectedFilter} (${selectedOrder === 'asc' ? 'A-Z' : 'Z-A'})`);
+    }
+
+    function resetFilters() {
+        // Reset to original order (by employee ID)
+        location.reload();
+    }
+
+    function showFilterNotification(message) {
+        // Create and show a temporary notification
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10000;
+            font-size: 14px;
+            font-weight: 500;
+        `;
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        // Remove after 3 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 3000);
+    }
+
+    function printPayslipFromData(employeeName, position, empId, employeeStatus, basicPay, allowances, overtimePay, grossPay, sss, philhealth, pagibig, stPeter, healthCard, lateDeduction, totalDeductions, netPay) {
+        // Create a new window for printing
+        const printWindow = window.open('', '_blank', 'width=800,height=600');
+
+        // Generate the payslip HTML using the passed data
+        const payslipHtml = generatePayslipHTML(employeeName, position, empId, employeeStatus, basicPay, allowances, overtimePay, grossPay, sss, philhealth, pagibig, stPeter, healthCard, lateDeduction, totalDeductions, netPay);
+
+        printWindow.document.write(payslipHtml);
+        printWindow.document.close();
+        printWindow.focus();
+    }
+
+    function showButtonLoading(button) {
+        const textSpan = button.querySelector('.btn-text');
+        const loadingSpan = button.querySelector('.btn-loading');
+
+        if (textSpan && loadingSpan) {
+            textSpan.classList.add('d-none');
+            loadingSpan.classList.remove('d-none');
+            button.disabled = true;
+        }
+    }
+
+    function hideButtonLoading(button) {
+        const textSpan = button.querySelector('.btn-text');
+        const loadingSpan = button.querySelector('.btn-loading');
+
+        if (textSpan && loadingSpan) {
+            textSpan.classList.remove('d-none');
+            loadingSpan.classList.add('d-none');
+            button.disabled = false;
+        }
+    }
+
+    function generatePayslipHTML(employeeName, position, empId, employeeStatus, basicPay, allowances, overtimePay, grossPay, sss, philhealth, pagibig, stPeter, healthCard, lateDeduction, totalDeductions, netPay) {
+        const currentDate = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        // Format currency function
+        function formatCurrency(amount) {
+            return `₱${parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+
+        return `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Payslip - ${employeeName}</title>
+            <meta charset="utf-8">
+            <style>
+                * {
+                    margin: 0;
+                    padding: 0;
+                    box-sizing: border-box;
+                }
+
+                body {
+                    font-family: 'Courier New', monospace;
+                    font-size: 12px;
+                    line-height: 1.4;
+                    color: #000;
+                    background: #fff;
+                    padding: 20px;
+                    max-width: 400px;
+                    margin: 0 auto;
+                }
+
+                .payslip-header {
+                    text-align: center;
+                    border-bottom: 2px solid #000;
+                    padding-bottom: 10px;
+                    margin-bottom: 15px;
+                }
+
+                .company-name {
+                    font-size: 16px;
+                    font-weight: bold;
+                    margin-bottom: 5px;
+                }
+
+                .payslip-title {
+                    font-size: 14px;
+                    font-weight: bold;
+                    margin-bottom: 5px;
+                }
+
+                .employee-info {
+                    margin-bottom: 15px;
+                    border-bottom: 1px dashed #000;
+                    padding-bottom: 10px;
+                }
+
+                .info-row {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 3px;
+                }
+
+                .earnings-section, .deductions-section {
+                    margin-bottom: 15px;
+                }
+
+                .section-title {
+                    font-weight: bold;
+                    border-bottom: 1px solid #000;
+                    padding-bottom: 2px;
+                    margin-bottom: 8px;
+                }
+
+                .amount-row {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 2px;
+                }
+
+                .total-row {
+                    border-top: 1px solid #000;
+                    border-bottom: 1px solid #000;
+                    padding: 5px 0;
+                    margin: 8px 0;
+                    font-weight: bold;
+                }
+
+                .net-pay {
+                    border: 2px solid #000;
+                    padding: 8px;
+                    margin-top: 15px;
+                    text-align: center;
+                    font-weight: bold;
+                    font-size: 14px;
+                }
+
+                .footer {
+                    margin-top: 20px;
+                    text-align: center;
+                    font-size: 10px;
+                    border-top: 1px dashed #000;
+                    padding-top: 10px;
+                }
+
+                .print-button {
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #007bff;
+                    color: white;
+                    border: none;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-size: 14px;
+                    z-index: 1000;
+                }
+
+                .print-button:hover {
+                    background: #0056b3;
+                }
+
+                @media print {
+                    .print-button {
+                        display: none;
+                    }
+                    body {
+                        padding: 10px;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <button class="print-button" onclick="window.print()">Print Payslip</button>
+
+            <div class="payslip-header">
+                <div class="company-name">QCBMC PAYROLL SYSTEM</div>
+                <div class="payslip-title">PAYSLIP</div>
+                <div>Date: ${currentDate}</div>
+            </div>
+
+            <div class="employee-info">
+                <div class="info-row">
+                    <span>Employee Name:</span>
+                    <span>${employeeName}</span>
+                </div>
+                <div class="info-row">
+                    <span>Employee ID:</span>
+                    <span>${empId}</span>
+                </div>
+                <div class="info-row">
+                    <span>Position:</span>
+                    <span>${position}</span>
+                </div>
+                <div class="info-row">
+                    <span>Employment Status:</span>
+                    <span>${employeeStatus}</span>
+                </div>
+            </div>
+
+            <div class="earnings-section">
+                <div class="section-title">EARNINGS</div>
+                <div class="amount-row">
+                    <span>Basic Salary</span>
+                    <span>${formatCurrency(basicPay)}</span>
+                </div>
+                <div class="amount-row">
+                    <span>Allowances</span>
+                    <span>${formatCurrency(allowances)}</span>
+                </div>
+                <div class="amount-row">
+                    <span>Overtime Pay</span>
+                    <span>${formatCurrency(overtimePay)}</span>
+                </div>
+                <div class="amount-row total-row">
+                    <span>GROSS PAY</span>
+                    <span>${formatCurrency(grossPay)}</span>
+                </div>
+            </div>
+
+            <div class="deductions-section">
+                <div class="section-title">DEDUCTIONS</div>
+                <div class="amount-row">
+                    <span>SSS Contribution</span>
+                    <span>${formatCurrency(sss)}</span>
+                </div>
+                <div class="amount-row">
+                    <span>PhilHealth</span>
+                    <span>${formatCurrency(philhealth)}</span>
+                </div>
+                <div class="amount-row">
+                    <span>Pag-IBIG</span>
+                    <span>${formatCurrency(pagibig)}</span>
+                </div>
+                ${employeeStatus === 'Regular' && parseFloat(stPeter) > 0 ? `
+                <div class="amount-row">
+                    <span>St. Peter Benefit</span>
+                    <span>${formatCurrency(stPeter)}</span>
+                </div>` : ''}
+                ${employeeStatus === 'Regular' && parseFloat(healthCard) > 0 ? `
+                <div class="amount-row">
+                    <span>Health Card</span>
+                    <span>${formatCurrency(healthCard)}</span>
+                </div>` : ''}
+                ${parseFloat(lateDeduction) > 0 ? `
+                <div class="amount-row">
+                    <span>Late Deduction</span>
+                    <span>${formatCurrency(lateDeduction)}</span>
+                </div>` : ''}
+                <div class="amount-row total-row">
+                    <span>TOTAL DEDUCTIONS</span>
+                    <span>${formatCurrency(totalDeductions)}</span>
+                </div>
+            </div>
+
+            <div class="net-pay">
+                <div>NET PAY</div>
+                <div>${formatCurrency(netPay)}</div>
+            </div>
+
+            <div class="footer">
+                <div>This is a computer-generated payslip.</div>
+                <div>No signature required.</div>
+            </div>
+        </body>
+        </html>
+        `;
+    }
+
+    function exportToExcel() {
+        alert('Export to Excel functionality will be implemented in the backend.');
+        // In a real implementation, this would trigger a server-side export
+    }
+
+    function processPayroll() {
+        if (confirm('Are you sure you want to process this payroll? This action cannot be undone.')) {
+            // Get the period dates from the current context
+            const startDate = '{{ start_date }}';
+            const endDate = '{{ end_date }}';
+
+            if (!startDate || !endDate) {
+                alert('Error: Unable to determine payroll period. Please try again.');
+                return;
+            }
+
+            // Show loading state
+            const processBtn = document.querySelector('button[onclick="processPayroll()"]');
+            if (processBtn) {
+                processBtn.disabled = true;
+                processBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            }
+
+            // Send request to process payroll
+            fetch('/api/payroll/process/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify({
+                    period_start: startDate,
+                    period_end: endDate
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Payroll processed successfully! ${data.processed_count} records updated.`);
+                    window.location.href = '{% url 'reports' %}';
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error occurred'));
+                }
+            })
+            .catch(error => {
+                console.error('Error processing payroll:', error);
+                alert('Error processing payroll. Please try again.');
+            })
+            .finally(() => {
+                // Restore button state
+                if (processBtn) {
+                    processBtn.disabled = false;
+                    processBtn.innerHTML = '<i class="fas fa-check"></i> Process Payroll';
+                }
+            });
+        }
+    }
+
+    // Helper function to get CSRF token
+    function getCsrfToken() {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            const [name, value] = cookie.trim().split('=');
+            if (name === 'csrftoken') {
+                return value;
+            }
+        }
+        return '';
+    }
+
+
+
+    // Animation and visual enhancements
+    function initializeAnimations() {
+        const employeeCards = document.querySelectorAll('.employee-card');
+
+        // Add smooth animations to cards
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        employeeCards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    }
+
+    // Enhanced print functionality
+    function printPayslipEnhanced(employeeId) {
+        const printWindow = window.open('', '_blank');
+        const employeeCard = document.querySelector(`input[value="${employeeId}"]`).closest('.employee-card');
+
+        if (!employeeCard) {
+            alert('Employee card not found');
+            return;
+        }
+
+        const employeeName = employeeCard.querySelector('.employee-name')?.textContent || 'Unknown';
+        const employeePosition = employeeCard.querySelector('.employee-position')?.textContent || 'Unknown';
+        const grossPay = employeeCard.querySelector('[data-gross-pay]')?.textContent || '₱0.00';
+        const totalDeductions = employeeCard.querySelector('[data-total-deductions]')?.textContent || '₱0.00';
+        const netPay = employeeCard.querySelector('[data-net-pay]')?.textContent || '₱0.00';
+
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Payslip - ${employeeName}</title>
+                    <style>
+                        body { font-family: 'Inter', Arial, sans-serif; margin: 20px; color: #1f2937; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #2563eb; padding-bottom: 20px; }
+                        .company-name { font-size: 24px; font-weight: 700; color: #2563eb; margin: 0; }
+                        .payslip-title { font-size: 18px; color: #6b7280; margin: 5px 0 0 0; }
+                        .employee-info { margin-bottom: 20px; background: #f9fafb; padding: 15px; border-radius: 8px; }
+                        .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+                        .payroll-summary { margin-top: 20px; }
+                        .summary-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #e5e7eb; }
+                        .summary-item.total { font-weight: 700; background: #eff6ff; border-top: 2px solid #2563eb; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1 class="company-name">Quality Corrugated Box Manufacturing Corporation</h1>
+                        <p class="payslip-title">Employee Payslip</p>
+                    </div>
+                    <div class="employee-info">
+                        <div class="info-row"><strong>Employee Name:</strong> <span>${employeeName}</span></div>
+                        <div class="info-row"><strong>Position:</strong> <span>${employeePosition}</span></div>
+                        <div class="info-row"><strong>Employee ID:</strong> <span>EMP${employeeId.toString().padStart(3, '0')}</span></div>
+                        <div class="info-row"><strong>Pay Period:</strong> <span>{{ start_date|date:"M d, Y" }} - {{ end_date|date:"M d, Y" }}</span></div>
+                    </div>
+                    <div class="payroll-summary">
+                        <div class="summary-item"><span>Gross Pay:</span> <span>${grossPay}</span></div>
+                        <div class="summary-item"><span>Total Deductions:</span> <span>${totalDeductions}</span></div>
+                        <div class="summary-item total"><span>Net Pay:</span> <span>${netPay}</span></div>
+                    </div>
+                </body>
+            </html>
+        `);
+
+        printWindow.document.close();
+        printWindow.print();
+    }
+
+    // Utility functions for formatting
+    function formatCurrency(amount) {
+        return `₱${parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    }
+
+    function calculateSSS(monthlyPay) {
+        // Simplified SSS calculation based on QCBMC requirements
+        if (monthlyPay <= 4000) return 180;
+        if (monthlyPay <= 4250) return 202.50;
+        if (monthlyPay <= 4500) return 225;
+        if (monthlyPay <= 4750) return 247.50;
+        if (monthlyPay <= 5000) return 270;
+        return Math.min(monthlyPay * 0.045, 1800); // Max SSS contribution
+    }
+
+    // Initialize animations when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeAnimations();
+        
+        // Add click outside modal to close functionality
+        const filterModal = document.getElementById('filterModal');
+        if (filterModal) {
+            filterModal.addEventListener('click', function(e) {
+                if (e.target === filterModal) {
+                    closeFilterModal();
+                }
+            });
+        }
+        
+        // Add escape key listener to close modal
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const filterModal = document.getElementById('filterModal');
+                if (filterModal && filterModal.style.display !== 'none') {
+                    closeFilterModal();
+                }
+            }
+        });
+    });
+    
+    // Also initialize period info on window load (handles redirects)
+    window.addEventListener('load', function() {
+        if (document.getElementById('payrollComputationForm') || document.getElementById('results-period-display')) {
+            setTimeout(initializeComputeStepHeader, 100); // Small delay to ensure DOM is ready
+        }
+    });
+    
+    // Clear session storage when starting new computation
+    function clearSessionPeriodData() {
+        sessionStorage.removeItem('payroll_start_date');
+        sessionStorage.removeItem('payroll_end_date');
+    }
+    
+    // Call this when going to new computation
+    if (window.location.href.includes('payroll_computations') && !window.location.search) {
+        clearSessionPeriodData();
+    }
+    
+    // Also initialize period info on window load (handles redirects)
+    window.addEventListener('load', function() {
+        if (document.getElementById('payrollComputationForm') || document.getElementById('results-period-display')) {
+            setTimeout(initializeComputeStepHeader, 100); // Small delay to ensure DOM is ready
+        }
+    });
+</script>
+
+<!-- Filter Modal -->
+<div id="filterModal" class="filter-modal" style="display: none;">
+    <div class="filter-modal-content">
+        <div class="filter-modal-header">
+            <h3 class="filter-modal-title">
+                <i class="fas fa-filter"></i>
+                Filter Payroll Results
+            </h3>
+            <button type="button" class="filter-close-btn" onclick="closeFilterModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="filter-modal-body">
+            <!-- Filter Type Selection -->
+            <div class="filter-section">
+                <h4 class="filter-section-title">Sort By</h4>
+                <div class="filter-options">
+                    <label class="filter-option" for="filterAlphabetical">
+                        <input type="radio" id="filterAlphabetical" name="filterType" value="alphabetical">
+                        <div class="filter-option-content">
+                            <div class="filter-icon">
+                                <i class="fas fa-sort-alpha-down"></i>
+                            </div>
+                            <div class="filter-text">
+                                <span class="filter-label">Employee Name</span>
+                                <span class="filter-description">Sort alphabetically by name</span>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="filter-option" for="filterStatus">
+                        <input type="radio" id="filterStatus" name="filterType" value="status">
+                        <div class="filter-option-content">
+                            <div class="filter-icon">
+                                <i class="fas fa-user-tag"></i>
+                            </div>
+                            <div class="filter-text">
+                                <span class="filter-label">Employment Status</span>
+                                <span class="filter-description">Group by Regular, Probationary, Contractual</span>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="filter-option" for="filterNetPay">
+                        <input type="radio" id="filterNetPay" name="filterType" value="netpay">
+                        <div class="filter-option-content">
+                            <div class="filter-icon">
+                                <i class="fas fa-peso-sign"></i>
+                            </div>
+                            <div class="filter-text">
+                                <span class="filter-label">Net Pay Amount</span>
+                                <span class="filter-description">Sort by final pay amount</span>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Sort Order Selection -->
+            <div class="filter-section">
+                <h4 class="filter-section-title">Sort Order</h4>
+                <div class="filter-options">
+                    <label class="filter-option" for="sortAsc">
+                        <input type="radio" id="sortAsc" name="sortOrder" value="asc">
+                        <div class="filter-option-content">
+                            <div class="filter-icon">
+                                <i class="fas fa-sort-amount-up"></i>
+                            </div>
+                            <div class="filter-text">
+                                <span class="filter-label">Ascending</span>
+                                <span class="filter-description">A to Z / Low to High</span>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="filter-option" for="sortDesc">
+                        <input type="radio" id="sortDesc" name="sortOrder" value="desc">
+                        <div class="filter-option-content">
+                            <div class="filter-icon">
+                                <i class="fas fa-sort-amount-down"></i>
+                            </div>
+                            <div class="filter-text">
+                                <span class="filter-label">Descending</span>
+                                <span class="filter-description">Z to A / High to Low</span>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="filter-modal-footer">
+            <button type="button" class="btn-secondary-custom" onclick="resetFilters()">
+                <i class="fas fa-refresh"></i>
+                Reset
+            </button>
+            <button type="button" class="btn-primary-custom" onclick="applyFilters()">
+                <i class="fas fa-check"></i>
+                Apply Filter
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Filter Modal Styles */
+.filter-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 10000;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+}
+
+.filter-modal-content {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    width: 90%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow: hidden;
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.filter-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid #e5e7eb;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+    color: white;
+}
+
+.filter-modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.filter-close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.filter-close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.filter-modal-body {
+    padding: 2rem;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.filter-section {
+    margin-bottom: 2rem;
+}
+
+.filter-section:last-child {
+    margin-bottom: 0;
+}
+
+.filter-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.filter-option {
+    display: block;
+    cursor: pointer;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0;
+    transition: all 0.2s ease;
+    background: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.filter-option:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    transform: translateY(-1px);
+}
+
+.filter-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.filter-option input[type="radio"]:checked + .filter-option-content {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: var(--primary-color);
+}
+
+.filter-option input[type="radio"]:checked + .filter-option-content::after {
+    content: '\f00c';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    color: var(--primary-color);
+    font-size: 16px;
+}
+
+.filter-option-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.filter-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.filter-option input[type="radio"]:checked + .filter-option-content .filter-icon {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+    color: white;
+}
+
+.filter-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.filter-label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+}
+
+.filter-description {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.filter-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid #e5e7eb;
+    background: #f9fafb;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+    .filter-modal-content {
+        width: 95%;
+        margin: 1rem;
+    }
+    
+    .filter-modal-header,
+    .filter-modal-body,
+    .filter-modal-footer {
+        padding: 1.25rem;
+    }
+    
+    .filter-option-content {
+        padding: 0.875rem 1rem;
+    }
+    
+    .filter-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+    
+    .filter-modal-footer {
+        flex-direction: column;
+    }
+    
+    .filter-modal-footer button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Close modal when clicking outside */
+.filter-modal {
+    cursor: pointer;
+}
+
+.filter-modal-content {
+    cursor: default;
+}
+</style>
+
+{% endblock %}

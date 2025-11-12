@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if employee %}Edit{% else %}Add{% endif %} Employee</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="{% static 'ui/css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'ui/css/file_maintenance.css' %}">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="{% static 'ui/images/LOGO.jpg' %}" alt="CompanyLogo" class="logo">
+                <h2>QCB MFg. Corp.</h2>
+            </div>
+            <ul class="sidebar-links">
+                <h4>
+                    <span>Main Menu</span>
+                    <div class="menu-separator"></div>
+                  </h4>
+                  <li>
+                    <a href="{% url 'dashboard' %}">
+                      <span class="material-symbols-outlined"> dashboard </span>Dashboard</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'manage_employees' %}"><span class="material-symbols-outlined"> person_add </span>Manage Employee</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'attendance' %}"><span class="material-symbols-outlined"> how_to_reg </span>Attendance</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'payroll_computations' %}"><span class="material-symbols-outlined"> calculate </span>Payroll Computations</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'reports' %}"><span class="material-symbols-outlined"> description </span>Reports Generated</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'file_maintenance_dashboard' %}"><span class="material-symbols-outlined"> settings </span>File Maintenance</a>
+                  </li>
+                  <h4>
+                    <span>Account</span>
+                    <div class="menu-separator"></div>
+                  </h4>
+                  <li>
+                    <a href="{% url 'user_profile' %}"><span class="material-symbols-outlined"> person </span>User Profile</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'logout' %}"><span class="material-symbols-outlined"> logout </span>Logout</a>
+                  </li>
+            </ul>
+            <div class="user-account">
+                <div class="user-profile">
+                    <img src="{% static 'ui/images/profile-img.jpg' %}" alt="Profile Image" id="dashboard-profile-img">
+                    <div class="user-detail">
+                      <h3 id="profile-name">{{ user.first_name }} {{ user.last_name }}</h3>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <div class="main-content">
+            <h1>{% if employee %}Edit{% else %}Add{% endif %} Employee</h1>
+            
+            <div class="breadcrumb">
+                <a href="{% url 'file_maintenance_dashboard' %}">File Maintenance</a> &gt; 
+                <a href="{% url 'employee_maintenance' %}">Employee Information</a> &gt; 
+                {% if employee %}Edit{% else %}Add{% endif %} Employee
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" action="{% if employee %}{% url 'employee_edit' employee.id %}{% else %}{% url 'employee_add' %}{% endif %}">
+                {% csrf_token %}
+                
+                <div class="card">
+                    <div class="form-section">
+                        <h3 class="form-section-title">Personal Information</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="name" class="required">Full Name</label>
+                                <input type="text" id="name" name="name" class="form-control" value="{{ personnel.name|default:'' }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="employee_id">Employee ID</label>
+                                <input type="text" id="employee_id" name="employee_id" class="form-control" value="{{ personnel.employee_id|default:'' }}">
+                                <p class="help-text">Auto-generated if left blank</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="birthdate">Birthdate</label>
+                                <input type="date" id="birthdate" name="birthdate" class="form-control" value="{{ personnel.birthdate|date:'Y-m-d'|default:'' }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="birth_place">Place of Birth</label>
+                                <input type="text" id="birth_place" name="birth_place" class="form-control" value="{{ personnel.birth_place|default:'' }}">
+                            </div>
+                            <div class="form-group form-group-full">
+                                <label for="present_address">Present Address</label>
+                                <textarea id="present_address" name="present_address" class="form-control" rows="3">{{ personnel.present_address|default:'' }}</textarea>
+                            </div>
+                            <div class="form-group form-group-full">
+                                <label for="provincial_address">Provincial Address</label>
+                                <textarea id="provincial_address" name="provincial_address" class="form-control" rows="3">{{ personnel.provincial_address|default:'' }}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="marital_status">Civil Status</label>
+                                <select id="marital_status" name="marital_status" class="form-control">
+                                    <option value="">-- Select Status --</option>
+                                    <option value="Single" {% if personnel.marital_status == 'Single' %}selected{% endif %}>Single</option>
+                                    <option value="Married" {% if personnel.marital_status == 'Married' %}selected{% endif %}>Married</option>
+                                    <option value="Widowed" {% if personnel.marital_status == 'Widowed' %}selected{% endif %}>Widowed</option>
+                                    <option value="Separated" {% if personnel.marital_status == 'Separated' %}selected{% endif %}>Separated</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="spouse_name">Spouse's Name</label>
+                                <input type="text" id="spouse_name" name="spouse_name" class="form-control" value="{{ personnel.spouse_name|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Employment Details</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <select id="department" name="department" class="form-control">
+                                    <option value="">-- Select Department --</option>
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}" {% if employment_details.department.id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="position">Position</label>
+                                <select id="position" name="position" class="form-control">
+                                    <option value="">-- Select Position --</option>
+                                    {% for pos in positions %}
+                                        <option value="{{ pos.id }}" {% if employment_details.position.id == pos.id %}selected{% endif %}>{{ pos.position_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="status">Employment Status</label>
+                                <select id="status" name="status" class="form-control">
+                                    <option value="">-- Select Status --</option>
+                                    <option value="Contractual" {% if employment_details.status == 'Contractual' %}selected{% endif %}>Contractual</option>
+                                    <option value="Regular" {% if employment_details.status == 'Regular' %}selected{% endif %}>Regular</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="date_hired">Date Hired</label>
+                                <input type="date" id="date_hired" name="date_hired" class="form-control" value="{{ employment_details.date_hired|date:'Y-m-d'|default:'' }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="latest_evaluation">Latest Evaluation</label>
+                                <input type="date" id="latest_evaluation" name="latest_evaluation" class="form-control" value="{{ employment_details.latest_evaluation|date:'Y-m-d'|default:'' }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="basic_salary" class="required">Salary Rate</label>
+                                <input type="number" id="basic_salary" name="basic_salary" class="form-control" step="0.01" min="0" value="{{ employment_details.basic_salary|default:'' }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="shift">Shift Schedule</label>
+                                <select id="shift" name="shift" class="form-control">
+                                    <option value="">-- Select Shift --</option>
+                                    {% for shift in shifts %}
+                                        <option value="{{ shift.id }}" {% if employment_details.shift.id == shift.id %}selected{% endif %}>{{ shift.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="biometrics_id">Biometrics ID</label>
+                                <input type="text" id="biometrics_id" name="biometrics_id" class="form-control" value="{{ employment_details.biometrics_id|default:'' }}">
+                                <p class="help-text">For time tracking</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{% url 'employee_maintenance' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Employee</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

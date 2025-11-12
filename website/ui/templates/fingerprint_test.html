@@ -1,0 +1,441 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fingerprint Scanner Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .test-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .status-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .status-value {
+            font-weight: 500;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .status-connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-waiting {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .fingerprint-display {
+            background: #f8f9fa;
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fingerprint-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .fingerprint-icon.active {
+            opacity: 1;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .fingerprint-message {
+            font-size: 18px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .fingerprint-image {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .test-button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .test-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #5a6268;
+        }
+
+        .log-container {
+            background: #1e1e1e;
+            color: #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-left: 3px solid #00ff00;
+            padding-left: 10px;
+        }
+
+        .log-error {
+            color: #ff4444;
+            border-left-color: #ff4444;
+        }
+
+        .log-success {
+            color: #00ff00;
+            border-left-color: #00ff00;
+        }
+
+        .log-info {
+            color: #4dabf7;
+            border-left-color: #4dabf7;
+        }
+
+        .quality-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .quality-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4444 0%, #ffaa00 50%, #00ff00 100%);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔐 Fingerprint Scanner Test</h1>
+        <p class="subtitle">Real-time hardware verification</p>
+
+        <div class="status-box">
+            <div class="status-item">
+                <span class="status-label">Bridge Connection:</span>
+                <span class="status-value status-disconnected" id="bridgeStatus">Disconnected</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Scanner Mode:</span>
+                <span class="status-value status-waiting" id="scannerMode">Unknown</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Scans Completed:</span>
+                <span class="status-value status-waiting" id="scanCount">0</span>
+            </div>
+        </div>
+
+        <div class="fingerprint-display" id="fingerprintDisplay">
+            <div class="fingerprint-icon" id="fingerprintIcon">👆</div>
+            <div class="fingerprint-message" id="fingerprintMessage">
+                Click "Test Scan" to begin
+            </div>
+            <div class="quality-bar" id="qualityBar" style="display: none;">
+                <div class="quality-fill" id="qualityFill" style="width: 0%;">0%</div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="test-button btn-primary" id="testScanBtn" onclick="testScan()">
+                🔍 Test Scan
+            </button>
+            <button class="test-button btn-secondary" id="clearBtn" onclick="clearResults()">
+                🗑️ Clear
+            </button>
+        </div>
+
+        <div class="log-container" id="logContainer">
+            <div class="log-entry log-info">System ready. Click "Test Scan" to test your fingerprint scanner.</div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let scanCount = 0;
+
+        // Connect to WebSocket bridge
+        function connectBridge() {
+            addLog('Connecting to fingerprint bridge...', 'info');
+            
+            ws = new WebSocket('ws://localhost:8765');
+            
+            ws.onopen = function() {
+                addLog('✓ Connected to bridge!', 'success');
+                document.getElementById('bridgeStatus').textContent = 'Connected';
+                document.getElementById('bridgeStatus').className = 'status-value status-connected';
+                
+                // Check reader status
+                ws.send(JSON.stringify({
+                    action: 'check_reader'
+                }));
+            };
+            
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleMessage(data);
+            };
+            
+            ws.onerror = function(error) {
+                addLog('✗ Bridge connection error', 'error');
+                document.getElementById('bridgeStatus').textContent = 'Error';
+                document.getElementById('bridgeStatus').className = 'status-value status-disconnected';
+            };
+            
+            ws.onclose = function() {
+                addLog('Bridge disconnected', 'error');
+                document.getElementById('bridgeStatus').textContent = 'Disconnected';
+                document.getElementById('bridgeStatus').className = 'status-value status-disconnected';
+                
+                // Try to reconnect after 3 seconds
+                setTimeout(connectBridge, 3000);
+            };
+        }
+
+        function handleMessage(data) {
+            console.log('Received:', data);
+            
+            switch(data.type) {
+                case 'connection_established':
+                    addLog(`Mode: ${data.mode}`, 'info');
+                    document.getElementById('scannerMode').textContent = data.mode;
+                    document.getElementById('scannerMode').className = 'status-value ' + 
+                        (data.mode === 'REAL' ? 'status-connected' : 'status-waiting');
+                    break;
+                    
+                case 'reader_status':
+                    addLog(`Reader: ${data.mode} mode`, 'info');
+                    document.getElementById('scannerMode').textContent = data.mode;
+                    break;
+                    
+                case 'capture_started':
+                    addLog('👆 Place your finger on the scanner...', 'info');
+                    document.getElementById('fingerprintMessage').textContent = 'Scanning... Place your finger';
+                    document.getElementById('fingerprintIcon').classList.add('active');
+                    document.getElementById('testScanBtn').disabled = true;
+                    break;
+                    
+                case 'fingerprint_captured':
+                    scanCount++;
+                    document.getElementById('scanCount').textContent = scanCount;
+                    
+                    addLog(`✓ Scan ${scanCount} completed! Quality: ${data.quality}%`, 'success');
+                    addLog(`Mode: ${data.mode}`, 'info');
+                    
+                    // Show quality
+                    document.getElementById('qualityBar').style.display = 'block';
+                    document.getElementById('qualityFill').style.width = data.quality + '%';
+                    document.getElementById('qualityFill').textContent = data.quality + '%';
+                    
+                    // Show fingerprint image if available
+                    if (data.image) {
+                        const img = document.createElement('img');
+                        img.src = 'data:image/png;base64,' + data.image;
+                        img.className = 'fingerprint-image';
+                        
+                        const display = document.getElementById('fingerprintDisplay');
+                        display.innerHTML = '';
+                        display.appendChild(img);
+                        
+                        const msg = document.createElement('div');
+                        msg.className = 'fingerprint-message';
+                        msg.style.marginTop = '15px';
+                        msg.textContent = `✓ Scan successful! Quality: ${data.quality}%`;
+                        display.appendChild(msg);
+                    } else {
+                        document.getElementById('fingerprintMessage').textContent = 
+                            `✓ Scan ${scanCount} completed! Quality: ${data.quality}%`;
+                    }
+                    
+                    document.getElementById('fingerprintIcon').classList.remove('active');
+                    document.getElementById('testScanBtn').disabled = false;
+                    break;
+                    
+                case 'error':
+                    addLog(`✗ Error: ${data.message}`, 'error');
+                    document.getElementById('fingerprintMessage').textContent = 'Error: ' + data.message;
+                    document.getElementById('fingerprintIcon').classList.remove('active');
+                    document.getElementById('testScanBtn').disabled = false;
+                    break;
+            }
+        }
+
+        function testScan() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addLog('✗ Bridge not connected!', 'error');
+                alert('Bridge not connected! Make sure fingerprint_bridge_simple.py is running.');
+                return;
+            }
+            
+            addLog('Starting test scan...', 'info');
+            
+            ws.send(JSON.stringify({
+                action: 'start_capture',
+                mode: 'test'
+            }));
+        }
+
+        function clearResults() {
+            scanCount = 0;
+            document.getElementById('scanCount').textContent = '0';
+            document.getElementById('fingerprintDisplay').innerHTML = `
+                <div class="fingerprint-icon" id="fingerprintIcon">👆</div>
+                <div class="fingerprint-message" id="fingerprintMessage">
+                    Click "Test Scan" to begin
+                </div>
+                <div class="quality-bar" id="qualityBar" style="display: none;">
+                    <div class="quality-fill" id="qualityFill" style="width: 0%;">0%</div>
+                </div>
+            `;
+            document.getElementById('logContainer').innerHTML = 
+                '<div class="log-entry log-info">Cleared. Ready for new test.</div>';
+        }
+
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Connect on page load
+        window.onload = function() {
+            connectBridge();
+        };
+    </script>
+</body>
+</html>

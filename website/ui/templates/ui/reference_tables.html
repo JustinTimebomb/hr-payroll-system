@@ -1,0 +1,237 @@
+{% extends 'ui/base_modern.html' %}
+{% load static %}
+
+{% block title %}Reference Tables | File Maintenance{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .maintenance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .breadcrumb {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .breadcrumb a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background-color: #0056b3;
+            color: white;
+        }
+
+        .reference-value {
+            font-weight: 600;
+            color: #28a745;
+            font-size: 1.1rem;
+        }
+
+        .reference-description {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .effective-date {
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .reference-type {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .alert-danger {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .no-data .material-symbols-outlined {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <header class="main-header">
+        <h1>Reference Tables</h1>
+        <p>Manage system-wide reference values for payroll and HR operations.</p>
+    </header>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div class="maintenance-header">
+        <div class="breadcrumb">
+            <a href="{% url 'file_maintenance_dashboard' %}">File Maintenance</a> &gt; Reference Tables
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Reference Type</th>
+                    <th>Current Value</th>
+                    <th>Description</th>
+                    <th>Effective Date</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if reference_tables %}
+                    {% for ref_table in reference_tables %}
+                        <tr>
+                            <td>
+                                <div class="reference-type">{{ ref_table.get_reference_type_display }}</div>
+                            </td>
+                            <td>
+                                <div class="reference-value">
+                                    {% if ref_table.reference_type == 'overtime_rate' or ref_table.reference_type == 'holiday_rate' or ref_table.reference_type == 'night_differential' %}
+                                        {% if ref_table.reference_type == 'night_differential' %}
+                                            {{ ref_table.value|floatformat:1 }}%
+                                        {% else %}
+                                            {{ ref_table.value }}x
+                                        {% endif %}
+                                    {% else %}
+                                        ₱{{ ref_table.value|floatformat:2 }}
+                                        {% if ref_table.reference_type == 'basic_salary_rate' or ref_table.reference_type == 'minimum_wage' %}
+                                            /day
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="reference-description">
+                                    {{ ref_table.description|default:"No description provided" }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="effective-date">{{ ref_table.effective_date|date:"M d, Y" }}</div>
+                            </td>
+                            <td>
+                                <div class="effective-date">
+                                    {{ ref_table.updated_at|date:"M d, Y" }}
+                                    {% if ref_table.updated_by %}
+                                        <br><small>by {{ ref_table.updated_by.first_name }} {{ ref_table.updated_by.last_name }}</small>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="action-btns">
+                                <a href="{% url 'reference_table_edit' ref_table.id %}" class="action-btn edit-btn" title="Edit">
+                                    <span class="material-symbols-outlined">edit</span>
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="no-data">
+                            <div class="material-symbols-outlined">table_view</div>
+                            <div>No reference tables found.</div>
+                            <small>Reference tables will be automatically created when the system is initialized.</small>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

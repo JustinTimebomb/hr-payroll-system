@@ -1,0 +1,106 @@
+{% extends 'ui/base_modern.html' %}
+
+{% block title %}Fingerprint Scanner{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">Fingerprint Scanner Test Page</h4>
+        </div>
+        <div class="card-body text-center">
+            <p>Press the button below to start scanning for a fingerprint.</p>
+            
+            <div id="scanner-status" class="mb-3 p-3 rounded bg-light">
+                <p class="lead mb-0" id="status-text">Waiting to start...</p>
+            </div>
+
+            <button id="start-scan-btn" class="btn btn-primary btn-lg">
+                <i class="fas fa-fingerprint"></i> Start Scan
+            </button>
+
+            <div id="result-area" class="mt-4" style="display: none;">
+                <h5>Scan Result</h5>
+                <p><strong>Quality:</strong> <span id="quality-result"></span>%</p>
+                <p><strong>FMD (Template) Size:</strong> <span id="fmd-size"></span> bytes</p>
+                <p><strong>FID (Image) Size:</strong> <span id="fid-size"></span> bytes</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startScanBtn = document.getElementById('start-scan-btn');
+        const statusText = document.getElementById('status-text');
+        const resultArea = document.getElementById('result-area');
+        const qualityResult = document.getElementById('quality-result');
+        const fmdSize = document.getElementById('fmd-size');
+        const fidSize = document.getElementById('fid-size');
+
+        let socket;
+
+        function connectWebSocket() {
+            socket = new WebSocket('ws://127.0.0.1:8765/fingerprint');
+
+            socket.onopen = function(e) {
+                console.log("[open] Connection established");
+                statusText.textContent = 'Connected to scanner. Ready to scan.';
+                startScanBtn.disabled = false;
+            };
+
+            socket.onmessage = function(event) {
+                console.log(`[message] Data received from server: ${event.data}`);
+                const data = JSON.parse(event.data);
+
+                if (data.status === 'info') {
+                    statusText.textContent = data.message;
+                } else if (data.status === 'error') {
+                    statusText.textContent = `Error: ${data.message}`;
+                    startScanBtn.disabled = false;
+                } else if (data.status === 'success') {
+                    statusText.textContent = 'Fingerprint captured successfully!';
+                    qualityResult.textContent = data.quality;
+                    fmdSize.textContent = data.fmd.length;
+                    fidSize.textContent = data.fid.length;
+                    resultArea.style.display = 'block';
+                    startScanBtn.disabled = false;
+                }
+            };
+
+            socket.onclose = function(event) {
+                if (event.wasClean) {
+                    console.log(`[close] Connection closed cleanly, code=${event.code} reason=${event.reason}`);
+                } else {
+                    console.log('[close] Connection died');
+                }
+                statusText.textContent = 'Disconnected from scanner. Please refresh.';
+                startScanBtn.disabled = true;
+            };
+
+            socket.onerror = function(error) {
+                console.error('[error] WebSocket error:', error);
+                console.error('Bridge running at ws://127.0.0.1:8765/fingerprint');
+                statusText.textContent = 'Connection error. Check browser console (F12) for details.';
+                startScanBtn.disabled = true;
+            };
+        }
+
+        startScanBtn.addEventListener('click', function() {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                statusText.textContent = 'Requesting scan...';
+                socket.send('capture');
+                startScanBtn.disabled = true;
+                resultArea.style.display = 'none';
+            } else {
+                statusText.textContent = 'Not connected. Please wait or refresh.';
+            }
+        });
+
+        // Initial connection
+        connectWebSocket();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Select User Type</title>
+    <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="{% static 'ui/css/login.css' %}">
+</head>
+<body>
+    <div class="selection-container">
+        <div class="selection-header">
+            <img src="{% static 'ui/images/QCBLOGIN.jpg' %}" alt="Company Logo" class="logo-small">
+            <h1>Welcome</h1>
+            <p>Please select your login type</p>
+        </div>
+        
+        <div class="selection-cards">
+            <!-- Employee Section -->
+            <a href="{% url 'employee_login' %}" class="selection-card employee-card">
+                <div class="card-icon">
+                    <span class="material-symbols-outlined">badge</span>
+                </div>
+                <h2>Employee</h2>
+                <p>Access your attendance, payroll, and leave requests</p>
+                <div class="card-arrow">
+                    <span class="material-symbols-outlined">arrow_forward</span>
+                </div>
+            </a>
+            
+            <!-- HR/Admin Section -->
+            <a href="{% url 'hradmin_login' %}" class="selection-card hradmin-card">
+                <div class="card-icon">
+                    <span class="material-symbols-outlined">admin_panel_settings</span>
+                </div>
+                <h2>HR / Admin</h2>
+                <p>Manage employees, payroll, and system settings</p>
+                <div class="card-arrow">
+                    <span class="material-symbols-outlined">arrow_forward</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

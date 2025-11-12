@@ -1,0 +1,535 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCB Mfg. Corp. | {% block title %}Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="{% static 'ui/css/modern_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'ui/css/notifications.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>QCB Mfg. Corp.</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                            <span class="material-symbols-outlined nav-icon">dashboard</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+
+                    {% if user.role == 'employee' %}
+                        <!-- Employee Navigation -->
+                        <li>
+                            <a href="{% url 'employee_attendance' %}" class="{% if request.resolver_match.url_name == 'employee_attendance' %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">schedule</span>
+                                <span>My Attendance</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'employee_payroll' %}" class="{% if request.resolver_match.url_name == 'employee_payroll' %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">payments</span>
+                                <span>My Payroll</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'employee_profile' %}" class="{% if request.resolver_match.url_name == 'employee_profile' %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">person</span>
+                                <span>My Profile</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <!-- HR/Admin Navigation -->
+                        <li>
+                            <a href="{% url 'manage_employees' %}" class="{% if request.resolver_match.url_name == 'manage_employees' %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">groups</span>
+                                <span>Manage Employees</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'attendance' %}" class="{% if request.resolver_match.url_name == 'attendance' %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">how_to_reg</span>
+                                <span>Attendance</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'payroll_computations' %}" class="{% if request.resolver_match.url_name == 'payroll_computations' %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">calculate</span>
+                                <span>Payroll</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">description</span>
+                                <span>Reports</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'file_maintenance_dashboard' %}" class="{% if 'file_maintenance' in request.path %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">settings</span>
+                                <span>Settings</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'user_profile' %}" class="{% if request.resolver_match.url_name == 'user_profile' %}active{% endif %}">
+                                <span class="material-symbols-outlined nav-icon">person</span>
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                        
+                        <!-- Logout Separator - Visual divider to prevent accidental clicks -->
+                        <li class="nav-separator"></li>
+                        
+                        <!-- Logout Item -->
+                        <li class="nav-logout">
+                            <a href="{% url 'logout' %}">
+                                <span class="material-symbols-outlined nav-icon">logout</span>
+                                <span>Logout</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'employee' %}
+                        <!-- Logout Separator for Employee -->
+                        <li class="nav-separator"></li>
+                        
+                        <!-- Logout Item for Employee -->
+                        <li class="nav-logout">
+                            <a href="{% url 'logout' %}">
+                                <span class="material-symbols-outlined nav-icon">logout</span>
+                                <span>Logout</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <div>{% block page_header %}{% endblock %}</div>
+                {% if user.role != 'employee' %}
+                <div class="notification-wrapper" id="notifWrapper">
+                    <button class="notification-bell" id="notifBell" title="Notifications">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="notification-badge" id="notifBadge">0</span>
+                    </button>
+                </div>
+                <div class="notification-modal-backdrop" id="notifBackdrop"></div>
+                <div class="notification-modal" id="notifModal">
+                    <header>
+                        <h3>Notifications</h3>
+                        <button class="btn-text" id="notifMarkAll">Mark all as read</button>
+                    </header>
+                    <div class="notification-list" id="notifList">
+                        <div class="notification-empty">No notifications</div>
+                    </div>
+                    <div class="notification-footer">
+                        <button class="btn-text" id="notifShowUnread">Show unread only</button>
+                        <button class="btn-text" id="notifClose">Close</button>
+                    </div>
+                </div>
+                {% endif %}
+            </header>
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Global Biometric Scanner Widget -->
+    <div id="globalBiometricWidget" class="biometric-widget">
+        <div class="biometric-widget-content">
+            <div class="biometric-status" id="biometricStatus">
+                <span class="material-symbols-outlined" id="biometricIcon">fingerprint</span>
+                <span class="status-text" id="biometricStatusText">Connecting...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biometric Notification Toast -->
+    <div id="biometricToast" class="biometric-toast">
+        <div class="toast-content">
+            <span class="material-symbols-outlined toast-icon" id="toastIcon">check_circle</span>
+            <div class="toast-text">
+                <div class="toast-title" id="toastTitle">Success</div>
+                <div class="toast-message" id="toastMessage">Time recorded successfully</div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .biometric-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            z-index: 9999;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .biometric-widget:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .biometric-widget-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .biometric-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .biometric-status .material-symbols-outlined {
+            font-size: 24px;
+            animation: pulse 2s infinite;
+        }
+
+        .biometric-status.connected .material-symbols-outlined {
+            animation: none;
+            color: #4caf50;
+        }
+
+        .biometric-status.scanning .material-symbols-outlined {
+            animation: spin 1s linear infinite;
+            color: #ffc107;
+        }
+
+        .biometric-status.error .material-symbols-outlined {
+            animation: shake 0.5s;
+            color: #f44336;
+        }
+
+        .status-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .biometric-toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 10000;
+            min-width: 320px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .biometric-toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast-icon {
+            font-size: 32px;
+        }
+
+        .toast-text {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .biometric-toast.success .toast-icon {
+            color: #4caf50;
+        }
+
+        .biometric-toast.error .toast-icon {
+            color: #f44336;
+        }
+
+        .biometric-toast.warning .toast-icon {
+            color: #ff9800;
+        }
+    </style>
+
+    <!-- Global Biometric Scanner Script -->
+    <script>
+        // Global Biometric Scanner
+        let globalBiometricWS = null;
+        let globalTemplates = [];
+        let isGlobalScanning = false;
+        let isGlobalScannerPaused = false;
+        let reconnectAttempts = 0;
+        const MAX_RECONNECT_ATTEMPTS = 5;
+        
+        // Expose pause/resume functions globally
+        window.pauseGlobalScanner = function() {
+            console.log('⏸️ Global scanner PAUSED');
+            isGlobalScannerPaused = true;
+            isGlobalScanning = false;
+        };
+        
+        window.resumeGlobalScanner = function() {
+            console.log('▶️ Global scanner RESUMED');
+            isGlobalScannerPaused = false;
+            setTimeout(startGlobalScanning, 1000);
+        };
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            connectGlobalBiometric();
+            loadGlobalTemplates();
+        });
+
+        function connectGlobalBiometric() {
+            try {
+                // Close existing connection
+                if (globalBiometricWS) {
+                    globalBiometricWS.close();
+                }
+
+                globalBiometricWS = new WebSocket('ws://localhost:8765/fingerprint');
+                
+                globalBiometricWS.onopen = function() {
+                    console.log('✓ Global biometric scanner connected');
+                    updateBiometricStatus('connected', 'Scanner Ready');
+                    reconnectAttempts = 0;
+                    startGlobalScanning();
+                };
+                
+                globalBiometricWS.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    handleGlobalBiometricMessage(data);
+                };
+                
+                globalBiometricWS.onerror = function(error) {
+                    console.error('Global biometric error:', error);
+                    updateBiometricStatus('error', 'Connection Error');
+                };
+                
+                globalBiometricWS.onclose = function() {
+                    console.log('✗ Global biometric disconnected');
+                    updateBiometricStatus('disconnected', 'Disconnected');
+                    
+                    // Auto-reconnect
+                    if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                        reconnectAttempts++;
+                        setTimeout(connectGlobalBiometric, 3000);
+                    }
+                };
+                
+            } catch (error) {
+                console.error('Failed to connect global biometric:', error);
+                updateBiometricStatus('error', 'Failed to Connect');
+            }
+        }
+
+        function loadGlobalTemplates() {
+            fetch('/api/fingerprint/templates/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        globalTemplates = data.templates;
+                        console.log(`✓ Loaded ${data.count} fingerprint templates`);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading templates:', error);
+                });
+        }
+
+        function startGlobalScanning() {
+            if (!globalBiometricWS || globalBiometricWS.readyState !== WebSocket.OPEN) {
+                return;
+            }
+            
+            // Don't scan if paused (e.g., during registration)
+            if (isGlobalScannerPaused) {
+                console.log('⏸️ Scanner is paused, skipping scan');
+                return;
+            }
+            
+            if (isGlobalScanning) return;
+            
+            isGlobalScanning = true;
+            updateBiometricStatus('scanning', 'Ready to Scan');
+            
+            // Send identify request with all templates
+            const request = {
+                action: 'identify',
+                templates: globalTemplates
+            };
+            globalBiometricWS.send(JSON.stringify(request));
+        }
+
+        function handleGlobalBiometricMessage(data) {
+            if (data.status === 'info') {
+                // Just logging, don't update UI for every info message
+                console.log('Info:', data.message);
+            } else if (data.type === 'identification_success') {
+                // Employee identified by C# bridge!
+                console.log('✅ Employee identified:', data.employee_name);
+                recordTimeInOut(data.employee_id, data.employee_name, data.emp_id);
+            } else if (data.type === 'identification_failed') {
+                // Not recognized
+                console.log('❌ Fingerprint not recognized');
+                showBiometricToast('error', 'Not Recognized', data.message || 'Fingerprint not found in database');
+                isGlobalScanning = false;
+                setTimeout(startGlobalScanning, 3000);
+            } else if (data.status === 'error') {
+                console.error('Scan error:', data.message);
+                isGlobalScanning = false;
+                // Retry after 2 seconds
+                setTimeout(startGlobalScanning, 2000);
+            }
+        }
+
+
+        function recordTimeInOut(employeeId, employeeName, empId) {
+            fetch('/api/biometric/time-inout/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    employee_id: employeeId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const action = data.action === 'time_in' ? 'TIME IN' : 'TIME OUT';
+                    const time = data.action === 'time_in' ? data.time : data.time_out;
+                    showBiometricToast('success', `${action} - ${employeeName}`, `Recorded at ${time}`);
+                    
+                    // Reload attendance page if we're on it
+                    if (window.location.pathname.includes('/attendance/')) {
+                        setTimeout(() => window.location.reload(), 2000);
+                    }
+                } else {
+                    showBiometricToast('warning', employeeName, data.error || 'Failed to record');
+                }
+                
+                isGlobalScanning = false;
+                setTimeout(startGlobalScanning, 3000);
+            })
+            .catch(error => {
+                console.error('Error recording attendance:', error);
+                showBiometricToast('error', 'Network Error', 'Please try again');
+                isGlobalScanning = false;
+                setTimeout(startGlobalScanning, 3000);
+            });
+        }
+
+        function updateBiometricStatus(status, text) {
+            const statusEl = document.getElementById('biometricStatus');
+            const textEl = document.getElementById('biometricStatusText');
+            const iconEl = document.getElementById('biometricIcon');
+            
+            statusEl.className = 'biometric-status ' + status;
+            textEl.textContent = text;
+            
+            if (status === 'connected') {
+                iconEl.textContent = 'fingerprint';
+            } else if (status === 'scanning') {
+                iconEl.textContent = 'fingerprint';
+            } else if (status === 'error') {
+                iconEl.textContent = 'error';
+            } else {
+                iconEl.textContent = 'sync';
+            }
+        }
+
+        function showBiometricToast(type, title, message) {
+            const toast = document.getElementById('biometricToast');
+            const icon = document.getElementById('toastIcon');
+            const titleEl = document.getElementById('toastTitle');
+            const messageEl = document.getElementById('toastMessage');
+            
+            toast.className = 'biometric-toast ' + type;
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            if (type === 'success') {
+                icon.textContent = 'check_circle';
+            } else if (type === 'error') {
+                icon.textContent = 'error';
+            } else if (type === 'warning') {
+                icon.textContent = 'warning';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+
+    {% if user.role != 'employee' %}
+    <script src="{% static 'ui/js/notifications.js' %}"></script>
+    {% endif %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

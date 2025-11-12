@@ -1,0 +1,1527 @@
+{% extends 'ui/modern_base.html' %}
+{% load static %}
+
+{% block title %}HR Reports Dashboard{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{% static 'ui/css/reports.css' %}">
+    <style>
+        .statutory-header {
+            background: #f8fafc;
+            color: #1f2937;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .statutory-header h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .statutory-header p {
+            margin: 0;
+            font-size: 1rem;
+            color: #6b7280;
+        }
+
+        .statutory-filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+
+        .statutory-filters .d-flex h5 {
+            color: #1f2937;
+            font-weight: 600;
+            margin-bottom: 0;
+            font-size: 1rem;
+        }
+
+        .statutory-filters .text-muted {
+            color: #6b7280 !important;
+            font-size: 0.875rem;
+        }
+
+        .statutory-filters .mb-3 {
+            margin-bottom: 1.5rem !important;
+        }
+
+        .statutory-tabs {
+            margin-bottom: 2rem;
+        }
+
+        .statutory-tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 0;
+            gap: 0;
+            background: transparent;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .statutory-tab-btn {
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            font-weight: 500;
+            padding: 1rem 1.5rem;
+            border-radius: 0;
+            transition: color 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            flex: 1;
+            justify-content: center;
+            min-width: 0;
+            font-size: 0.9rem;
+        }
+
+        .statutory-tab-btn:hover {
+            color: #2563eb;
+            background: transparent;
+        }
+
+        .statutory-tab-btn.active {
+            color: #2563eb;
+            background: transparent;
+            font-weight: 600;
+            border-bottom: 2px solid #2563eb;
+        }
+
+        .statutory-tab-btn .material-symbols-outlined {
+            font-size: 1.2rem;
+        }
+
+        .report-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+
+        .report-header h4 {
+            margin: 0;
+            color: #1f2937;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .export-buttons .btn {
+            margin-left: 0.5rem;
+        }
+
+        .export-buttons .btn-outline-success:hover {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        .export-buttons .btn-outline-danger:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+
+        .statutory-tab-content {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .statutory-tab-panel {
+            padding: 0;
+            display: none;
+        }
+
+        .statutory-tab-panel.active {
+            display: block;
+        }
+
+        .report-header {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 0;
+        }
+
+        .report-header h4 {
+            color: #1f2937;
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .report-header p {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .export-buttons .btn {
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .export-buttons .btn-success {
+            background: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .export-buttons .btn-success:hover {
+            background: #059669;
+            border-color: #059669;
+        }
+
+        .export-buttons .btn-danger {
+            background: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .export-buttons .btn-danger:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            display: block;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+            font-size: 2rem;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        /* Enhanced table container and styling */
+        .table-responsive {
+            margin: 0;
+            border-radius: 0;
+            box-shadow: none;
+            overflow-x: auto;
+        }
+
+        .table {
+            margin-bottom: 0;
+            border-radius: 0;
+            overflow: visible;
+            box-shadow: none;
+            width: 100%;
+        }
+
+        .table th {
+            background: #f8fafc !important;
+            border-bottom: 1px solid #e5e7eb;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.875rem;
+            padding: 1rem 0.75rem;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        .table th:first-child {
+            border-left: none;
+        }
+
+        .table th:last-child {
+            border-right: none;
+        }
+
+        .table td {
+            padding: 0.75rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.875rem;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .table .text-end {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        /* Filter improvements */
+        .filter-group .form-label {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group .form-select {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 400;
+            transition: border-color 0.2s ease;
+            background: white;
+        }
+
+        .filter-group .form-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .filter-group .btn-primary {
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            border-radius: 6px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .filter-group .btn-primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        /* Attendance Report Styles */
+        .attendance-filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .statistics-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+
+        .stat-item .stat-number {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .leave-filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive Design Improvements */
+        @media (max-width: 768px) {
+            .statutory-header {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .statutory-header h3 {
+                font-size: 1.25rem;
+            }
+
+            .statutory-filters {
+                padding: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .statutory-tab-buttons {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .statutory-tab-btn {
+                padding: 0.75rem 1rem;
+                font-size: 0.875rem;
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+            .statutory-tab-btn:last-child {
+                border-bottom: none;
+            }
+
+            .statutory-tab-btn.active {
+                border-bottom: 1px solid #e5e7eb;
+                border-left: 3px solid #2563eb;
+            }
+
+            .export-buttons {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .export-buttons .btn {
+                width: 100%;
+                font-size: 0.8rem;
+                padding: 0.5rem;
+            }
+
+            .report-header {
+                padding: 1rem;
+            }
+
+            .table-responsive {
+                font-size: 0.8rem;
+            }
+        }
+
+            .report-header {
+                padding: 1rem 1.5rem;
+                flex-direction: column;
+                gap: 0.75rem;
+                text-align: center;
+            }
+
+            .export-buttons {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .table th,
+            .table td {
+                padding: 0.5rem 0.375rem;
+                font-size: 0.75rem;
+            }
+
+            .filter-group .form-select,
+            .filter-group .btn-primary {
+                padding: 0.625rem 0.875rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .statutory-header {
+                padding: 1rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .statutory-header h3 {
+                font-size: 1.25rem;
+            }
+
+            .statutory-filters {
+                padding: 0.75rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .report-header {
+                padding: 0.875rem 1rem;
+            }
+
+            .table-responsive {
+                font-size: 0.7rem;
+            }
+
+            .export-buttons .btn {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.75rem;
+            }
+
+            .empty-state {
+                padding: 2rem 1rem;
+            }
+
+            .empty-state i {
+                font-size: 2rem !important;
+            }
+        }
+
+        /* Analytics styles */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1rem;
+        }
+        .analytics-header { gap: 1rem; }
+        .analytics-controls .btn.btn-outline { padding: .4rem .6rem; }
+        .analytics-controls .form-control { min-width: 180px; }
+        .chart-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+        }
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        .chart-header h4 {
+            margin: 0;
+            font-size: 1rem;
+            color: #1f2937;
+            font-weight: 600;
+        }
+        .chart-container { position: relative; height: 220px; }
+        .span-6 { grid-column: span 6; }
+        .span-12 { grid-column: span 12; }
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 0.5rem;
+        }
+        .heatmap-cell {
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+        }
+        .heatmap-cell .label { display:block; font-size: .8rem; color:#374151; }
+        .heatmap-cell .value { display:block; font-weight:700; color:#111827; }
+        .heatmap-legend { display:flex; align-items:center; gap:.5rem; font-size:.8rem; color:#6b7280; margin-top:.5rem; }
+        .heatmap-legend .swatch { width:18px; height:12px; border-radius:3px; border:1px solid #e5e7eb; }
+        @media (max-width: 992px) { .span-6 { grid-column: span 12; } .chart-container { height: 200px; } }
+    </style>
+{% endblock %}
+
+{% block page_header %}
+    <div class="page-header">
+        <h1>Reports Dashboard</h1>
+        <p>Generate and view payroll, attendance, and compliance reports.</p>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="reports-content">
+    
+
+    <!-- Summary Metrics -->
+    <div class="reports-stats">
+        <div class="stat-card payroll">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">account_balance_wallet</span>
+            </div>
+            <div class="stat-content">
+                <div id="total-payroll-cost" class="stat-number">₱0.00</div>
+                <div class="stat-label">Total Payroll Cost</div>
+            </div>
+        </div>
+        
+        <div class="stat-card employees">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">groups</span>
+            </div>
+            <div class="stat-content">
+                <div id="total-employees-paid" class="stat-number">0</div>
+                <div class="stat-label">Employees Processed</div>
+            </div>
+        </div>
+        
+        <div class="stat-card attendance">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">event_available</span>
+            </div>
+            <div class="stat-content">
+                <div id="average-attendance" class="stat-number">N/A</div>
+                <div class="stat-label">Average Attendance</div>
+            </div>
+        </div>
+        
+        <div class="stat-card leave">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">pending_actions</span>
+            </div>
+            <div class="stat-content">
+                <div id="pending-leaves" class="stat-number">N/A</div>
+                <div class="stat-label">Pending Leave Requests</div>
+            </div>
+        </div>
+        
+        <div class="stat-card net-pay">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">account_balance</span>
+            </div>
+            <div class="stat-content">
+                <div id="total-net-pay" class="stat-number">₱0.00</div>
+                <div class="stat-label">Total Net Pay</div>
+            </div>
+        </div>
+        
+        <div class="stat-card total-deductions">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">trending_down</span>
+            </div>
+            <div class="stat-content">
+                <div id="total-deductions" class="stat-number">₱0.00</div>
+                <div class="stat-label">Total Deductions</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Container -->
+    <div class="reports-container">
+        <div class="reports-header">
+            <div class="report-tabs">
+                <button class="tab-button active" data-tab="payroll-summary">
+                    <span class="material-symbols-outlined">payments</span>
+                    Payroll Summary
+                </button>
+                <button class="tab-button" data-tab="attendance-report">
+                    <span class="material-symbols-outlined">schedule</span>
+                    Attendance
+                </button>
+                <button class="tab-button" data-tab="leave-report">
+                    <span class="material-symbols-outlined">event_busy</span>
+                    Leave
+                </button>
+                <button class="tab-button" data-tab="statutory-contributions">
+                    <span class="material-symbols-outlined">account_balance</span>
+                    Statutory Contributions
+                </button>
+                <button class="tab-button" data-tab="end-of-year">
+                    <span class="material-symbols-outlined">calendar_month</span>
+                    End of Year
+                </button>
+                <button class="tab-button" data-tab="analytics">
+                    <span class="material-symbols-outlined">bar_chart</span>
+                    Analytics
+                </button>
+            </div>
+        
+            <div class="export-actions">
+                <button class="btn btn-outline">
+                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                    PDF
+                </button>
+                <button class="btn btn-outline">
+                    <span class="material-symbols-outlined">table_view</span>
+                    Excel
+                </button>
+            </div>
+        </div>
+
+        <div class="report-content">
+            <div id="payroll-summary" class="tab-panel active">
+                <!-- Payroll Filters and Calendar Navigation -->
+                <div class="reports-filter-section">
+                    <div class="filter-grid">
+                        <div class="filter-group">
+                            <label for="employee-filter">Employee</label>
+                            <select id="employee-filter" class="form-control">
+                                <option value="all">All Employees</option>
+                                {% if employees %}
+                                    {% for employee in employees %}
+                                        <option value="{{ employee.id }}" data-department-id="{{ employee.employmentdetails.department.id|default:'' }}">{{ employee.name }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="department-filter">Department</label>
+                            <select id="department-filter" class="form-control">
+                                <option value="all">All Departments</option>
+                                {% if departments %}
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="filter-group date-range-group" id="date-range-picker">
+                            <label>Date Range</label>
+                            <div class="date-inputs">
+                                <input type="text" id="date-from" class="form-control" placeholder="From date">
+                                <input type="text" id="date-to" class="form-control" placeholder="To date">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <div class="action-group">
+                            <button id="previous-period-btn" class="btn btn-outline" type="button">
+                                <span class="material-symbols-outlined">chevron_left</span> Prev
+                            </button>
+                            <button id="next-period-btn" class="btn btn-outline" type="button">
+                                Next <span class="material-symbols-outlined">chevron_right</span>
+                            </button>
+                        </div>
+                        <div class="action-group">
+                            <button id="generate-report-btn" class="btn btn-primary" type="button">
+                                <span class="material-symbols-outlined">analytics</span> Generate Report
+                            </button>
+                            <button id="reset-filters-btn" class="btn btn-secondary" type="button">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="reports-table">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Employee ID</th>
+                                <th>Pay Period</th>
+                                <th>Status</th>
+                                <th class="text-right">Gross Pay</th>
+                                <th class="text-right">Deductions</th>
+                                <th class="text-right">Net Pay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payroll-summary-tbody">
+                            <tr>
+                                <td colspan="7" class="no-data">
+                                    <div class="empty-state">
+                                        <span class="material-symbols-outlined">analytics</span>
+                                        {% if has_payroll_data %}
+                                            <p>Loading payroll data...</p>
+                                            <small>Please wait while we fetch the latest payroll information.</small>
+                                        {% else %}
+                                            <p>No payroll data available.</p>
+                                            <small>Payroll data will appear here after payroll computations are processed and finalized.</small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="attendance-report" class="tab-panel">
+                <!-- Attendance Report Filters -->
+                <div class="attendance-filters">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="attendance-employee-filter">Employee</label>
+                            <select id="attendance-employee-filter" class="form-control">
+                                <option value="all">All Employees</option>
+                                {% for employee in employees %}
+                                    <option value="{{ employee.id }}">{{ employee.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="attendance-date-from">From Date</label>
+                            <input type="date" id="attendance-date-from" class="form-control">
+                        </div>
+                        <div class="filter-group">
+                            <label for="attendance-date-to">To Date</label>
+                            <input type="date" id="attendance-date-to" class="form-control">
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <div class="action-group">
+                            <button id="attendance-previous-period-btn" class="btn btn-outline" type="button">
+                                <span class="material-symbols-outlined">chevron_left</span> Prev
+                            </button>
+                            <button id="attendance-next-period-btn" class="btn btn-outline" type="button">
+                                Next <span class="material-symbols-outlined">chevron_right</span>
+                            </button>
+                        </div>
+                        <div class="action-group">
+                            <button id="generate-attendance-report" class="btn btn-primary">
+                                <span class="material-symbols-outlined">refresh</span>
+                                Generate Report
+                            </button>
+                            <button id="reset-attendance-filters-btn" class="btn btn-secondary" type="button">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Statistics -->
+                <div id="attendance-statistics" class="statistics-section" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-attendance-records">0</span>
+                            <span class="stat-label">Total Records</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-present-days">0</span>
+                            <span class="stat-label">Present Days</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-absent-days">0</span>
+                            <span class="stat-label">Absent Days</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-late-days">0</span>
+                            <span class="stat-label">Late Days</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-worked-hours">0</span>
+                            <span class="stat-label">Total Hours</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-overtime-hours">0</span>
+                            <span class="stat-label">Overtime Hours</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Report Content -->
+                <div id="attendance-report-content">
+                    <div class="report-placeholder">
+                        <span class="material-symbols-outlined">event_available</span>
+                        <h3>Attendance Report</h3>
+                        <p>Select filters and click "Generate Report" to see attendance data.</p>
+                    </div>
+                </div>
+
+                <!-- Attendance Table -->
+                <div id="attendance-table-container" style="display: none;">
+                    <div class="table-wrapper">
+                        <table class="reports-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Employee Name</th>
+                                    <th>Date</th>
+                                    <th>Shift</th>
+                                    <th>Time In</th>
+                                    <th>Time Out</th>
+                                    <th>Status</th>
+                                    <th>Worked Hours</th>
+                                    <th>Overtime Hours</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table-body">
+                                <!-- Attendance data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="leave-report" class="tab-panel">
+                <div class="leave-filters">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="leave-status-filter">Status</label>
+                            <select id="leave-status-filter" class="form-control">
+                                <option value="all">All Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="leave-type-filter">Leave Type</label>
+                            <select id="leave-type-filter" class="form-control">
+                                <option value="all">All Types</option>
+                                <option value="Sick">Sick Leave</option>
+                                <option value="Vacation">Vacation Leave</option>
+                                <option value="Emergency">Emergency Leave</option>
+                                <option value="Maternity">Maternity Leave</option>
+                                <option value="Paternity">Paternity Leave</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <button id="generate-leave-report" class="btn btn-primary">
+                                <span class="material-symbols-outlined">refresh</span>
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="leave-report-content">
+                    <div class="report-placeholder">
+                        <span class="material-symbols-outlined">event_busy</span>
+                        <h3>Leave Report</h3>
+                        <p>Click "Generate Report" to see leave data.</p>
+                    </div>
+                </div>
+
+                <div id="leave-statistics" class="statistics-section" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-leave-requests">0</span>
+                            <span class="stat-label">Total Requests</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="pending-leave-requests">0</span>
+                            <span class="stat-label">Pending</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="approved-leave-requests">0</span>
+                            <span class="stat-label">Approved</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="rejected-leave-requests">0</span>
+                            <span class="stat-label">Rejected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="leave-table-container" style="display: none;">
+                    <div class="table-wrapper">
+                        <table class="reports-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Leave Type</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Date Requested</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leave-table-body">
+                                <!-- Leave data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="statutory-contributions" class="tab-panel">
+                <div class="statutory-header">
+                    <h3>Statutory Contributions Reports</h3>
+                    <p>Generate monthly contribution reports for government agencies</p>
+                </div>
+
+                <!-- Enhanced Period Filter for Statutory Reports -->
+                <div class="statutory-filters">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="mb-0 text-muted">
+                            <i class="fas fa-filter me-2"></i>Report Filters
+                        </h5>
+                        <small class="text-muted">Select period for contribution reports</small>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="filter-group">
+                                <label for="statutory-month" class="form-label">
+                                    <i class="fas fa-calendar-alt me-1"></i>Month
+                                </label>
+                                <select id="statutory-month" class="form-select">
+                                    <option value="1" {% if today.month == 1 %}selected{% endif %}>January</option>
+                                    <option value="2" {% if today.month == 2 %}selected{% endif %}>February</option>
+                                    <option value="3" {% if today.month == 3 %}selected{% endif %}>March</option>
+                                    <option value="4" {% if today.month == 4 %}selected{% endif %}>April</option>
+                                    <option value="5" {% if today.month == 5 %}selected{% endif %}>May</option>
+                                    <option value="6" {% if today.month == 6 %}selected{% endif %}>June</option>
+                                    <option value="7" {% if today.month == 7 %}selected{% endif %}>July</option>
+                                    <option value="8" {% if today.month == 8 %}selected{% endif %}>August</option>
+                                    <option value="9" {% if today.month == 9 %}selected{% endif %}>September</option>
+                                    <option value="10" {% if today.month == 10 %}selected{% endif %}>October</option>
+                                    <option value="11" {% if today.month == 11 %}selected{% endif %}>November</option>
+                                    <option value="12" {% if today.month == 12 %}selected{% endif %}>December</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="filter-group">
+                                <label for="statutory-year" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>Year
+                                </label>
+                                <select id="statutory-year" class="form-select">
+                                    <option value="{{ today.year }}" selected>{{ today.year }}</option>
+                                    <option value="{{ today.year|add:'-1' }}">{{ today.year|add:'-1' }}</option>
+                                    <option value="{{ today.year|add:'-2' }}">{{ today.year|add:'-2' }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="filter-group">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-primary w-100" onclick="generateStatutoryReports()">
+                                    <i class="fas fa-sync-alt me-2"></i>
+                                    Generate Reports
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Statutory Reports Navigation -->
+                <div class="statutory-tabs">
+                    <div class="statutory-tab-buttons">
+                        <button class="statutory-tab-btn active" data-target="sss-report">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            SSS Report
+                        </button>
+                        <button class="statutory-tab-btn" data-target="philhealth-report">
+                            <i class="fas fa-heartbeat me-2"></i>
+                            PhilHealth Report
+                        </button>
+                        <button class="statutory-tab-btn" data-target="pagibig-report">
+                            <i class="fas fa-home me-2"></i>
+                            Pag-IBIG Report
+                        </button>
+                    </div>
+
+                    <div class="statutory-tab-content">
+                        <!-- SSS Report -->
+                        <div class="statutory-tab-panel active" id="sss-report">
+                            <div class="report-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="mb-1">
+                                            <i class="fas fa-shield-alt text-primary me-2"></i>
+                                            SSS Monthly Collection List
+                                        </h4>
+                                        <p class="text-muted mb-0 small">Social Security System contribution report</p>
+                                    </div>
+                                    <div class="export-buttons">
+                                        <button class="btn btn-success btn-sm me-1" onclick="exportStatutoryReport('sss', 'csv')">
+                                            <i class="fas fa-file-csv me-1"></i>Export CSV
+                                        </button>
+                                        <button class="btn btn-danger btn-sm" onclick="exportStatutoryReport('sss', 'pdf')">
+                                            <i class="fas fa-file-pdf me-1"></i>Export PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="fw-semibold">Employee Name</th>
+                                            <th class="fw-semibold">SSS Number</th>
+                                            <th class="fw-semibold text-end">Monthly Salary</th>
+                                            <th class="fw-semibold">Salary Bracket</th>
+                                            <th class="fw-semibold text-end">Employee Share</th>
+                                            <th class="fw-semibold text-end">Employer Share</th>
+                                            <th class="fw-semibold text-end">Total Contribution</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sss-report-tbody">
+                                        <tr>
+                                            <td colspan="7" class="text-center py-5">
+                                                <div class="empty-state">
+                                                    <i class="fas fa-chart-bar text-muted mb-3" style="font-size: 3rem;"></i>
+                                                    <p class="text-muted mb-0">Click "Generate Reports" to load SSS contribution data</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- PhilHealth Report -->
+                        <div class="statutory-tab-panel" id="philhealth-report">
+                            <div class="report-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="mb-1">
+                                            <i class="fas fa-heartbeat text-success me-2"></i>
+                                            PhilHealth Monthly Contribution Report
+                                        </h4>
+                                        <p class="text-muted mb-0 small">Philippine Health Insurance Corporation contribution report</p>
+                                    </div>
+                                    <div class="export-buttons">
+                                        <button class="btn btn-success btn-sm me-1" onclick="exportStatutoryReport('philhealth', 'csv')">
+                                            <i class="fas fa-file-csv me-1"></i>Export CSV
+                                        </button>
+                                        <button class="btn btn-danger btn-sm" onclick="exportStatutoryReport('philhealth', 'pdf')">
+                                            <i class="fas fa-file-pdf me-1"></i>Export PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="fw-semibold">Employee Name</th>
+                                            <th class="fw-semibold">PhilHealth Number</th>
+                                            <th class="fw-semibold text-end">Monthly Salary</th>
+                                            <th class="fw-semibold text-end">Employee Share (2.5%)</th>
+                                            <th class="fw-semibold text-end">Employer Share (2.5%)</th>
+                                            <th class="fw-semibold text-end">Total Contribution</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="philhealth-report-tbody">
+                                        <tr>
+                                            <td colspan="6" class="text-center py-5">
+                                                <div class="empty-state">
+                                                    <i class="fas fa-heartbeat text-muted mb-3" style="font-size: 3rem;"></i>
+                                                    <p class="text-muted mb-0">Click "Generate Reports" to load PhilHealth contribution data</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Pag-IBIG Report -->
+                        <div class="statutory-tab-panel" id="pagibig-report">
+                            <div class="report-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="mb-1">
+                                            <i class="fas fa-home text-warning me-2"></i>
+                                            Pag-IBIG Monthly Contribution List
+                                        </h4>
+                                        <p class="text-muted mb-0 small">Home Development Mutual Fund contribution report</p>
+                                    </div>
+                                    <div class="export-buttons">
+                                        <button class="btn btn-success btn-sm me-1" onclick="exportStatutoryReport('pagibig', 'csv')">
+                                            <i class="fas fa-file-csv me-1"></i>Export CSV
+                                        </button>
+                                        <button class="btn btn-danger btn-sm" onclick="exportStatutoryReport('pagibig', 'pdf')">
+                                            <i class="fas fa-file-pdf me-1"></i>Export PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="fw-semibold">Employee Name</th>
+                                            <th class="fw-semibold">Pag-IBIG Number</th>
+                                            <th class="fw-semibold text-end">Employee Share</th>
+                                            <th class="fw-semibold text-end">Employer Share</th>
+                                            <th class="fw-semibold text-end">Total Contribution</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pagibig-report-tbody">
+                                        <tr>
+                                            <td colspan="5" class="text-center py-5">
+                                                <div class="empty-state">
+                                                    <i class="fas fa-home text-muted mb-3" style="font-size: 3rem;"></i>
+                                                    <p class="text-muted mb-0">Click "Generate Reports" to load Pag-IBIG contribution data</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="end-of-year" class="tab-panel">
+                <div class="reports-filter-section">
+                    <div class="filter-header">
+                        <h3>End of Year Payroll Report</h3>
+                        <p>Generate comprehensive full-year payroll reports with salary, deductions, and benefits data</p>
+                    </div>
+                    
+                    <div class="filter-grid">
+                        <div class="filter-group">
+                            <label for="eoy-employee-filter">Employee</label>
+                            <select id="eoy-employee-filter" class="form-control">
+                                <option value="all">All Employees</option>
+                                {% if employees %}
+                                    {% for employee in employees %}
+                                        <option value="{{ employee.id }}" data-department-id="{{ employee.employmentdetails.department.id|default:'' }}">{{ employee.name }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="eoy-department-filter">Department</label>
+                            <select id="eoy-department-filter" class="form-control">
+                                <option value="all">All Departments</option>
+                                {% if departments %}
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="eoy-year-filter">Year</label>
+                            <select id="eoy-year-filter" class="form-control">
+                                <option value="{{ today.year }}" selected>{{ today.year }}</option>
+                                <option value="{{ today.year|add:'-1' }}">{{ today.year|add:'-1' }}</option>
+                                <option value="{{ today.year|add:'-2' }}">{{ today.year|add:'-2' }}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-actions">
+                        <div class="action-group">
+                            <button id="generate-eoy-report" class="btn btn-primary">
+                                <span class="material-symbols-outlined">refresh</span>
+                                Generate Report
+                            </button>
+                            <button id="reset-eoy-filters" class="btn btn-secondary">Reset</button>
+                        </div>
+                        <div class="action-group">
+                            <button id="export-eoy-pdf" class="btn btn-outline">
+                                <span class="material-symbols-outlined">picture_as_pdf</span>
+                                Export PDF
+                            </button>
+                            <button id="export-eoy-excel" class="btn btn-outline">
+                                <span class="material-symbols-outlined">table_view</span>
+                                Export Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- End of Year Statistics -->
+                <div id="eoy-statistics" class="statistics-section" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-number" id="eoy-total-employees">0</span>
+                            <span class="stat-label">Total Employees</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="eoy-total-gross">₱0.00</span>
+                            <span class="stat-label">Total Gross Pay</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="eoy-total-deductions">₱0.00</span>
+                            <span class="stat-label">Total Deductions</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="eoy-total-net">₱0.00</span>
+                            <span class="stat-label">Total Net Pay</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- End of Year Report Content -->
+                <div id="eoy-report-content">
+                    <div class="report-placeholder">
+                        <span class="material-symbols-outlined">calendar_month</span>
+                        <h3>End of Year Payroll Report</h3>
+                        <p>Select filters and click "Generate Report" to see full-year payroll data.</p>
+                    </div>
+                </div>
+
+                <!-- End of Year Report Table -->
+                <div id="eoy-table-container" style="display: none;">
+                    <div class="table-wrapper">
+                        <table class="reports-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Employee Name</th>
+                                    <th>Department</th>
+                                    <th class="text-right">Total Gross Pay</th>
+                                    <th class="text-right">Total Deductions</th>
+                                    <th class="text-right">Total Benefits</th>
+                                    <th class="text-right">Total Net Pay</th>
+                                    <th class="text-center">Payroll Periods</th>
+                                    <th class="text-center">AI Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eoy-table-body">
+                                <!-- End of Year data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="analytics" class="tab-panel">
+                <div class="report-header d-flex align-items-center justify-content-between analytics-header">
+                    <div>
+                        <h4>Analytics Dashboard</h4>
+                        <p>Visual insights into payroll, attendance, and workforce trends.</p>
+                    </div>
+                    <div class="export-buttons analytics-controls" style="gap:1rem; align-items:end;">
+                        <div class="d-flex" style="gap: .75rem; align-items: end; flex-wrap: wrap;">
+                            <div class="d-flex" style="gap:.25rem; align-items:center;">
+                                <button id="analytics-prev" class="btn btn-outline" type="button" title="Previous period"><span class="material-symbols-outlined">chevron_left</span></button>
+                                <button id="analytics-next" class="btn btn-outline" type="button" title="Next period"><span class="material-symbols-outlined">chevron_right</span></button>
+                            </div>
+                            <div>
+                                <label for="analytics-month" style="display:block;font-size:.85rem;color:#374151;margin-bottom:.25rem;">Month</label>
+                                <input type="month" id="analytics-month" class="form-control" />
+                            </div>
+                            <div>
+                                <label for="analytics-period" style="display:block;font-size:.85rem;color:#374151;margin-bottom:.25rem;">Period</label>
+                                <select id="analytics-period" class="form-control">
+                                    <option value="first">1st Half (1–15)</option>
+                                    <option value="second">2nd Half (16–end)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block;visibility:hidden;">Apply</label>
+                                <button id="refresh-analytics" class="btn btn-primary"><span class="material-symbols-outlined">refresh</span> Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-grid p-3">
+                    <!-- Payroll Cost Trends -->
+                    <div class="chart-card span-6">
+                        <div class="chart-header">
+                            <h4>Payroll Cost Trends (Monthly)</h4>
+                        </div>
+                        <div class="chart-container"><canvas id="payrollCostChart"></canvas></div>
+                    </div>
+
+                    <!-- Attendance Rate by Department -->
+                    <div class="chart-card span-6">
+                        <div class="chart-header">
+                            <h4>Attendance Rate by Department</h4>
+                        </div>
+                        <div class="chart-container"><canvas id="attendanceByDeptChart"></canvas></div>
+                    </div>
+
+                    <!-- Overtime Hours by Department (Stacked) -->
+                    <div class="chart-card span-6">
+                        <div class="chart-header">
+                            <h4>Overtime Hours by Department</h4>
+                        </div>
+                        <div class="chart-container"><canvas id="overtimeByDeptChart"></canvas></div>
+                    </div>
+
+                    <!-- Leave Type Distribution -->
+                    <div class="chart-card span-6">
+                        <div class="chart-header">
+                            <h4>Leave Type Distribution</h4>
+                        </div>
+                        <div class="chart-container"><canvas id="leaveTypeChart"></canvas></div>
+                    </div>
+
+                    <!-- Top 10 Employees by Overtime -->
+                    <div class="chart-card span-12">
+                        <div class="chart-header">
+                            <h4>Top 10 Employees by Overtime Hours</h4>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Employee</th>
+                                        <th>Department</th>
+                                        <th class="text-end">Overtime Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="top-overtime-tbody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Department-wise Payroll Summary (Heatmap) -->
+                    <div class="chart-card span-12">
+                        <div class="chart-header">
+                            <h4>Department-wise Payroll Summary (Net Pay)</h4>
+                        </div>
+                        <div id="dept-payroll-heatmap" class="heatmap-grid"></div>
+                        <div class="heatmap-legend">
+                            <span>Low</span>
+                            <span class="swatch" style="background:#dbeafe"></span>
+                            <span class="swatch" style="background:#93c5fd"></span>
+                            <span class="swatch" style="background:#3b82f6"></span>
+                            <span class="swatch" style="background:#1d4ed8"></span>
+                            <span>High</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leave Approval Modal -->
+<div id="approveLeaveModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Approve Leave Request</h3>
+            <span class="close" id="closeApproveModal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to approve this leave request?</p>
+            <div class="leave-details">
+                <p><strong>Employee:</strong> <span id="approve-employee-name"></span></p>
+                <p><strong>Leave Type:</strong> <span id="approve-leave-type"></span></p>
+                <p><strong>Duration:</strong> <span id="approve-leave-duration"></span></p>
+                <p><strong>Dates:</strong> <span id="approve-leave-dates"></span></p>
+                <p><strong>Reason:</strong> <span id="approve-leave-reason"></span></p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelApproveBtn">Cancel</button>
+            <button type="button" class="btn btn-success" id="confirmApproveBtn">Approve</button>
+        </div>
+    </div>
+</div>
+
+<!-- Leave Rejection Modal -->
+<div id="rejectLeaveModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Reject Leave Request</h3>
+            <span class="close" id="closeRejectModal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="leave-details">
+                <p><strong>Employee:</strong> <span id="reject-employee-name"></span></p>
+                <p><strong>Leave Type:</strong> <span id="reject-leave-type"></span></p>
+                <p><strong>Duration:</strong> <span id="reject-leave-duration"></span></p>
+                <p><strong>Dates:</strong> <span id="reject-leave-dates"></span></p>
+                <p><strong>Reason:</strong> <span id="reject-leave-reason"></span></p>
+            </div>
+            <div class="form-group">
+                <label for="rejection-reason">Reason for Rejection:</label>
+                <textarea id="rejection-reason" class="form-control" rows="3" placeholder="Please provide a reason for rejecting this leave request..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelRejectBtn">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirmRejectBtn">Reject</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Reason Modal -->
+<div id="viewReasonModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Leave Request Reason</h3>
+            <span class="close" id="closeViewReasonModal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="leave-details">
+                <p><strong>Employee:</strong> <span id="view-reason-employee-name"></span></p>
+                <p><strong>Leave Type:</strong> <span id="view-reason-leave-type"></span></p>
+                <p><strong>Duration:</strong> <span id="view-reason-duration"></span></p>
+                <p><strong>Dates:</strong> <span id="view-reason-dates"></span></p>
+            </div>
+            <div class="reason-content">
+                <h4>Reason for Leave:</h4>
+                <div id="view-reason-text" class="reason-text-box">
+                    <!-- Reason text will be populated here -->
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="closeViewReasonBtn">Close</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'ui/js/reports.js' %}?v=1.1"></script>
+<script>
+    // Initialize custom tabs for statutory reports
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Initializing statutory tabs...');
+
+        // Get all tab buttons and panels
+        const tabButtons = document.querySelectorAll('.statutory-tab-btn');
+        const tabPanels = document.querySelectorAll('.statutory-tab-panel');
+
+        console.log('Found tab buttons:', tabButtons.length);
+        console.log('Found tab panels:', tabPanels.length);
+
+        // Add click event listeners to tab buttons
+        tabButtons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                console.log('Tab clicked:', targetId);
+
+                // Remove active class from all buttons
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+
+                // Hide all tab panels
+                tabPanels.forEach(panel => panel.classList.remove('active'));
+
+                // Add active class to clicked button
+                this.classList.add('active');
+
+                // Show target panel
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add('active');
+                    console.log('Showing panel:', targetId);
+                } else {
+                    console.error('Panel not found:', targetId);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

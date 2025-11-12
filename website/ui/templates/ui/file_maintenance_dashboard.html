@@ -1,0 +1,131 @@
+{% extends 'ui/base_modern.html' %}
+{% load static %}
+
+{% block title %}File Maintenance{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .maintenance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .maintenance-card {     
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e9ecef;
+        }
+        
+        .maintenance-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .maintenance-card .material-symbols-outlined {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #007bff;
+        }
+        
+        .maintenance-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.25rem;
+            color: #343a40;
+        }
+        
+        .card-desc {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin: 0;
+            line-height: 1.5;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+            margin: 40px 0 15px 0;
+            color: #343a40;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+        
+        .section-description {
+            font-size: 1rem;
+            color: #6c757d;
+            margin-bottom: 25px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <header class="main-header">
+        <h1>File Maintenance</h1>
+        <p class="section-description">Manage all your payroll and HR reference data. Select a maintenance area to view, add, edit, or delete records.</p>
+    </header>
+    
+    <h2 class="section-title">Core HR Data</h2>
+    <div class="maintenance-grid">
+        <a href="{% url 'employee_maintenance' %}" class="maintenance-card">
+            <span class="material-symbols-outlined">person</span>
+            <h3>Employee Information</h3>
+            <p class="card-desc">Manage employee records including personal details, assignments, salary rates, and biometrics ID.</p>
+        </a>
+        <a href="{% url 'department_list' %}" class="maintenance-card">
+            <span class="material-symbols-outlined">groups</span>
+            <h3>Departments</h3>
+            <p class="card-desc">Create and manage departments, assign department heads, and organize your company structure.</p>
+        </a>
+        <a href="{% url 'position_list' %}" class="maintenance-card">
+            <span class="material-symbols-outlined">work</span>
+            <h3>Positions</h3>
+            <p class="card-desc">Define job titles, link positions to departments, and set default salary rates.</p>
+        </a>
+        <a href="{% url 'shift_list' %}" class="maintenance-card">
+            <span class="material-symbols-outlined">schedule</span>
+            <h3>Shifts</h3>
+            <p class="card-desc">Configure work shifts with time in/out settings, break durations, and department assignments.</p>
+        </a>
+        <a href="{% url 'statutory_contributions_list' %}" class="maintenance-card">
+            <span class="material-symbols-outlined">account_balance</span>
+            <h3>Statutory Contributions</h3>
+            <p class="card-desc">Manage SSS, PhilHealth, Pag-IBIG contribution tables and tax brackets for accurate payroll.</p>
+        </a>
+        <a href="{% url 'reference_tables_list' %}" class="maintenance-card">
+            <span class="material-symbols-outlined">menu_book</span>
+            <h3>Reference Tables</h3>
+            <p class="card-desc">Manage system-wide reference values including basic salary rate, minimum wage, and other payroll rates.</p>
+        </a>
+    </div>
+    
+    <h2 class="section-title">Additional Settings</h2>
+    <div class="maintenance-grid">
+        <a href="#" class="maintenance-card">
+            <span class="material-symbols-outlined">beach_access</span>
+            <h3>Leave Types</h3>
+            <p class="card-desc">Set up leave categories with pay rules and annual allowances for employee time-off tracking.</p>
+        </a>
+        <a href="#" class="maintenance-card">
+            <span class="material-symbols-outlined">event</span>
+            <h3>Holiday List</h3>
+            <p class="card-desc">Maintain company holidays with dates, types, and pay multipliers for accurate calculations.</p>
+        </a>
+        <a href="#" class="maintenance-card">
+            <span class="material-symbols-outlined">date_range</span>
+            <h3>Payroll Cutoff Periods</h3>
+            <p class="card-desc">Define payroll periods with start/end dates, processing status, and descriptive labels.</p>
+        </a>
+        <a href="#" class="maintenance-card">
+            <span class="material-symbols-outlined">admin_panel_settings</span>
+            <h3>Users & Roles</h3>
+            <p class="card-desc">Manage system access with user accounts, role assignments, and permission controls.</p>
+        </a>
+    </div>
+{% endblock %}

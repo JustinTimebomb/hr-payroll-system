@@ -1,0 +1,611 @@
+{% extends 'ui/modern_base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block extra_css %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    :root {
+        --primary-blue: #2563eb;
+        --primary-light: #3b82f6;
+        --primary-dark: #1d4ed8;
+        --text-primary: #1f2937;
+        --text-secondary: #6b7280;
+        --text-muted: #9ca3af;
+        --bg-main: #f9fafb;
+        --bg-card: #ffffff;
+        --border-color: #e5e7eb;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --danger-color: #ef4444;
+        --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --radius: 0.75rem;
+        --radius-lg: 1rem;
+    }
+
+    .profile-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px;
+    }
+
+    /* Profile Header with Avatar */
+    .profile-header {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        margin-bottom: 32px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        background: var(--primary-blue);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .profile-header-info h1 {
+        margin: 0 0 8px 0;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .profile-header-info .subtitle {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        margin: 0 0 12px 0;
+    }
+
+    .profile-badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .badge {
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+
+    .badge-employee {
+        background-color: #dbeafe;
+        color: var(--primary-blue);
+    }
+
+    .badge-active {
+        background-color: #dcfce7;
+        color: var(--success-color);
+    }
+
+    /* Profile Grid */
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .profile-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow);
+    }
+
+    .profile-card h3 {
+        margin: 0 0 20px 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .profile-card h3 .material-symbols-outlined {
+        color: var(--primary-blue);
+        font-size: 1.25rem;
+    }
+
+    /* Info Rows */
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 500;
+        color: var(--text-secondary);
+        flex-shrink: 0;
+        width: 140px;
+    }
+
+    .info-value {
+        color: var(--text-primary);
+        text-align: right;
+        flex-grow: 1;
+        word-break: break-word;
+    }
+
+    /* Benefits Grid */
+    .benefits-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .benefit-item {
+        text-align: center;
+        padding: 16px;
+        background: var(--bg-main);
+        border-radius: var(--radius);
+        border: 1px solid var(--border-color);
+    }
+
+    .benefit-amount {
+        display: block;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--primary-blue);
+        margin-bottom: 4px;
+    }
+
+    .benefit-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Leave Balance Styles */
+    .leave-balance {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .leave-balance:last-child {
+        border-bottom: none;
+    }
+
+    .leave-type {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .leave-numbers {
+        display: flex;
+        gap: 24px;
+    }
+
+    .leave-stat {
+        text-align: center;
+    }
+
+    .leave-stat .number {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+
+    .leave-stat .label {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .leave-stat.remaining .number {
+        color: var(--success-color);
+    }
+
+    .leave-stat.used .number {
+        color: var(--warning-color);
+    }
+
+    .leave-stat.total .number {
+        color: var(--text-primary);
+    }
+
+    /* Button Styles */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: var(--radius);
+        font-weight: 500;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+        background-color: var(--primary-blue);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-dark);
+        color: white;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .profile-container {
+            padding: 16px;
+        }
+
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .info-label {
+            width: auto;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+
+        .leave-numbers {
+            gap: 16px;
+        }
+
+        .benefits-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .benefits-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .leave-numbers {
+            flex-direction: column;
+            gap: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_header %}
+<!-- Header will be included in content block for better layout control -->
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header with Avatar -->
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {{ user.first_name|first }}{{ user.last_name|first }}
+        </div>
+        <div class="profile-header-info">
+            <h1>{{ user.first_name }} {{ user.last_name }}</h1>
+            <div class="subtitle">Employee</div>
+            <div class="profile-badges">
+                <span class="badge badge-employee">{{ user.get_role_display }}</span>
+                {% if user.is_active %}
+                    <span class="badge badge-active">Active</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Profile Content -->
+    <div class="profile-grid">
+        <!-- Personal & Contact Information -->
+        <div class="profile-card">
+            <h3>
+                <span class="material-symbols-outlined">person</span>
+                Personal Information
+            </h3>
+            <div class="info-row">
+                <span class="info-label">Full Name</span>
+                <span class="info-value">{{ personnel.name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Employee ID</span>
+                <span class="info-value">{{ personnel.employee_id|to_username_format|default:"Not Assigned" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Birthdate</span>
+                <span class="info-value">{{ personnel.birthdate|date:"M d, Y"|default:"Not Provided" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Marital Status</span>
+                <span class="info-value">{{ personnel.marital_status|default:"Not Specified" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Contact Number</span>
+                <span class="info-value">{{ personnel.contact_number|default:"Not Provided" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Present Address</span>
+                <span class="info-value">{{ personnel.present_address|default:"Not Provided" }}</span>
+            </div>
+        </div>
+
+        <!-- Employment Details -->
+        <div class="profile-card">
+            <h3>
+                <span class="material-symbols-outlined">work</span>
+                Employment Details
+            </h3>
+            <div class="info-row">
+                <span class="info-label">Department</span>
+                <span class="info-value">{{ employment_details.department.name|default:"Not Assigned" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Position</span>
+                <span class="info-value">{{ employment_details.position.position_name|default:"Not Assigned" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Employment Status</span>
+                <span class="info-value">{{ employment_details.status }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Date Hired</span>
+                <span class="info-value">{{ employment_details.date_hired|date:"M d, Y"|default:"Not Specified" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Basic Salary</span>
+                <span class="info-value">₱{{ employment_details.basic_salary|floatformat:2 }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Government IDs -->
+    {% if identification %}
+    <div class="profile-card" style="grid-column: 1 / -1;">
+        <h3>
+            <span class="material-symbols-outlined">badge</span>
+            Government IDs
+        </h3>
+        <div class="benefits-grid">
+            <div class="benefit-item">
+                <span class="benefit-amount">{{ identification.sss|default:"Not Provided" }}</span>
+                <div class="benefit-label">SSS Number</div>
+            </div>
+            <div class="benefit-item">
+                <span class="benefit-amount">{{ identification.philhealth|default:"Not Provided" }}</span>
+                <div class="benefit-label">PhilHealth Number</div>
+            </div>
+            <div class="benefit-item">
+                <span class="benefit-amount">{{ identification.pag_ibig|default:"Not Provided" }}</span>
+                <div class="benefit-label">Pag-IBIG Number</div>
+            </div>
+            <div class="benefit-item">
+                <span class="benefit-amount">{{ identification.tin|default:"Not Provided" }}</span>
+                <div class="benefit-label">TIN Number</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Leave Balance (Only for Regular Employees) -->
+    {% if employment_details.status == "Regular" %}
+    <div class="profile-card" style="grid-column: 1 / -1;">
+        <h3>
+            <span class="material-symbols-outlined">event_available</span>
+            Leave Balance
+        </h3>
+        <div class="leave-balance">
+            <div class="leave-type">Sick Leave</div>
+            <div class="leave-numbers">
+                <div class="leave-stat remaining">
+                    <span class="number">{{ leave_balances.sick_leave.remaining }}</span>
+                    <span class="label">Remaining</span>
+                </div>
+                <div class="leave-stat used">
+                    <span class="number">{{ leave_balances.sick_leave.used }}</span>
+                    <span class="label">Used</span>
+                </div>
+                <div class="leave-stat total">
+                    <span class="number">{{ leave_balances.sick_leave.total }}</span>
+                    <span class="label">Total</span>
+                </div>
+            </div>
+        </div>
+        <div class="leave-balance">
+            <div class="leave-type">Vacation Leave</div>
+            <div class="leave-numbers">
+                <div class="leave-stat remaining">
+                    <span class="number">{{ leave_balances.vacation_leave.remaining }}</span>
+                    <span class="label">Remaining</span>
+                </div>
+                <div class="leave-stat used">
+                    <span class="number">{{ leave_balances.vacation_leave.used }}</span>
+                    <span class="label">Used</span>
+                </div>
+                <div class="leave-stat total">
+                    <span class="number">{{ leave_balances.vacation_leave.total }}</span>
+                    <span class="label">Total</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Benefits Overview -->
+    {% if recent_payroll %}
+    <div class="profile-card" style="grid-column: 1 / -1;">
+        <h3>
+            <span class="material-symbols-outlined">health_and_safety</span>
+            Benefits Overview
+        </h3>
+        <div class="benefits-grid">
+            <div class="benefit-item">
+                <span class="benefit-amount">₱{{ recent_payroll.sss_contribution|floatformat:2 }}</span>
+                <div class="benefit-label">SSS Contribution</div>
+            </div>
+            <div class="benefit-item">
+                <span class="benefit-amount">₱{{ recent_payroll.philhealth_contribution|floatformat:2 }}</span>
+                <div class="benefit-label">PhilHealth Contribution</div>
+            </div>
+            <div class="benefit-item">
+                <span class="benefit-amount">₱{{ recent_payroll.pagibig_contribution|floatformat:2 }}</span>
+                <div class="benefit-label">Pag-IBIG Contribution</div>
+            </div>
+            <div class="benefit-item">
+                <span class="benefit-amount">₱{{ recent_payroll.st_peter_benefit|floatformat:2 }}</span>
+                <div class="benefit-label">St. Peter Benefit</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Change Password Section -->
+    <div class="profile-card" style="grid-column: 1 / -1;">
+        <h3>
+            <span class="material-symbols-outlined">security</span>
+            Account Security
+        </h3>
+        <div class="info-row">
+            <span class="info-label">Password</span>
+            <span class="info-value">
+                <button class="btn btn-primary" onclick="openChangePasswordModal()">
+                    <span class="material-symbols-outlined">lock_reset</span>
+                    Change Password
+                </button>
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changePasswordModalLabel">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Current Password</label>
+                        <input type="password" class="form-control" id="currentPassword" name="current_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="newPassword" name="new_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" name="confirm_password" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="changePassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function openChangePasswordModal() {
+        const modal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+        modal.show();
+    }
+
+    function changePassword() {
+        const form = document.getElementById('changePasswordForm');
+        const formData = new FormData(form);
+
+        // Basic validation
+        const newPassword = formData.get('new_password');
+        const confirmPassword = formData.get('confirm_password');
+
+        if (newPassword !== confirmPassword) {
+            alert('New passwords do not match!');
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            alert('Password must be at least 6 characters long!');
+            return;
+        }
+
+        // Send request to change password
+        fetch('{% url "change_password" %}', {
+            method: 'POST',
+            body: JSON.stringify({
+                current_password: formData.get('current_password'),
+                new_password: newPassword
+            }),
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Password changed successfully!');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'));
+                modal.hide();
+                form.reset();
+            } else {
+                alert('Error: ' + (data.error || 'Failed to change password'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while changing password');
+        });
+    }
+</script>
+{% endblock %}

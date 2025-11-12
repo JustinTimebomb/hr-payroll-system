@@ -1,0 +1,526 @@
+{% extends 'ui/base_modern.html' %}
+
+{% load static %}
+
+{% block title %}Archived Employees{% endblock %}
+
+{% block page_css %}
+<style>
+    body {
+        background-color: #f8f9fc;
+        font-family: 'Nunito', sans-serif;
+    }
+    
+    .main-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(33, 40, 50, 0.15);
+        overflow: hidden;
+    }
+    
+    .card-header {
+        background: #4e73df;
+        color: white;
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+        opacity: 0.1;
+    }
+    
+    .card-header .title-section {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .card-header h5 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.5rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+    }
+
+    .card-header h5 .material-symbols-outlined {
+        font-size: 1.75rem;
+        vertical-align: middle;
+    }
+    
+    .header-actions {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .btn-back {
+        background: rgba(255, 255, 255, 0.9);
+        color: #5a5c69;
+        border: 2px solid transparent;
+        border-radius: 25px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-back:hover {
+        background: white;
+        color: #5a5c69;
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-back .material-symbols-outlined {
+        font-size: 1.1rem;
+        vertical-align: middle;
+    }
+    
+    .table-container {
+        background: white;
+        border-radius: 0 0 15px 15px;
+        overflow: hidden;
+    }
+    
+    .table {
+        margin: 0;
+    }
+    
+    .table thead th {
+        background: linear-gradient(135deg, #f8f9fc 0%, #eaecf4 100%);
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #5a5c69;
+        font-size: 0.75rem;
+    }
+    
+    .table tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #e3e6f0;
+        opacity: 0.8;
+    }
+    
+    .table tbody tr:hover {
+        background: linear-gradient(135deg, #f8f9fc 0%, #eef2ff 100%);
+        transform: scale(1.01);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        opacity: 1;
+    }
+    
+    .table tbody td {
+        padding: 1.2rem 1.5rem;
+        vertical-align: middle;
+        border: none;
+    }
+    
+    .employee-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .employee-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #4e73df;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        box-shadow: 0 4px 8px rgba(78, 115, 223, 0.2);
+    }
+    
+    .employee-details h6 {
+        margin: 0 0 0.2rem 0;
+        font-weight: 700;
+        color: #5a5c69;
+        font-size: 1rem;
+    }
+    
+    .employee-id {
+        font-size: 0.8rem;
+        color: #858796;
+        font-weight: 500;
+    }
+    
+    .position-info .position-title {
+        font-weight: 700;
+        color: #5a5c69;
+        margin: 0 0 0.2rem 0;
+        font-size: 0.9rem;
+    }
+    
+    .department-name {
+        font-size: 0.8rem;
+        color: #858796;
+        margin: 0;
+    }
+    
+    .archived-badge {
+        display: inline-block;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: #6c757d;
+        color: white;
+        box-shadow: 0 2px 4px rgba(108, 117, 125, 0.2);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-weight: 500;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        border: 2px solid transparent;
+        position: relative;
+    }
+
+    /* Restore Button - Green Theme (Always Visible) */
+    .action-btn.restore {
+        background: linear-gradient(45deg, #1cc88a, #28a745);
+        color: white;
+        border-color: #1cc88a;
+    }
+
+    .action-btn.restore:hover {
+        background: linear-gradient(45deg, #13855c, #1cc88a);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(28, 200, 138, 0.3);
+        border-color: #13855c;
+    }
+
+    /* Delete Button - Red Theme (Always Visible) */
+    .action-btn.delete {
+        background: linear-gradient(45deg, #e74a3b, #ec5e50);
+        color: white;
+        border-color: #e74a3b;
+    }
+
+    .action-btn.delete:hover {
+        background: linear-gradient(45deg, #c0392b, #e74a3b);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(231, 74, 59, 0.3);
+        border-color: #c0392b;
+    }
+
+    /* Icon styling for better visibility */
+    .action-btn .material-symbols-outlined {
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    /* Add subtle animation on hover */
+    .action-btn:hover .material-symbols-outlined {
+        transform: scale(1.1);
+        transition: transform 0.2s ease;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #858796;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: #d1d3e2;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state h4 {
+        color: #5a5c69;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .card-header {
+            padding: 1rem;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .card-header h5 {
+            font-size: 1.2rem;
+        }
+        
+        .table-responsive {
+            font-size: 0.85rem;
+        }
+        
+        .employee-info {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card main-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="title-section">
+                <h5 class="mb-0">
+                    <span class="material-symbols-outlined me-3">archive</span>Archived Employees
+                </h5>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'manage_employees' %}" class="btn-back">
+                    <span class="material-symbols-outlined me-2">arrow_back</span>Back to Active Employees
+                </a>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            {% csrf_token %}
+            {% if archived_employees %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Last Position</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Date Archived</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in archived_employees %}
+                        <tr>
+                            <td>
+                                <div class="employee-info">
+                                    <div class="employee-avatar">
+                                        {{ emp.personnel.name|first }}
+                                    </div>
+                                    <div class="employee-details">
+                                        <h6>{{ emp.personnel.name }}</h6>
+                                        <div class="employee-id">ID: {{ emp.personnel.employee_id|to_username_format }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="position-info">
+                                    <div class="position-title">{{ emp.position.position_name|default:"No Position" }}</div>
+                                    <div class="department-name">{{ emp.department.name|default:"No Department" }}</div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="archived-badge">Archived</span>
+                            </td>
+                            <td class="text-center">
+                                <strong>{{ emp.personnel.date_added|date:"M d, Y" }}</strong>
+                            </td>
+                            <td class="text-center">
+                                <div class="action-buttons justify-content-center">
+                                    <button type="button" class="action-btn restore restore-btn" data-id="{{ emp.personnel.id }}" data-name="{{ emp.personnel.name }}" data-bs-toggle="tooltip" title="Restore Employee">
+                                        <span class="material-symbols-outlined" aria-hidden="true">restore</span>
+                                    </button>
+                                    <button type="button" class="action-btn delete delete-btn" data-id="{{ emp.personnel.id }}" data-name="{{ emp.personnel.name }}" data-bs-toggle="tooltip" title="Permanently Delete">
+                                        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <!-- Empty State - NO ACTION BUTTONS WHEN NO ARCHIVED EMPLOYEES -->
+            <div class="empty-state">
+                <span class="material-symbols-outlined" style="font-size: 4rem; color: #d1d3e2;">archive</span>
+                <h4>No Archived Employees</h4>
+                <p class="mb-3">All employees are currently active.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Restore Confirmation Modal (Only shown when there are archived employees) -->
+{% if archived_employees %}
+<div class="modal fade" id="restoreConfirmModal" tabindex="-1" aria-labelledby="restoreConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="restoreConfirmModalLabel">
+                    <span class="material-symbols-outlined me-2">restore</span>Confirm Restore
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <span class="material-symbols-outlined text-success mb-3" style="font-size: 3rem;">restore</span>
+                    <p class="mb-3">Are you sure you want to restore <strong id="restoreEmployeeName"></strong>?</p>
+                    <p class="text-muted small">This employee will be moved back to the active employees list.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <span class="material-symbols-outlined me-1">close</span>Cancel
+                </button>
+                <button type="button" id="confirmRestoreBtn" class="btn btn-success">
+                    <span class="material-symbols-outlined me-1">restore</span>Restore Employee
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal (Only shown when there are archived employees) -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteConfirmModalLabel">
+                    <span class="material-symbols-outlined me-2">warning</span>Confirm Permanent Deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <span class="material-symbols-outlined text-danger mb-3" style="font-size: 3rem;">delete</span>
+                    <p class="mb-3">Are you sure you want to permanently delete <strong id="deleteEmployeeName"></strong>?</p>
+                    <p class="text-danger small"><strong>Warning:</strong> This action cannot be undone. All employee data will be permanently removed.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <span class="material-symbols-outlined me-1">close</span>Cancel
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="btn btn-danger">
+                    <span class="material-symbols-outlined me-1">delete</span>Permanently Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('Archived page script initializing.');
+
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    // --- Event Delegation for Modals --- //
+    document.body.addEventListener('click', function(event) {
+        const restoreBtn = event.target.closest('.restore-btn');
+        const deleteBtn = event.target.closest('.delete-btn');
+
+        if (restoreBtn) {
+            console.log('Restore button clicked for employee ID:', restoreBtn.dataset.id);
+            const employeeId = restoreBtn.dataset.id;
+            const employeeName = restoreBtn.dataset.name;
+            
+            const restoreModalEl = document.getElementById('restoreConfirmModal');
+            const restoreNameEl = document.getElementById('restoreEmployeeName');
+            const confirmRestoreBtn = document.getElementById('confirmRestoreBtn');
+
+            if (restoreModalEl && restoreNameEl && confirmRestoreBtn) {
+                restoreNameEl.textContent = employeeName;
+                const restoreModal = bootstrap.Modal.getOrCreateInstance(restoreModalEl);
+                
+                confirmRestoreBtn.onclick = function() {
+                    console.log('Confirm restore for:', employeeId);
+                    fetch(`/employees/restore/${employeeId}/`, {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': csrftoken, 'Content-Type': 'application/json' }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) { location.reload(); } 
+                        else { alert('Restore failed: ' + data.error); }
+                    })
+                    .catch(err => console.error('Restore fetch error:', err));
+                };
+                restoreModal.show();
+            } else {
+                console.error('Restore modal components not found.');
+            }
+        }
+
+        if (deleteBtn) {
+            console.log('Delete button clicked for employee ID:', deleteBtn.dataset.id);
+            const employeeId = deleteBtn.dataset.id;
+            const employeeName = deleteBtn.dataset.name;
+
+            const deleteModalEl = document.getElementById('deleteConfirmModal');
+            const deleteNameEl = document.getElementById('deleteEmployeeName');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+            if (deleteModalEl && deleteNameEl && confirmDeleteBtn) {
+                deleteNameEl.textContent = employeeName;
+                const deleteModal = bootstrap.Modal.getOrCreateInstance(deleteModalEl);
+
+                confirmDeleteBtn.onclick = function() {
+                    console.log('Confirm delete for:', employeeId);
+                    fetch(`/employees/delete/${employeeId}/`, {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': csrftoken, 'Content-Type': 'application/json' }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) { location.reload(); } 
+                        else { alert('Delete failed: ' + data.error); }
+                    })
+                    .catch(err => console.error('Delete fetch error:', err));
+                };
+                deleteModal.show();
+            } else {
+                console.error('Delete modal components not found.');
+            }
+        }
+    });
+
+    // --- Initialize Tooltips --- //
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    console.log(`Initialized ${tooltipTriggerList.length} tooltips.`);
+
+});
+</script>
+{% endblock %}

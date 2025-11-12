@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - QCB Mfg. Corp.</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Corporate Blue Theme - Professional & Clean */
+            --primary-color: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+
+            /* Background Colors */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-card: #ffffff;
+
+            /* Text Colors */
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+
+            /* Shadows & Effects */
+            --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --card-hover-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --card-focus-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            color: var(--text-primary);
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: var(--card-shadow);
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 2rem 2rem 2rem;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 20px 16px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 6px;
+        }
+
+        .sidebar-nav li {
+            position: relative;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+            font-size: 15px;
+            position: relative;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: var(--light-blue);
+            color: var(--dark-blue);
+            transform: translateX(2px);
+        }
+
+        .sidebar-nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+        }
+
+        .sidebar-nav .nav-icon {
+            margin-right: 14px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Visual divider above logout */
+        .nav-separator {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--border-color), transparent);
+            margin: auto 8px 16px 8px;
+            opacity: 0.6;
+            flex-shrink: 0;
+        }
+
+        /* Logout button at bottom */
+        .nav-logout {
+            margin-top: 0;
+            flex-shrink: 0;
+        }
+
+        .nav-logout a {
+            color: #6b7280;
+        }
+
+        .nav-logout a:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+            transform: translateX(2px);
+        }
+
+        .nav-logout a .nav-icon {
+            color: #6b7280;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: var(--bg-primary);
+        }
+
+        .main-header {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .header-left h1 {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 2rem;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .header-left p {
+            color: var(--text-secondary);
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .live-clock {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .current-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            background: var(--bg-card);
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-focus-shadow);
+            border-color: var(--primary-color);
+        }
+
+        .action-btn.time-in {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .action-btn.time-out {
+            background: var(--danger-color);
+            border-color: var(--danger-color);
+            color: white;
+        }
+
+        .action-btn.request-leave {
+            background: var(--info-color);
+            border-color: var(--info-color);
+            color: white;
+        }
+
+        .action-btn.view-payslip {
+            background: var(--warning-color);
+            border-color: var(--warning-color);
+            color: white;
+        }
+
+        .action-btn .material-symbols-outlined {
+            font-size: 2rem;
+        }
+
+        /* Dashboard Grid - Improved Layout Structure */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Card Styles - Professional & Clean */
+        .dashboard-card {
+            background: var(--bg-card);
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--card-hover-shadow);
+            border-color: #cbd5e1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title .material-symbols-outlined {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        /* Upcoming Dates - Enhanced Design */
+        .upcoming-dates {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .date-item {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: var(--radius-lg);
+            background: var(--bg-secondary);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .date-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .date-item.cutoff {
+            background: rgba(239, 68, 68, 0.05);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .date-item.payday {
+            background: rgba(16, 185, 129, 0.05);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .date-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .date-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .days-left {
+            font-size: 0.75rem;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        /* Attendance Stats - Professional Grid */
+        .attendance-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: var(--radius-lg);
+            background: var(--bg-secondary);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-number {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-sublabel {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .stat-item.present .stat-number { color: var(--success-color); }
+        .stat-item.late .stat-number { color: var(--warning-color); }
+        .stat-item.absent .stat-number { color: var(--danger-color); }
+        .stat-item.overtime .stat-number { color: var(--info-color); }
+
+        /* Payroll Summary - Enhanced Design */
+        .payroll-summary {
+            margin-top: 1rem;
+        }
+
+        .payroll-item {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: var(--radius-lg);
+            background: var(--bg-secondary);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .payroll-item:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .payroll-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .payroll-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .payroll-value.text-success {
+            color: var(--success-color) !important;
+        }
+
+        /* Notifications - Clean & Professional */
+        .notifications-list {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            border-radius: var(--radius-md);
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .notification-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .notification-icon {
+            flex-shrink: 0;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-message {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Leave Balance - Enhanced Cards */
+        .leave-balance {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .leave-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            background: var(--bg-secondary);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .leave-item:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .leave-type {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .leave-icon {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .leave-type span {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .leave-count {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Biometric Logs - Professional Timeline */
+        .biometric-logs {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem;
+            border-radius: var(--radius-lg);
+            background: var(--bg-secondary);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .log-item:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .log-date {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .log-times {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .time-in {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            padding: 0.375rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .time-out {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            padding: 0.375rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Responsive Design - Enhanced Mobile Experience */
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .upcoming-dates {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 1000;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .main-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+                padding: 1.5rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .attendance-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-card {
+                padding: 1.5rem;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 0.75rem;
+            }
+
+            .main-header {
+                padding: 1rem;
+            }
+
+            .dashboard-card {
+                padding: 1rem;
+            }
+
+            .attendance-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Professional Button Styles */
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            font-weight: 500;
+            padding: 0.375rem 0.75rem;
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            font-weight: 500;
+            border-radius: var(--radius-md);
+        }
+
+        /* Badge Styles */
+        .badge {
+            font-weight: 500;
+            padding: 0.375rem 0.75rem;
+            border-radius: var(--radius-md);
+        }
+
+        .badge.bg-primary {
+            background-color: var(--primary-color) !important;
+        }
+
+        /* Loading States */
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        /* Smooth Animations */
+        * {
+            transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>QCB Mfg. Corp.</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="{% url 'dashboard' %}" class="active">
+                            <span class="material-symbols-outlined nav-icon">dashboard</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'employee_attendance' %}">
+                            <span class="material-symbols-outlined nav-icon">schedule</span>
+                            <span>My Attendance</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'employee_payroll' %}">
+                            <span class="material-symbols-outlined nav-icon">payments</span>
+                            <span>My Payroll</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'employee_profile' %}">
+                            <span class="material-symbols-outlined nav-icon">person</span>
+                            <span>My Profile</span>
+                        </a>
+                    </li>
+                    
+                    <!-- Visual divider above logout -->
+                    <li class="nav-separator"></li>
+                    
+                    <!-- Logout at bottom -->
+                    <li class="nav-logout">
+                        <a href="{% url 'logout' %}">
+                            <span class="material-symbols-outlined nav-icon">logout</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1>
+                        Welcome, {{ personnel.name|default:user.first_name }}
+                        {% if employee_status %}
+                            {% if employee_status == 'Probationary' %}
+                                <span class="status-badge probationary" style="display: inline-block; padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.6em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); background: linear-gradient(45deg, #f6c23e, #dda20a); color: white; margin-left: 10px; vertical-align: middle;">PROBATIONARY</span>
+                            {% elif employee_status == 'Regular' %}
+                                <span class="status-badge regular" style="display: inline-block; padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.6em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); background: linear-gradient(45deg, #1cc88a, #13855c); color: white; margin-left: 10px; vertical-align: middle;">REGULAR</span>
+                            {% elif employee_status == 'Contractual' %}
+                                <span class="status-badge contractual" style="display: inline-block; padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.6em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); background: linear-gradient(45deg, #36b9cc, #258391); color: white; margin-left: 10px; vertical-align: middle;">CONTRACTUAL</span>
+                            {% endif %}
+                        {% endif %}
+                    </h1>
+                    <p>Here's your comprehensive dashboard overview</p>
+                </div>
+                <div class="header-right">
+                    <div class="live-clock" id="liveClock">09:16:30 PM</div>
+                    <div class="current-date">{{ today|date:"l, F d, Y" }}</div>
+                    <div id="scannerStatus" style="margin-top: 0.5rem; padding: 0.5rem 1rem; font-size: 0.875rem; background: #6c757d; color: white; border-radius: 25px; display: inline-flex; align-items: center; gap: 0.5rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.25rem;">fingerprint</span>
+                        <span id="scannerStatusText">Checking...</span>
+                    </div>
+                    <button class="action-btn" id="fingerprintRegisterBtn" onclick="showFingerprintRegistration()" style="margin-top: 0.5rem; padding: 0.5rem 1rem; font-size: 0.875rem; background: linear-gradient(45deg, #667eea, #764ba2); color: white; border: none;">
+                        <span class="material-symbols-outlined" style="font-size: 1.25rem;">fingerprint</span>
+                        <span>Register Fingerprint</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Shift Information -->
+            {% if shift_info %}
+            <div class="dashboard-card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="material-symbols-outlined">schedule</span>
+                        Your Shift Information
+                    </h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">
+                        <span class="material-symbols-outlined" style="font-size: 0.875rem; vertical-align: middle;">sync</span>
+                        Real-time data
+                    </span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; padding: 1.5rem;">
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary-color);">
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Shift Name</div>
+                        <div style="font-weight: 700; color: var(--text-primary); font-size: 1.1rem;">{{ shift_info.name }}</div>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--success-color);">
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Shift Hours</div>
+                        <div style="font-weight: 700; color: var(--text-primary); font-size: 1.1rem;">{{ shift_info.start_time|time:"g:i A" }} - {{ shift_info.end_time|time:"g:i A" }}</div>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--info-color);">
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Department</div>
+                        <div style="font-weight: 700; color: var(--text-primary); font-size: 1.1rem;">{{ department_name|default:"Not Assigned" }}</div>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--warning-color);">
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Grace Period</div>
+                        <div style="font-weight: 700; color: var(--text-primary); font-size: 1.1rem;">{{ shift_info.grace_period_minutes }} minutes</div>
+                    </div>
+                    <div id="attendanceStatus" style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--secondary-color);">
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Today's Status</div>
+                        <div id="statusMessage" style="font-weight: 700; color: var(--text-primary); font-size: 1.1rem;">Ready to clock in</div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="dashboard-card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="material-symbols-outlined">schedule</span>
+                        Shift Information
+                    </h3>
+                </div>
+                <div style="padding: 2rem; text-align: center; color: var(--text-secondary);">
+                    <span class="material-symbols-outlined" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;">schedule</span>
+                    <p style="margin: 0; font-weight: 500;">No shift assigned yet.</p>
+                    <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: var(--text-muted);">Please contact HR to have a shift assigned to your account.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="action-btn {% if is_clocked_in %}time-out{% else %}time-in{% endif %}" id="timeBtn" onclick="fingerprintTimeInOut()">
+                    <span class="material-symbols-outlined">
+                        fingerprint
+                    </span>
+                    <span>{% if is_clocked_in %}Time Out (Fingerprint){% else %}Time In (Fingerprint){% endif %}</span>
+                </button>
+                <button class="action-btn request-leave" onclick="showLeaveModal()">
+                    <span class="material-symbols-outlined">event_available</span>
+                    <span>Request Leave</span>
+                </button>
+                <button class="action-btn view-payslip" onclick="viewPayslip()">
+                    <span class="material-symbols-outlined">receipt_long</span>
+                    <span>View My Payslip</span>
+                </button>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <div class="left-column">
+                    <!-- Upcoming Important Dates -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="material-symbols-outlined">event</span>
+                                Upcoming Important Dates
+                            </h3>
+                            <button class="btn btn-sm btn-outline-primary" id="refreshDatesBtn" onclick="loadUpcomingDates()" title="Refresh dates">
+                                <span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>
+                            </button>
+                        </div>
+                        <div class="upcoming-dates" id="upcomingDatesContainer">
+                            <!-- Dynamic content will be loaded here -->
+                            <div class="date-item cutoff" id="nextCutoffCard">
+                                <div class="date-label">Next Cutoff</div>
+                                <div class="date-value" id="cutoffDate">Loading...</div>
+                                <div class="days-left" id="cutoffDaysLeft">Please wait</div>
+                            </div>
+                            <div class="date-item payday" id="nextPaydayCard">
+                                <div class="date-label">Next Payday</div>
+                                <div class="date-value" id="paydayDate">Loading...</div>
+                                <div class="days-left" id="paydayDaysLeft">Please wait</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Summary -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="material-symbols-outlined">fact_check</span>
+                                Attendance Summary (Current Month)
+                            </h3>
+                            <a href="#" class="btn btn-sm btn-outline-primary">View Detailed Records</a>
+                        </div>
+                        <div class="attendance-stats">
+                            <div class="stat-item present">
+                                <div class="stat-number">{{ attendance_stats.present_days }}</div>
+                                <div class="stat-label">Present Days</div>
+                                <div class="stat-sublabel">Out of {{ current_month_name }}</div>
+                            </div>
+                            <div class="stat-item late">
+                                <div class="stat-number">{{ attendance_stats.late_arrivals }}</div>
+                                <div class="stat-label">Late Arrivals</div>
+                                <div class="stat-sublabel">Average: 15 mins</div>
+                            </div>
+                            <div class="stat-item absent">
+                                <div class="stat-number">{{ attendance_stats.absent_days }}</div>
+                                <div class="stat-label">Absent Days</div>
+                                <div class="stat-sublabel">With valid reason</div>
+                            </div>
+                            <div class="stat-item overtime">
+                                <div class="stat-number">{{ attendance_stats.overtime_hours|floatformat:1 }}</div>
+                                <div class="stat-label">Overtime Hours</div>
+                                <div class="stat-sublabel">This month</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Payslip -->
+                    {% if recent_payroll %}
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="material-symbols-outlined">receipt_long</span>
+                                Recent Payslip
+                            </h3>
+                            <button class="btn btn-sm btn-primary" onclick="viewPayslip()">View Full Payslip</button>
+                        </div>
+                        <div class="payroll-summary">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="payroll-item">
+                                        <div class="payroll-label">Pay Period</div>
+                                        <div class="payroll-value">{{ recent_payroll.period_start|date:"M d" }} - {{ recent_payroll.period_end|date:"M d, Y" }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="payroll-item">
+                                        <div class="payroll-label">Gross Pay</div>
+                                        <div class="payroll-value">₱{{ recent_payroll.gross_pay|floatformat:2 }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="payroll-item">
+                                        <div class="payroll-label">Net Pay</div>
+                                        <div class="payroll-value text-success">₱{{ recent_payroll.net_pay|floatformat:2 }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="right-column">
+                    <!-- Notifications -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="material-symbols-outlined">notifications</span>
+                                Notifications
+                                <span class="badge bg-primary ms-2">{{ notifications|length }}</span>
+                            </h3>
+                            <a href="#" class="text-primary small">View All Notifications</a>
+                        </div>
+                        <div class="notifications-list">
+                            {% for notification in notifications %}
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    {% if notification.type == 'success' %}
+                                        <span class="material-symbols-outlined text-success">check_circle</span>
+                                    {% elif notification.type == 'warning' %}
+                                        <span class="material-symbols-outlined text-warning">warning</span>
+                                    {% elif notification.type == 'info' %}
+                                        <span class="material-symbols-outlined text-info">info</span>
+                                    {% else %}
+                                        <span class="material-symbols-outlined text-secondary">notifications</span>
+                                    {% endif %}
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-message">{{ notification.message }}</div>
+                                    <div class="notification-time">{{ notification.time_ago }}</div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center text-muted py-3">
+                                <span class="material-symbols-outlined mb-2" style="font-size: 3rem;">notifications_off</span>
+                                <p>No new notifications</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Leave Balance - Only for Regular Employees -->
+                    {% if employee_status == 'Regular' and leave_balance %}
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="material-symbols-outlined">event_available</span>
+                                Leave Balance
+                            </h3>
+                        </div>
+                        <div class="leave-balance">
+                            <div class="leave-item">
+                                <div class="leave-type">
+                                    <span class="leave-icon bg-success"></span>
+                                    <span>Vacation Leave</span>
+                                </div>
+                                <div class="leave-count">{{ leave_balance.vacation }}</div>
+                            </div>
+                            <div class="leave-item">
+                                <div class="leave-type">
+                                    <span class="leave-icon bg-warning"></span>
+                                    <span>Sick Leave</span>
+                                </div>
+                                <div class="leave-count">{{ leave_balance.sick }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% elif employee_status == 'Probationary' or employee_status == 'Contractual' %}
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="material-symbols-outlined">info</span>
+                                Leave Information
+                            </h3>
+                        </div>
+                        <div style="padding: 1.5rem; text-align: center; color: var(--text-secondary);">
+                            <span class="material-symbols-outlined" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;">event_busy</span>
+                            <p style="margin: 0; font-weight: 500;">Leave benefits are available for Regular employees only.</p>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: var(--text-muted);">
+                                {% if employee_status == 'Probationary' %}
+                                    You will be eligible for leave benefits upon regularization.
+                                {% else %}
+                                    Contractual employees do not have leave credits.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recent Biometric Logs -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="material-symbols-outlined">fingerprint</span>
+                                Recent Biometric Logs
+                            </h3>
+                        </div>
+                        <div class="biometric-logs">
+                            {% if recent_biometric_logs %}
+                                {% for log in recent_biometric_logs %}
+                                <div class="log-item">
+                                    <div class="log-date">{{ log.date|date:"M d, Y" }}</div>
+                                    <div class="log-times">
+                                        {% if log.time_in_1 %}
+                                        <span class="time-in">{{ log.time_in_1|date:"H:i" }} IN</span>
+                                        {% endif %}
+                                        {% if log.time_out_1 %}
+                                        <span class="time-out">{{ log.time_out_1|date:"H:i" }} OUT</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div style="padding: 2rem; text-align: center; color: var(--text-secondary);">
+                                    <span class="material-symbols-outlined" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;">fingerprint</span>
+                                    <p style="margin: 0; font-weight: 500;">No recent biometric logs</p>
+                                    <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: var(--text-muted);">
+                                        Your attendance records will appear here once you clock in.
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leave Request Modal -->
+    <div class="modal fade" id="leaveRequestModal" tabindex="-1" aria-labelledby="leaveRequestModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="leaveRequestModalLabel">
+                        <span class="material-symbols-outlined me-2">event_available</span>
+                        Request Leave
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="leaveRequestForm">
+                        <div class="mb-3">
+                            <label for="leaveType" class="form-label">Leave Type</label>
+                            <select class="form-select" id="leaveType" required>
+                                <option value="">Select leave type</option>
+                                <option value="Vacation">Vacation Leave</option>
+                                <option value="Sick">Sick Leave</option>
+                            </select>
+                        </div>
+                        <!-- Sick Leave Warning -->
+                        <div id="sickLeaveWarning" class="alert alert-info" style="display: none;">
+                            <strong>ℹ️ Note:</strong> For sick leave, select the number of days you need. Each day counts independently.
+                        </div>
+                        <!-- Date fields for Vacation Leave -->
+                        <div id="vacationDateFields" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="startDate" class="form-label">Start Date</label>
+                                        <input type="date" class="form-control" id="startDate">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="endDate" class="form-label">End Date</label>
+                                        <input type="date" class="form-control" id="endDate">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Dropdown for Sick Leave Days -->
+                        <div id="sickLeaveDaysField" style="display: none;">
+                            <div class="mb-3">
+                                <label for="sickLeaveDays" class="form-label">Number of Days</label>
+                                <select class="form-select" id="sickLeaveDays">
+                                    <option value="">Select number of days</option>
+                                    <option value="1">1 Day</option>
+                                    <option value="2">2 Days</option>
+                                    <option value="3">3 Days</option>
+                                    <option value="4">4 Days</option>
+                                    <option value="5">5 Days</option>
+                                    <option value="6">6 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="leaveReason" class="form-label">Reason</label>
+                            <textarea class="form-control" id="leaveReason" rows="3" placeholder="Please provide a reason for your leave request"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submitLeaveRequest">
+                        <span class="material-symbols-outlined me-1">send</span>
+                        Submit Request
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fingerprint Registration Modal -->
+    <div class="modal fade" id="fingerprintModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <span class="material-symbols-outlined" style="vertical-align: middle;">fingerprint</span>
+                        Register Your Fingerprint
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="fingerprintSteps">
+                        <div class="text-center mb-4">
+                            <div class="fingerprint-icon" style="width: 120px; height: 120px; margin: 0 auto 1rem; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center;" id="fpIcon">
+                                <span class="material-symbols-outlined" style="font-size: 4rem; color: #999;">fingerprint</span>
+                            </div>
+                            <h4 id="fpStepTitle">Step 1 of 3</h4>
+                            <p id="fpStepDescription">Place your finger on the scanner</p>
+                            <div class="progress mt-3" style="height: 8px;">
+                                <div class="progress-bar" id="fpProgress" role="progressbar" style="width: 33%"></div>
+                            </div>
+                        </div>
+                        <div id="fpImagePreview" class="text-center mb-3" style="display: none;">
+                            <img id="fpImage" src="" style="max-width: 200px; border: 2px solid #ddd; border-radius: 8px;">
+                            <p class="mt-2"><strong>Quality: <span id="fpQuality">0</span>%</strong></p>
+                        </div>
+                        <div class="alert alert-info" id="fpMessage">
+                            <strong>Instructions:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Clean your finger and the scanner surface</li>
+                                <li>Press firmly but not too hard</li>
+                                <li>Keep your finger still during scanning</li>
+                                <li>You will scan 3 times for accuracy</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="fpScanBtn" onclick="captureFingerprint()">
+                        <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1.25rem;">fingerprint</span>
+                        Start Scan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Live Clock
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', {
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('liveClock').textContent = timeString;
+        }
+
+        // Update clock every second
+        setInterval(updateClock, 1000);
+        updateClock(); // Initial call
+
+        // Load upcoming payroll dates dynamically
+        function loadUpcomingDates() {
+            // Show loading state
+            const refreshBtn = document.getElementById('refreshDatesBtn');
+            if (refreshBtn) {
+                refreshBtn.disabled = true;
+                refreshBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 16px;">hourglass_empty</span>';
+            }
+
+            document.getElementById('cutoffDate').textContent = 'Loading...';
+            document.getElementById('cutoffDaysLeft').textContent = 'Please wait';
+            document.getElementById('paydayDate').textContent = 'Loading...';
+            document.getElementById('paydayDaysLeft').textContent = 'Please wait';
+
+            fetch('{% url "get_employee_upcoming_dates" %}', {
+                method: 'GET',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Update cutoff date
+                    if (data.next_cutoff) {
+                        document.getElementById('cutoffDate').textContent = data.next_cutoff.formatted_date;
+                        document.getElementById('cutoffDaysLeft').textContent = data.next_cutoff.days_left_text;
+
+                        // Update tooltip with full date
+                        const cutoffCard = document.getElementById('nextCutoffCard');
+                        cutoffCard.title = `Next Cutoff: ${data.next_cutoff.full_date}`;
+                    } else {
+                        document.getElementById('cutoffDate').textContent = 'N/A';
+                        document.getElementById('cutoffDaysLeft').textContent = 'No upcoming cutoff';
+                    }
+
+                    // Update payday date
+                    if (data.next_payday) {
+                        document.getElementById('paydayDate').textContent = data.next_payday.formatted_date;
+                        document.getElementById('paydayDaysLeft').textContent = data.next_payday.days_left_text;
+
+                        // Update tooltip with full date
+                        const paydayCard = document.getElementById('nextPaydayCard');
+                        paydayCard.title = `Next Payday: ${data.next_payday.full_date}`;
+                    } else {
+                        document.getElementById('paydayDate').textContent = 'N/A';
+                        document.getElementById('paydayDaysLeft').textContent = 'No upcoming payday';
+                    }
+
+                    // Show success feedback briefly
+                    if (refreshBtn) {
+                        refreshBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 16px;">check</span>';
+                        setTimeout(() => {
+                            refreshBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>';
+                        }, 1000);
+                    }
+                } else {
+                    console.error('Failed to load upcoming dates:', data.message);
+                    // Show fallback content
+                    document.getElementById('cutoffDate').textContent = 'Error';
+                    document.getElementById('cutoffDaysLeft').textContent = 'Failed to load';
+                    document.getElementById('paydayDate').textContent = 'Error';
+                    document.getElementById('paydayDaysLeft').textContent = 'Failed to load';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading upcoming dates:', error);
+                // Show fallback content
+                document.getElementById('cutoffDate').textContent = 'Error';
+                document.getElementById('cutoffDaysLeft').textContent = 'Connection error';
+                document.getElementById('paydayDate').textContent = 'Error';
+                document.getElementById('paydayDaysLeft').textContent = 'Connection error';
+            })
+            .finally(() => {
+                // Reset refresh button
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    if (refreshBtn.innerHTML.includes('hourglass_empty')) {
+                        refreshBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>';
+                    }
+                }
+            });
+        }
+
+        // Load upcoming dates on page load
+        loadUpcomingDates();
+
+        // Refresh upcoming dates every 5 minutes (300000 ms) to keep them current
+        setInterval(loadUpcomingDates, 300000);
+
+        // Time In/Out functionality
+        function toggleTimeInOut() {
+            const btn = document.getElementById('timeBtn');
+
+            // Show loading state
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined">hourglass_empty</span><span>Processing...</span>';
+
+            // Make API call
+            fetch('{% url "employee_time_in_out" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update button based on current status
+                    if (data.is_clocked_in) {
+                        btn.className = 'action-btn time-out';
+                        btn.innerHTML = '<span class="material-symbols-outlined">fingerprint</span><span>Time Out (Fingerprint)</span>';
+                    } else {
+                        btn.className = 'action-btn time-in';
+                        btn.innerHTML = '<span class="material-symbols-outlined">login</span><span>Time In</span>';
+                    }
+
+                    // Update status message
+                    const statusMessage = document.getElementById('statusMessage');
+                    if (statusMessage) {
+                        statusMessage.textContent = data.status_message || data.message;
+
+                        // Update status color based on status
+                        if (data.status === 'late') {
+                            statusMessage.style.color = '#dc2626'; // Red for late
+                        } else if (data.status === 'present') {
+                            statusMessage.style.color = '#059669'; // Green for on time
+                        } else {
+                            statusMessage.style.color = '#6b7280'; // Gray default
+                        }
+                    }
+
+                    // Show detailed notification
+                    let notificationMessage = data.message;
+                    if (data.worked_hours && data.action === 'time_out') {
+                        notificationMessage += ` | Worked: ${data.worked_hours}h`;
+                        if (data.overtime_hours > 0) {
+                            notificationMessage += ` (OT: ${data.overtime_hours}h)`;
+                        }
+                    }
+
+                    showNotification(notificationMessage, 'success');
+                } else {
+                    showNotification(data.error || 'An error occurred', 'danger');
+                    // Reset button to original state
+                    btn.innerHTML = btn.classList.contains('time-out') ?
+                        '<span class="material-symbols-outlined">logout</span><span>Time Out</span>' :
+                        '<span class="material-symbols-outlined">login</span><span>Time In</span>';
+                }
+                btn.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Network error occurred', 'danger');
+                btn.disabled = false;
+                // Reset button to original state
+                btn.innerHTML = btn.classList.contains('time-out') ?
+                    '<span class="material-symbols-outlined">logout</span><span>Time Out</span>' :
+                    '<span class="material-symbols-outlined">login</span><span>Time In</span>';
+            });
+        }
+
+        // Leave Request Modal
+        function showLeaveModal() {
+            const modal = new bootstrap.Modal(document.getElementById('leaveRequestModal'));
+
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            if (startDateInput) startDateInput.min = today;
+            if (endDateInput) endDateInput.min = today;
+
+            modal.show();
+        }
+
+        // View Payslip
+        function viewPayslip() {
+            window.open('{% url "employee_payslip" %}', '_blank');
+        }
+
+        // Handle leave request form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const submitBtn = document.getElementById('submitLeaveRequest');
+            const form = document.getElementById('leaveRequestForm');
+            const leaveTypeSelect = document.getElementById('leaveType');
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            const sickLeaveWarning = document.getElementById('sickLeaveWarning');
+            const vacationDateFields = document.getElementById('vacationDateFields');
+            const sickLeaveDaysField = document.getElementById('sickLeaveDaysField');
+            const sickLeaveDaysSelect = document.getElementById('sickLeaveDays');
+
+            // Show/hide appropriate fields based on leave type
+            leaveTypeSelect.addEventListener('change', function() {
+                const today = new Date().toISOString().split('T')[0];
+
+                if (this.value === 'Sick') {
+                    // Show sick leave dropdown and warning
+                    sickLeaveWarning.style.display = 'block';
+                    sickLeaveDaysField.style.display = 'block';
+                    vacationDateFields.style.display = 'none';
+                    // Clear vacation date fields
+                    if (startDateInput) startDateInput.value = '';
+                    if (endDateInput) endDateInput.value = '';
+                    // Make sick leave dropdown required
+                    sickLeaveDaysSelect.required = true;
+                    if (startDateInput) startDateInput.required = false;
+                    if (endDateInput) endDateInput.required = false;
+                } else if (this.value === 'Vacation') {
+                    // Show vacation date fields
+                    sickLeaveWarning.style.display = 'none';
+                    sickLeaveDaysField.style.display = 'none';
+                    vacationDateFields.style.display = 'block';
+                    // Clear sick leave dropdown
+                    sickLeaveDaysSelect.value = '';
+                    // Make date fields required
+                    sickLeaveDaysSelect.required = false;
+                    if (startDateInput) startDateInput.required = true;
+                    if (endDateInput) endDateInput.required = true;
+                    // Set minimum dates
+                    if (startDateInput) startDateInput.min = today;
+                    if (endDateInput) endDateInput.min = today;
+                } else {
+                    // Hide all fields if no selection
+                    sickLeaveWarning.style.display = 'none';
+                    sickLeaveDaysField.style.display = 'none';
+                    vacationDateFields.style.display = 'none';
+                }
+            });
+
+            // Update end date minimum when start date changes
+            if (startDateInput) {
+                startDateInput.addEventListener('change', function() {
+                    if (endDateInput) endDateInput.min = this.value;
+                });
+            }
+
+            if (submitBtn) {
+                submitBtn.addEventListener('click', function() {
+                    const leaveType = leaveTypeSelect.value;
+
+                    // Validate leave type selection
+                    if (!leaveType) {
+                        showNotification('Please select a leave type', 'warning');
+                        return;
+                    }
+
+                    let formData = {
+                        leave_type: leaveType,
+                        reason: document.getElementById('leaveReason').value
+                    };
+
+                    // Handle different leave types
+                    if (leaveType === 'Sick') {
+                        const sickDays = sickLeaveDaysSelect.value;
+                        if (!sickDays) {
+                            showNotification('Please select the number of sick leave days', 'warning');
+                            return;
+                        }
+                        // Calculate dates based on today and number of days
+                        const today = new Date();
+                        const endDate = new Date(today);
+                        endDate.setDate(endDate.getDate() + parseInt(sickDays) - 1);
+
+                        formData.start_date = today.toISOString().split('T')[0];
+                        formData.end_date = endDate.toISOString().split('T')[0];
+                    } else if (leaveType === 'Vacation') {
+                        formData.start_date = startDateInput ? startDateInput.value : '';
+                        formData.end_date = endDateInput ? endDateInput.value : '';
+
+                        if (!formData.start_date || !formData.end_date) {
+                            showNotification('Please select start and end dates for vacation leave', 'warning');
+                            return;
+                        }
+                    }
+
+                    // Show loading state
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+
+                    // Submit leave request
+                    fetch('{% url "employee_leave_request" %}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showNotification(data.message, 'success');
+                            // Close modal and reset form
+                            const modalInstance = bootstrap.Modal.getInstance(document.getElementById('leaveRequestModal'));
+                            if (modalInstance) modalInstance.hide();
+                            form.reset();
+                            // Reset field visibility
+                            sickLeaveWarning.style.display = 'none';
+                            sickLeaveDaysField.style.display = 'none';
+                            vacationDateFields.style.display = 'none';
+
+                            // Optionally refresh the page to show updated notifications
+                            setTimeout(() => {
+                                location.reload();
+                            }, 2000);
+                        } else {
+                            showNotification(data.error || 'Failed to submit leave request', 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('Network error occurred', 'danger');
+                    })
+                    .finally(() => {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<span class="material-symbols-outlined me-1">send</span>Submit Request';
+                    });
+                });
+            }
+        });
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Add hover effects and animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add smooth scrolling
+            document.documentElement.style.scrollBehavior = 'smooth';
+
+            // Add loading animation to cards
+            const cards = document.querySelectorAll('.dashboard-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+
+        // ============================================================================
+        // FINGERPRINT FUNCTIONALITY
+        // ============================================================================
+
+        // WebSocket connection
+        let ws = null;
+        let wsConnected = false;
+
+        // Global variables for fingerprint registration
+        let fpScans = { scan1: null, scan2: null, scan3: null };
+        let fpCurrentScan = 1;
+        let fpFinalImage = null;
+        let fpModal = null;
+        let waitingForCapture = false;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            fpModal = new bootstrap.Modal(document.getElementById('fingerprintModal'));
+            checkFingerprintStatus();
+            connectToWebSocket();
+        });
+
+        // Connect to WebSocket
+        function connectToWebSocket() {
+            try {
+                ws = new WebSocket('ws://127.0.0.1:8765/fingerprint');
+
+                ws.onopen = function() {
+                    console.log('WebSocket connected');
+                    wsConnected = true;
+                    updateScannerStatus(true);
+                };
+
+                ws.onmessage = function(event) {
+                    console.log('WebSocket message:', event.data);
+                    try {
+                        const data = JSON.parse(event.data);
+                        handleWebSocketMessage(data);
+                    } catch (e) {
+                        console.error('Failed to parse WebSocket message:', e);
+                    }
+                };
+
+                ws.onerror = function(error) {
+                    console.error('WebSocket error:', error);
+                    wsConnected = false;
+                    updateScannerStatus(false);
+                };
+
+                ws.onclose = function() {
+                    console.log('WebSocket disconnected');
+                    wsConnected = false;
+                    updateScannerStatus(false);
+                    // Reconnect after 3 seconds
+                    setTimeout(connectToWebSocket, 3000);
+                };
+            } catch (error) {
+                console.error('WebSocket connection failed:', error);
+                wsConnected = false;
+                updateScannerStatus(false);
+            }
+        }
+
+        // Update scanner status indicator
+        function updateScannerStatus(connected) {
+            const statusDiv = document.getElementById('scannerStatus');
+            const statusText = document.getElementById('scannerStatusText');
+
+            if (statusDiv && statusText) {
+                if (connected) {
+                    statusDiv.style.background = 'linear-gradient(45deg, #10b981, #059669)';
+                    statusText.textContent = 'Scanner Ready';
+                } else {
+                    statusDiv.style.background = '#dc3545';
+                    statusText.textContent = 'Scanner Offline';
+                }
+            }
+        }
+
+        // Handle WebSocket messages
+        function handleWebSocketMessage(data) {
+            if (!waitingForCapture) return;
+
+            if (data.status === 'success') {
+                // Successful capture
+                const image = data.png || '';
+                const template = data.fmd || '';
+                const quality = parseQuality(data.quality);
+
+                onFingerprintCaptured(true, image, template, quality, 'Fingerprint captured successfully');
+            } else if (data.status === 'error') {
+                onFingerprintCaptured(false, null, null, 0, data.message || 'Capture failed');
+            } else if (data.status === 'info') {
+                console.log('Info:', data.message);
+            }
+        }
+
+        // Parse quality value
+        function parseQuality(qualityStr) {
+            try {
+                return parseInt(qualityStr);
+            } catch {
+                const qualityMap = {'GOOD': 80, 'MEDIUM': 60, 'FAIR': 50, 'POOR': 30};
+                return qualityMap[String(qualityStr).toUpperCase()] || 50;
+            }
+        }
+
+        // Check if user has registered fingerprint
+        function checkFingerprintStatus() {
+            fetch('{% url "employee_fingerprint_status" %}', {
+                method: 'GET',
+                headers: {
+                    'X-CSRFToken': getCsrfToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.has_fingerprint) {
+                    // Hide registration button, show fingerprint registered status
+                    const btn = document.getElementById('fingerprintRegisterBtn');
+                    if (btn) {
+                        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 1.25rem;">check_circle</span><span>Fingerprint Registered</span>';
+                        btn.style.background = 'linear-gradient(45deg, #10b981, #059669)';
+                        btn.onclick = null;
+                        btn.style.cursor = 'default';
+                    }
+                }
+            })
+            .catch(error => console.error('Error checking fingerprint status:', error));
+        }
+
+        // Show fingerprint registration modal
+        function showFingerprintRegistration() {
+            fpScans = { scan1: null, scan2: null, scan3: null };
+            fpCurrentScan = 1;
+            fpFinalImage = null;
+            updateFingerprintStep();
+            fpModal.show();
+        }
+
+        // Update the UI for current scan step
+        function updateFingerprintStep() {
+            const stepTitle = document.getElementById('fpStepTitle');
+            const stepDescription = document.getElementById('fpStepDescription');
+            const progress = document.getElementById('fpProgress');
+            const scanBtn = document.getElementById('fpScanBtn');
+            const imagePreview = document.getElementById('fpImagePreview');
+
+            stepTitle.textContent = `Step ${fpCurrentScan} of 3`;
+            stepDescription.textContent = 'Place your finger on the scanner';
+            progress.style.width = `${(fpCurrentScan / 3) * 100}%`;
+            scanBtn.textContent = fpCurrentScan === 3 ? 'Final Scan' : 'Scan Now';
+            scanBtn.disabled = false;
+            imagePreview.style.display = 'none';
+        }
+
+        // Capture fingerprint for registration
+        function captureFingerprint() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                showNotification('Scanner not connected. Please wait for "Scanner Ready" indicator.', 'error');
+                return;
+            }
+
+            const scanBtn = document.getElementById('fpScanBtn');
+            const fpIcon = document.getElementById('fpIcon');
+            const fpMessage = document.getElementById('fpMessage');
+
+            // Disable button and show scanning state
+            scanBtn.disabled = true;
+            scanBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Scanning...';
+            fpIcon.innerHTML = '<span class="material-symbols-outlined" style="font-size: 4rem; color: #667eea; animation: pulse 1s infinite;">fingerprint</span>';
+            fpMessage.className = 'alert alert-info';
+            fpMessage.innerHTML = '<strong>Scanning...</strong><p class="mb-0 mt-2">Please place your finger on the scanner.</p>';
+
+            // Set waiting flag
+            waitingForCapture = true;
+
+            // Send capture command via WebSocket
+            ws.send('capture');
+        }
+
+        // Callback when fingerprint is captured
+        function onFingerprintCaptured(success, image, template, quality, message) {
+            waitingForCapture = false;
+
+            const scanBtn = document.getElementById('fpScanBtn');
+            const fpIcon = document.getElementById('fpIcon');
+            const fpMessage = document.getElementById('fpMessage');
+
+            if (success) {
+                // Check quality
+                if (quality < 50) {
+                    fpIcon.innerHTML = '<span class="material-symbols-outlined" style="font-size: 4rem; color: #ef4444;">error</span>';
+                    fpMessage.className = 'alert alert-warning';
+                    fpMessage.innerHTML = `<strong>Quality Too Low</strong><p class="mb-0 mt-2">Quality: ${quality}%. Please clean your finger and sensor, then try again.</p>`;
+                    scanBtn.disabled = false;
+                    scanBtn.innerHTML = '<span class="material-symbols-outlined" style="vertical-align: middle;">fingerprint</span> Try Again';
+                    return;
+                }
+
+                // Store the scan
+                fpScans[`scan${fpCurrentScan}`] = template;
+                if (fpCurrentScan === 3) {
+                    fpFinalImage = image;
+                }
+
+                // Show success
+                fpIcon.innerHTML = '<span class="material-symbols-outlined" style="font-size: 4rem; color: #10b981;">check_circle</span>';
+                fpMessage.className = 'alert alert-success';
+                fpMessage.innerHTML = `<strong>Scan ${fpCurrentScan} Successful!</strong><p class="mb-0 mt-2">Quality: ${quality}%</p>`;
+
+                // Show image preview
+                document.getElementById('fpImage').src = 'data:image/png;base64,' + image;
+                document.getElementById('fpQuality').textContent = quality;
+                document.getElementById('fpImagePreview').style.display = 'block';
+
+                // Move to next step or complete registration
+                if (fpCurrentScan < 3) {
+                    fpCurrentScan++;
+                    setTimeout(() => {
+                        updateFingerprintStep();
+                    }, 2000);
+                } else {
+                    // All 3 scans complete - register
+                    setTimeout(() => {
+                        registerFingerprint();
+                    }, 2000);
+                }
+            } else {
+                // Show error
+                fpIcon.innerHTML = '<span class="material-symbols-outlined" style="font-size: 4rem; color: #ef4444;">error</span>';
+                fpMessage.className = 'alert alert-danger';
+                fpMessage.innerHTML = `<strong>Scan Failed</strong><p class="mb-0 mt-2">${message}</p>`;
+                scanBtn.disabled = false;
+                scanBtn.innerHTML = '<span class="material-symbols-outlined" style="vertical-align: middle;">fingerprint</span> Try Again';
+            }
+        }
+
+        // Register fingerprint after 3 successful scans
+        function registerFingerprint() {
+            const fpMessage = document.getElementById('fpMessage');
+            const scanBtn = document.getElementById('fpScanBtn');
+
+            fpMessage.className = 'alert alert-info';
+            fpMessage.innerHTML = '<strong>Saving fingerprint...</strong><p class="mb-0 mt-2">Please wait while we register your fingerprint.</p>';
+            scanBtn.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('scan1', fpScans.scan1);
+            formData.append('scan2', fpScans.scan2);
+            formData.append('scan3', fpScans.scan3);
+            formData.append('final_image', fpFinalImage);
+
+            fetch('{% url "employee_fingerprint_register" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    fpMessage.className = 'alert alert-success';
+                    fpMessage.innerHTML = `<strong>Success!</strong><p class="mb-0 mt-2">${data.message}</p>`;
+
+                    setTimeout(() => {
+                        fpModal.hide();
+                        checkFingerprintStatus();
+                        showNotification('Fingerprint registered successfully!', 'success');
+                    }, 2000);
+                } else {
+                    fpMessage.className = 'alert alert-danger';
+                    fpMessage.innerHTML = `<strong>Registration Failed</strong><p class="mb-0 mt-2">${data.error}</p>`;
+                    scanBtn.style.display = 'block';
+                    scanBtn.disabled = false;
+                    scanBtn.innerHTML = 'Try Again';
+                }
+            })
+            .catch(error => {
+                fpMessage.className = 'alert alert-danger';
+                fpMessage.innerHTML = '<strong>Error</strong><p class="mb-0 mt-2">Failed to save fingerprint. Please try again.</p>';
+                scanBtn.style.display = 'block';
+                scanBtn.disabled = false;
+                console.error('Registration error:', error);
+            });
+        }
+
+        // Fingerprint Time In/Out
+        function fingerprintTimeInOut() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                showNotification('Scanner not connected. Please ensure SimpleFingerprintCapture.exe is running.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('timeBtn');
+            const statusMessage = document.getElementById('statusMessage');
+
+            // Show loading state
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Scanning...';
+
+            if (statusMessage) {
+                statusMessage.textContent = 'Scanning fingerprint...';
+            }
+
+            // Set up one-time capture handler
+            waitingForCapture = true;
+            const originalHandler = handleWebSocketMessage;
+
+            handleWebSocketMessage = function(data) {
+                if (!waitingForCapture) return;
+
+                if (data.status === 'success') {
+                    waitingForCapture = false;
+                    const template = data.fmd || '';
+                    const quality = parseQuality(data.quality);
+
+                    if (quality < 50) {
+                        showNotification('Fingerprint quality too low. Please try again.', 'warning');
+                        btn.innerHTML = originalHTML;
+                        btn.disabled = false;
+                        handleWebSocketMessage = originalHandler;
+                        return;
+                    }
+
+                    // Send to server to log attendance
+                    fetch('{% url "employee_fingerprint_attendance" %}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCsrfToken(),
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            template: template,
+                            quality: quality
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showNotification(`${data.action === 'TIME_IN' ? 'Time In' : 'Time Out'} recorded at ${data.time}`, 'success');
+
+                            if (data.action === 'TIME_IN') {
+                                btn.className = 'action-btn time-out';
+                                btn.innerHTML = '<span class="material-symbols-outlined">fingerprint</span><span>Time Out (Fingerprint)</span>';
+                                if (statusMessage) {
+                                    statusMessage.textContent = 'Clocked In';
+                                }
+                            } else {
+                                btn.className = 'action-btn time-in';
+                                btn.innerHTML = '<span class="material-symbols-outlined">fingerprint</span><span>Time In (Fingerprint)</span>';
+                                if (statusMessage) {
+                                    statusMessage.textContent = 'Clocked Out';
+                                }
+                            }
+                            btn.disabled = false;
+
+                            setTimeout(() => {
+                                location.reload();
+                            }, 2000);
+                        } else {
+                            if (data.needs_registration) {
+                                showNotification('Please register your fingerprint first', 'warning');
+                                setTimeout(() => {
+                                    showFingerprintRegistration();
+                                }, 1000);
+                            } else {
+                                showNotification(data.error || 'Failed to log attendance', 'error');
+                            }
+                            btn.innerHTML = originalHTML;
+                            btn.disabled = false;
+                        }
+                    })
+                    .catch(error => {
+                        showNotification('System error occurred', 'error');
+                        btn.innerHTML = originalHTML;
+                        btn.disabled = false;
+                        console.error('Attendance error:', error);
+                    })
+                    .finally(() => {
+                        handleWebSocketMessage = originalHandler;
+                    });
+                } else if (data.status === 'error') {
+                    waitingForCapture = false;
+                    showNotification(data.message || 'Fingerprint scan failed', 'error');
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+                    handleWebSocketMessage = originalHandler;
+                }
+            };
+
+            // Send capture command
+            ws.send('capture');
+        }
+
+        // Get CSRF token from cookie
+        function getCsrfToken() {
+            let cookieValue = null;
+            const name = 'csrftoken';
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+
+
+        // Show notification
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'warning'} alert-dismissible fade show`;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '9999';
+            notification.style.minWidth = '300px';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 150);
+            }, 5000);
+        }
+
+        // CSS for pulse animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50% { opacity: 0.7; transform: scale(1.05); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

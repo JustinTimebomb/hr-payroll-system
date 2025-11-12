@@ -1,0 +1,17 @@
+{% extends 'ui/base.html' %}
+
+{% block title %}Add/Edit Event{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Add/Edit Event</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Submit</button>
+        {% if form.instance.pk %}
+            <a href="{% url 'event_delete' form.instance.pk %}" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this event?');">Delete</a>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

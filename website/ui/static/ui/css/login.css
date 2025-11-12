@@ -1,0 +1,475 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+/* ===== GLOBAL STYLES ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #e9ecef 100%);
+}
+
+/* Employee body background - Blue gradient */
+body.employee-body {
+    background: linear-gradient(135deg, #667eea 0%, #4facfe 100%);
+}
+
+/* HR/Admin body background - Green gradient */
+body.hradmin-body {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+/* ===== SELECTION PAGE STYLES ===== */
+.selection-container {
+    width: 90%;
+    max-width: 1000px;
+    padding: 40px 20px;
+}
+
+.selection-header {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeInDown 0.6s ease;
+}
+
+.logo-small {
+    max-width: 220px;
+    height: auto;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+.selection-header h1 {
+    font-size: 42px;
+    font-weight: 700;
+    color: #333333;
+    margin-bottom: 10px;
+    text-shadow: none;
+}
+
+.selection-header p {
+    font-size: 18px;
+    color: #666666;
+}
+
+.selection-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    animation: fadeInUp 0.6s ease 0.2s both;
+}
+
+.selection-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 40px 30px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.selection-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    transition: height 0.3s ease;
+}
+
+.employee-card::before {
+    background: linear-gradient(90deg, #667eea 0%, #4facfe 100%);
+}
+
+.hradmin-card::before {
+    background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+}
+
+.selection-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.selection-card:hover::before {
+    height: 100%;
+    opacity: 0.05;
+}
+
+.card-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    transition: transform 0.3s ease;
+}
+
+.employee-card .card-icon {
+    background: linear-gradient(135deg, #667eea 0%, #4facfe 100%);
+}
+
+.hradmin-card .card-icon {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.selection-card:hover .card-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.card-icon .material-symbols-outlined {
+    font-size: 40px;
+    color: #ffffff;
+}
+
+.selection-card h2 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.selection-card p {
+    font-size: 15px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.card-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.employee-card .card-arrow .material-symbols-outlined {
+    color: #667eea;
+    font-size: 28px;
+    transition: transform 0.3s ease;
+}
+
+.hradmin-card .card-arrow .material-symbols-outlined {
+    color: #11998e;
+    font-size: 28px;
+    transition: transform 0.3s ease;
+}
+
+.selection-card:hover .card-arrow .material-symbols-outlined {
+    transform: translateX(5px);
+}
+
+/* ===== AUTHENTICATION PAGE STYLES ===== */
+.auth-container {
+    width: 90%;
+    max-width: 450px;
+    animation: fadeInUp 0.6s ease;
+}
+
+.auth-box {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+}
+
+.employee-theme::before {
+    background: linear-gradient(90deg, #667eea 0%, #4facfe 100%);
+}
+
+.hradmin-theme::before {
+    background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+}
+
+.auth-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.back-link {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    background: #f5f5f5;
+}
+
+.employee-theme .back-link {
+    color: #667eea;
+}
+
+.hradmin-theme .back-link {
+    color: #11998e;
+}
+
+.back-link:hover {
+    transform: translateX(-5px);
+}
+
+.employee-theme .back-link:hover {
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.hradmin-theme .back-link:hover {
+    background: rgba(17, 153, 142, 0.1);
+}
+
+.logo-medium {
+    max-width: 100px;
+    height: auto;
+}
+
+.auth-content {
+    margin-top: 20px;
+}
+
+.auth-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.title-icon {
+    font-size: 36px;
+}
+
+.employee-theme .title-icon {
+    color: #667eea;
+}
+
+.hradmin-theme .title-icon {
+    color: #11998e;
+}
+
+.auth-title h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #333;
+}
+
+.auth-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+.auth-form {
+    margin-top: 30px;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.form-group label .material-symbols-outlined {
+    font-size: 20px;
+    color: #666;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.3s ease;
+    background: #f9f9f9;
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="password"]:focus {
+    outline: none;
+    background: #ffffff;
+}
+
+.employee-theme .form-group input[type="text"]:focus,
+.employee-theme .form-group input[type="password"]:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.hradmin-theme .form-group input[type="text"]:focus,
+.hradmin-theme .form-group input[type="password"]:focus {
+    border-color: #11998e;
+    box-shadow: 0 0 0 3px rgba(17, 153, 142, 0.1);
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+    color: #ffffff;
+}
+
+.employee-btn {
+    background: linear-gradient(135deg, #667eea 0%, #4facfe 100%);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.hradmin-btn {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+}
+
+.employee-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.hradmin-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+}
+
+.auth-btn:active {
+    transform: translateY(0);
+}
+
+.auth-btn .material-symbols-outlined {
+    font-size: 20px;
+}
+
+/* ===== FORGOT PASSWORD LINK ===== */
+.forgot-password-link {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.forgot-password-link a {
+    color: #666;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.employee-theme .forgot-password-link a:hover {
+    color: #667eea;
+}
+
+.hradmin-theme .forgot-password-link a:hover {
+    color: #11998e;
+}
+
+/* ===== MESSAGES ===== */
+.messages {
+    margin-bottom: 20px;
+}
+
+.messages .error {
+    color: #dc3545;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-left: 4px solid #dc3545;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    animation: shake 0.5s ease;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+    .selection-header h1 {
+        font-size: 32px;
+    }
+    
+    .selection-cards {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .selection-card {
+        padding: 30px 20px;
+    }
+    
+    .auth-box {
+        padding: 30px 25px;
+    }
+    
+    .auth-title h1 {
+        font-size: 24px;
+    }
+}

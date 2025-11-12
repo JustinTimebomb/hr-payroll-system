@@ -1,0 +1,277 @@
+{% extends 'ui/base_modern.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Statutory Contributions{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<style>
+    :root {
+        --primary-color: #4a69bd;
+        --danger-color: #e74c3c;
+        --warning-color: #f1c40f;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #6c757d;
+    }
+    .add-btn {
+        background-color: var(--primary-color);
+        color: white; border: none; border-radius: 8px; padding: 0.6rem 1.2rem;
+        font-size: 0.95rem; font-weight: 500; cursor: pointer; display: flex;
+        align-items: center; gap: 0.5rem; transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .add-btn:hover { background-color: #3b5998; box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+    .table-container { background-color: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden; margin-top: 1.5rem; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td { padding: 1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--medium-gray); }
+    .data-table th { background-color: var(--light-gray); font-weight: 600; color: #343a40; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background-color: #fdfdff; }
+    .action-btn { background: none; border: none; cursor: pointer; padding: 0.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background-color 0.2s ease, color 0.2s ease; }
+    .edit-btn { color: var(--warning-color); }
+    .delete-btn { color: var(--danger-color); }
+    .action-btn:hover { background-color: var(--medium-gray); }
+    .contribution-type-header { font-size: 1.2rem; font-weight: 600; color: #343a40; margin: 2rem 0 1rem 0; padding-bottom: 0.5rem; border-bottom: 2px solid #dee2e6; }
+    .contribution-type-header:first-of-type { margin-top: 0; }
+    .badge { padding: 0.3em 0.6em; border-radius: 0.25rem; font-weight: 600; font-size: 0.8rem; }
+    .badge-success { background-color: #d1e7dd; color: #0f5132; }
+    .badge-secondary { background-color: #e2e3e5; color: #41464b; }
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-content { background-color: #fefefe; margin: 10% auto; padding: 2rem; border: none; width: 90%; max-width: 500px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); animation: slideIn 0.4s ease-out; }
+    @keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--medium-gray); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    .modal-header h2 { margin: 0; font-size: 1.5rem; }
+    .close { color: #aaa; font-size: 2rem; font-weight: bold; cursor: pointer; transition: color 0.2s ease; }
+    .close:hover, .close:focus { color: black; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #333; }
+    .form-group input[type="text"], .form-group input[type="date"], .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; transition: border-color 0.2s ease; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary-color); outline: none; }
+    .form-group-checkbox { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 2rem; }
+    .submit-btn, .cancel-btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease; }
+    .submit-btn { background-color: var(--primary-color); color: white; }
+    .submit-btn:hover { background-color: #3b5998; }
+    .submit-btn.delete { background-color: var(--danger-color); }
+    .submit-btn.delete:hover { background-color: #c0392b; }
+    .cancel-btn { background-color: var(--medium-gray); color: #333; }
+    .cancel-btn:hover { background-color: #d3d9df; }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="main-header">
+    <h1>Statutory Contributions</h1>
+    <p>Manage contribution rates for SSS, PhilHealth, Pag-IBIG, and other statutory deductions.</p>
+</header>
+
+<div class="maintenance-header">
+    <div class="breadcrumb">
+        <a href="{% url 'file_maintenance_dashboard' %}">File Maintenance</a> &gt; Statutory Contributions
+    </div>
+    <button class="add-btn" id="addBracketBtn">
+        <span class="material-symbols-outlined">add</span> Add New Bracket
+    </button>
+</div>
+
+{% if error_message %}
+    <p style="text-align: center; padding: 40px; color: #6c757d;">{{ error_message }}</p>
+{% elif not grouped_contributions %}
+    <div class="table-container">
+        <p style="text-align: center; padding: 40px; color: #6c757d; font-style: italic;">No contribution types found. Click "Add New Bracket" to begin.</p>
+    </div>
+{% else %}
+    {% for type_code, contributions in grouped_contributions.items %}
+    <div class="table-container">
+        <h2 class="contribution-type-header">{{ contribution_types|get_item:type_code }}</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Employee Share</th>
+                    <th>Employer Share</th>
+                    <th>Effective Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contribution in contributions %}
+                <tr>
+                    <td>{{ contribution.description|default:"N/A" }}</td>
+                    <td>{{ contribution.employee_share }}</td>
+                    <td>{{ contribution.employer_share }}</td>
+                    <td>{{ contribution.effective_date|date:"Y-m-d" }}</td>
+                    <td>
+                        {% if contribution.is_active %}
+                            <span class="badge badge-success">Active</span>
+                        {% else %}
+                            <span class="badge badge-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="action-btns">
+                        <button class="action-btn edit-btn" title="Edit"
+                            data-id="{{ contribution.id }}"
+                            data-type-code="{{ contribution.contribution_type }}"
+                            data-employee-share="{{ contribution.employee_share }}"
+                            data-employer-share="{{ contribution.employer_share }}"
+                            data-description="{{ contribution.description|default:'' }}"
+                            data-effective-date="{{ contribution.effective_date|date:'Y-m-d' }}"
+                            data-is-active="{{ contribution.is_active|yesno:'true,false' }}">
+                            <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="action-btn delete-btn" title="Delete"
+                            data-id="{{ contribution.id }}"
+                            data-name="{{ contribution_types|get_item:contribution.contribution_type }} - {{ contribution.description|default:'bracket' }}">
+                            <span class="material-symbols-outlined">delete</span>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px; color: #6c757d;">No contribution brackets found for this type.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+{% endif %}
+
+<!-- Add/Edit Modal -->
+<div id="contributionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add Contribution Bracket</h2>
+            <span class="close">&times;</span>
+        </div>
+        <form id="contributionForm" method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="contribution_type">Contribution Type</label>
+                <select id="contribution_type" name="contribution_type" required>
+                    {% for code, name in contribution_types.items %}
+                    <option value="{{ code }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="employee_share">Employee Share</label>
+                <input type="text" id="employee_share" name="employee_share" placeholder="e.g., 4.5% or 100.00" required>
+            </div>
+            <div class="form-group">
+                <label for="employer_share">Employer Share</label>
+                <input type="text" id="employer_share" name="employer_share" placeholder="e.g., 8.5% or 200.00" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <input type="text" id="description" name="description" placeholder="e.g., For salaries up to 15,000">
+            </div>
+            <div class="form-group">
+                <label for="effective_date">Effective Date</label>
+                <input type="date" id="effective_date" name="effective_date" required>
+            </div>
+            <div class="form-group-checkbox" id="is_active_group" style="display: none;">
+                <input type="checkbox" id="is_active" name="is_active" value="true">
+                <label for="is_active">Is Active</label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn">Cancel</button>
+                <button type="submit" class="submit-btn">Save Bracket</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Confirm Deletion</h2>
+            <span class="close">&times;</span>
+        </div>
+        <p>Are you sure you want to delete the contribution: <strong id="deleteName"></strong>?</p>
+        <p>This action cannot be undone.</p>
+        <form id="deleteForm" method="post">
+            {% csrf_token %}
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn">Cancel</button>
+                <button type="submit" class="submit-btn delete">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('contributionModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const form = document.getElementById('contributionForm');
+        const deleteForm = document.getElementById('deleteForm');
+        const deleteName = document.getElementById('deleteName');
+        const isActiveGroup = document.getElementById('is_active_group');
+        const contributionTypeSelect = document.getElementById('contribution_type');
+
+        const openModal = (modal) => { if (modal) modal.style.display = 'block'; };
+        const closeModal = (modal) => { if (modal) modal.style.display = 'none'; };
+
+        document.getElementById('addBracketBtn').addEventListener('click', () => {
+            modalTitle.textContent = 'Add Contribution Bracket';
+            form.action = "{% url 'statutory_contribution_add' %}";
+            form.reset();
+            document.getElementById('effective_date').value = new Date().toISOString().split('T')[0];
+            isActiveGroup.style.display = 'none';
+            contributionTypeSelect.disabled = false;
+            openModal(modal);
+        });
+
+        document.querySelectorAll('.edit-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const data = button.dataset;
+                modalTitle.textContent = 'Edit Contribution Bracket';
+                form.action = `{% url 'statutory_contribution_edit' 0 %}`.replace('0', data.id);
+                form.reset();
+
+                contributionTypeSelect.value = data.typeCode;
+                contributionTypeSelect.disabled = true; 
+                document.getElementById('employee_share').value = data.employeeShare;
+                document.getElementById('employer_share').value = data.employerShare;
+                document.getElementById('description').value = data.description;
+                document.getElementById('effective_date').value = data.effectiveDate;
+                document.getElementById('is_active').checked = (data.isActive === 'true');
+                
+                isActiveGroup.style.display = 'flex';
+                openModal(modal);
+            });
+        });
+
+        document.querySelectorAll('.delete-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const data = button.dataset;
+                deleteName.textContent = data.name;
+                deleteForm.action = `{% url 'statutory_contribution_delete' 0 %}`.replace('0', data.id);
+                openModal(deleteModal);
+            });
+        });
+
+        [modal, deleteModal].forEach(m => {
+            if (!m) return;
+            const closeButton = m.querySelector('.close');
+            const cancelButton = m.querySelector('.cancel-btn');
+            if (closeButton) closeButton.addEventListener('click', () => closeModal(m));
+            if (cancelButton) cancelButton.addEventListener('click', () => closeModal(m));
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) closeModal(modal);
+            if (event.target === deleteModal) closeModal(deleteModal);
+        });
+    });
+</script>
+{% endblock page_scripts %}

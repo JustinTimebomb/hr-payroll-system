@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    {% load custom_filters %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Payslip - QCB Mfg. Corp.</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        
+        .payslip-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .payslip-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .payslip-content {
+            padding: 2rem;
+        }
+        
+        .employee-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .payroll-period {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(103, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 12px;
+        }
+        
+        .payroll-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .earnings, .deductions {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        
+        .earnings h5 {
+            color: #10b981;
+            border-bottom: 2px solid #10b981;
+            padding-bottom: 0.5rem;
+        }
+        
+        .deductions h5 {
+            color: #ef4444;
+            border-bottom: 2px solid #ef4444;
+            padding-bottom: 0.5rem;
+        }
+        
+        .line-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .line-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+        }
+        
+        .net-pay {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .payroll-history {
+            margin-top: 2rem;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            background: #f8f9fa;
+            transform: translateX(4px);
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .payslip-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="payslip-container">
+        <div class="payslip-header">
+            <h2>QCB Manufacturing Corporation</h2>
+            <p class="mb-0">Employee Payslip</p>
+        </div>
+        
+        <div class="payslip-content">
+            <!-- Employee Information -->
+            <div class="employee-info">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-1">Employee Name</h6>
+                        <p class="mb-2"><strong>{{ personnel.name }}</strong></p>
+                        <h6 class="text-muted mb-1">Employee ID</h6>
+                        <p class="mb-0">{{ personnel.employee_id|to_username_format }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        {% if personnel.employmentdetails_set.first %}
+                        <h6 class="text-muted mb-1">Position</h6>
+                        <p class="mb-2">{{ personnel.employmentdetails_set.first.position.position_name|default:"N/A" }}</p>
+                        <h6 class="text-muted mb-1">Department</h6>
+                        <p class="mb-0">{{ personnel.employmentdetails_set.first.department.name|default:"N/A" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            {% if current_payroll %}
+            <!-- Payroll Period -->
+            <div class="payroll-period">
+                <h5 class="mb-1">Pay Period</h5>
+                <p class="mb-0">{{ current_payroll.period_start|date:"F d, Y" }} - {{ current_payroll.period_end|date:"F d, Y" }}</p>
+            </div>
+            
+            <!-- Payroll Details -->
+            <div class="payroll-details">
+                <div class="earnings">
+                    <h5>Earnings</h5>
+                    <div class="line-item">
+                        <span>Gross Pay</span>
+                        <span>₱{{ current_payroll.gross_pay|floatformat:2 }}</span>
+                    </div>
+                    <div class="line-item">
+                        <span><strong>Total Earnings</strong></span>
+                        <span><strong>₱{{ current_payroll.gross_pay|floatformat:2 }}</strong></span>
+                    </div>
+                </div>
+                
+                <div class="deductions">
+                    <h5>Deductions</h5>
+                    <div class="line-item">
+                        <span>Total Deductions</span>
+                        <span>₱{{ current_payroll.total_deductions|floatformat:2 }}</span>
+                    </div>
+                    <div class="line-item">
+                        <span><strong>Total Deductions</strong></span>
+                        <span><strong>₱{{ current_payroll.total_deductions|floatformat:2 }}</strong></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Net Pay -->
+            <div class="net-pay">
+                <h4 class="mb-1">Net Pay</h4>
+                <h2 class="mb-0">₱{{ current_payroll.net_pay|floatformat:2 }}</h2>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <h5 class="text-muted">No payroll records found</h5>
+                <p class="text-muted">Please contact HR if you believe this is an error.</p>
+            </div>
+            {% endif %}
+            
+            <!-- Payroll History -->
+            {% if payrolls %}
+            <div class="payroll-history">
+                <h5 class="mb-3">Recent Payroll History</h5>
+                {% for payroll in payrolls %}
+                <div class="history-item">
+                    <div>
+                        <strong>{{ payroll.period_start|date:"M d" }} - {{ payroll.period_end|date:"M d, Y" }}</strong>
+                        <br>
+                        <small class="text-muted">Generated: {{ payroll.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    <div class="text-end">
+                        <strong class="text-success">₱{{ payroll.net_pay|floatformat:2 }}</strong>
+                        <br>
+                        <small class="text-muted">Net Pay</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Actions -->
+            <div class="text-center mt-4 no-print">
+                <button class="btn btn-primary me-2" onclick="window.print()">
+                    Print Payslip
+                </button>
+                <button class="btn btn-secondary" onclick="window.close()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,1493 @@
+{% extends 'ui/base_modern.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Employee Information Maintenance{% endblock %}
+
+{% block extra_head %}
+<!-- Bootstrap CSS for modals -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    .maintenance-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .add-btn {
+        background-color: #007bff; /* Updated button color */
+        color: white;
+        border: none;
+        padding: 10px 20px; /* Increased padding */
+        border-radius: 5px; /* Slightly rounded corners */
+        cursor: pointer;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none; /* Remove underline from link */
+        transition: background-color 0.3s ease; /* Smooth transition */
+    }
+    
+    .add-btn:hover {
+        background-color: #0056b3; /* Darker shade on hover */
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1); /* Softer shadow */
+    }
+    
+    .data-table th {
+        background-color: #f8f9fa; /* Lighter header background */
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #343a40; /* Darker text color */
+        border-bottom: 2px solid #dee2e6; /* Stronger border */
+    }
+    
+    .data-table td {
+        padding: 15px;
+        border-bottom: 1px solid #dee2e6;
+        color: #495057; /* Slightly darker text */
+    }
+    
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .data-table tr:hover {
+        background-color: #f1f3f5; /* Subtle hover effect */
+    }
+    
+    .action-btns {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .action-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease;
+        text-decoration: none;
+    }
+    
+    .view-btn { color: #17a2b8; } /* Info color */
+    .fingerprint-btn { color: #6f42c1; } /* Purple color for fingerprint registration */
+    .fingerprint-delete-btn { color: #dc3545; } /* Red color for fingerprint deletion */
+    .edit-btn { color: #ffc107; } /* Warning color */
+    .delete-btn { color: #dc3545; } /* Danger color */
+    
+    .action-btn:hover {
+        background-color: #e9ecef; /* Light grey background on hover */
+    }
+    
+    .fingerprint-btn:hover {
+        background-color: #e7e0f5; /* Light purple on hover */
+    }
+    
+    .fingerprint-delete-btn:hover {
+        background-color: #f8d7da; /* Light red on hover */
+    }
+    
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        border: 1px solid transparent;
+    }
+    
+    .alert-success {
+        color: #0f5132;
+        background-color: #d1e7dd;
+        border-color: #badbcc;
+    }
+    
+    .alert-danger {
+        color: #842029;
+        background-color: #f8d7da;
+        border-color: #f5c2c7;
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 25px;
+        gap: 8px;
+    }
+    
+    .pagination a {
+        padding: 10px 15px;
+        border: 1px solid #dee2e6;
+        color: #007bff;
+        text-decoration: none;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+    }
+    
+    .pagination a.active {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+    
+    .pagination a:hover:not(.active) {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+    }
+
+    /* Modal styles */
+    .form-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+    }
+
+    .form-section-title {
+        margin-bottom: 1rem;
+        color: #495057;
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-section-title i {
+        margin-right: 0.5rem;
+        color: #007bff;
+    }
+
+    .required::after {
+        content: " *";
+        color: #dc3545;
+    }
+
+    .edit-spouse-field {
+        display: none;
+    }
+
+    .edit-spouse-field.show {
+        display: block;
+    }
+
+    /* Fix modal scrolling */
+    .modal-dialog {
+        max-height: 90vh;
+    }
+
+    .modal-body {
+        max-height: 70vh;
+        overflow-y: auto;
+        padding: 1.5rem;
+    }
+
+    .modal-content {
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .modal-header, .modal-footer {
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <header class="main-header">
+        <h1>Employee Information</h1>
+        <p>Manage employee records, personal details, and assignments.</p>
+    </header>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div class="maintenance-header">
+        <div class="breadcrumb">
+            <a href="{% url 'file_maintenance_dashboard' %}">File Maintenance</a> &gt; Employee Information
+        </div>
+        <a href="{% url 'employee_add' %}" class="add-btn">
+            <span class="material-symbols-outlined">add</span> Add Employee
+        </a>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Position</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if employees %}
+                    {% for employee in employees %}
+                        <tr>
+                            <td>{{ employee.employee_id|to_username_format }}</td>
+                            <td>{{ employee.name }}</td>
+                            <td>{% if employee.department %}{{ employee.department.name }}{% else %}Not assigned{% endif %}</td>
+                            <td>{% if employee.position %}{{ employee.position.position_name }}{% else %}Not assigned{% endif %}</td>
+                            <td>{% if employee.status %}{{ employee.status }}{% else %}Not set{% endif %}</td>
+                            <td class="action-btns">
+                                <button class="action-btn view-btn" title="View" data-employee-id="{{ employee.id }}" onclick="openViewModal({{ employee.id }})">
+                                    <span class="material-symbols-outlined">visibility</span>
+                                </button>
+                                {% if not employee.has_fingerprint %}
+                                <button class="action-btn fingerprint-btn" title="Register Fingerprint" data-employee-id="{{ employee.id }}" data-employee-name="{{ employee.name }}" onclick="openFingerprintRegistration({{ employee.id }}, '{{ employee.name }}')">
+                                    <span class="material-symbols-outlined">fingerprint</span>
+                                </button>
+                                {% else %}
+                                <button class="action-btn fingerprint-delete-btn" title="Delete Fingerprint" data-employee-id="{{ employee.id }}" data-employee-name="{{ employee.name }}" onclick="deleteFingerprintFromTable({{ employee.id }}, '{{ employee.name }}')">
+                                    <span class="material-symbols-outlined">fingerprint</span>
+                                </button>
+                                {% endif %}
+                                <button class="action-btn edit-btn" title="Edit" data-employee-id="{{ employee.id }}" onclick="openEditModal({{ employee.id }})">
+                                    <span class="material-symbols-outlined">edit</span>
+                                </button>
+                                <a href="{% url 'employee_delete' employee.id %}" class="action-btn delete-btn" title="Delete"
+                                   onclick="return confirm('Are you sure you want to delete this employee?');">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #6c757d; font-style: italic;">
+                            No employees found. Click "Add Employee" to create one.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if employees.has_other_pages %}
+    <div class="pagination">
+        {% if employees.has_previous %}
+            <a href="?page={{ employees.previous_page_number }}">&laquo;</a>
+        {% endif %}
+        
+        {% for i in employees.paginator.page_range %}
+            {% if employees.number == i %}
+                <a class="active">{{ i }}</a>
+            {% else %}
+                <a href="?page={{ i }}">{{ i }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if employees.has_next %}
+            <a href="?page={{ employees.next_page_number }}">&raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+<!-- Edit Employee Modal -->
+<div class="modal fade" id="editEmployeeModal" tabindex="-1" aria-labelledby="editEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editEmployeeForm" method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" id="edit_employee_id" name="employee_id">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editEmployeeModalLabel">
+                        <i class="fas fa-user-edit me-2"></i>Edit Employee
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Personal Information Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </h3>
+                        <div class="row">
+                            <!-- SEPARATED NAME FIELDS -->
+                            <div class="col-md-4 mb-3">
+                                <label for="edit_first_name" class="form-label required">First Name</label>
+                                <input type="text" id="edit_first_name" name="first_name" class="form-control" required placeholder="First name">
+                                <div class="invalid-feedback">Please enter the first name.</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="edit_middle_name" class="form-label">Middle Name</label>
+                                <input type="text" id="edit_middle_name" name="middle_name" class="form-control" placeholder="Middle name (optional)">
+                                <div class="form-text">Optional</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="edit_last_name" class="form-label required">Last Name</label>
+                                <input type="text" id="edit_last_name" name="last_name" class="form-control" required placeholder="Last name">
+                                <div class="invalid-feedback">Please enter the last name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_birthdate" class="form-label required">Birthdate</label>
+                                <input type="date" id="edit_birthdate" name="birthdate" class="form-control" required>
+                                <div class="form-text">Format: mm/dd/yyyy</div>
+                                <div class="invalid-feedback">Please enter a valid birthdate.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_birth_place" class="form-label required">Place of Birth</label>
+                                <input type="text" id="edit_birth_place" name="birth_place" class="form-control" required placeholder="Required for official records">
+                                <div class="invalid-feedback">Please enter the place of birth.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_marital_status" class="form-label required">Civil Status</label>
+                                <select id="edit_marital_status" name="marital_status" class="form-select" required>
+                                    <option value="">-- Select Status --</option>
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Widowed">Widow/er</option>
+                                    <option value="Separated">Separated</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a civil status.</div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="edit_present_address" class="form-label required">Present Address</label>
+                                <textarea id="edit_present_address" name="present_address" class="form-control" rows="3" required placeholder="Current residence"></textarea>
+                                <div class="invalid-feedback">Please enter the present address.</div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="edit_provincial_address" class="form-label">Provincial Address</label>
+                                <textarea id="edit_provincial_address" name="provincial_address" class="form-control" rows="3" placeholder="Can be same as present; useful for contact during emergencies"></textarea>
+                                <div class="form-text">Optional - useful for emergency contact</div>
+                            </div>
+                            <div class="col-md-6 mb-3 edit-spouse-field">
+                                <label for="edit_spouse_name" class="form-label required">Spouse's Name</label>
+                                <input type="text" id="edit_spouse_name" name="spouse_name" class="form-control" placeholder="Enter spouse's full name">
+                                <div class="invalid-feedback">Please enter spouse's name.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-phone me-2"></i>Contact Information
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_contact_number" class="form-label required">Mobile Number</label>
+                                <input type="tel" id="edit_contact_number" name="contact_number" class="form-control" required placeholder="09xxxxxxxxx" pattern="09[0-9]{9}">
+                                <div class="form-text">For emergency contact and notifications</div>
+                                <div class="invalid-feedback">Please enter a valid 11-digit mobile number starting with 09.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_emergency_contact_name" class="form-label required">Emergency Contact Name</label>
+                                <input type="text" id="edit_emergency_contact_name" name="emergency_contact_name" class="form-control" required placeholder="Emergency contact person">
+                                <div class="invalid-feedback">Please enter emergency contact name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_emergency_contact_number" class="form-label required">Emergency Contact Number</label>
+                                <input type="tel" id="edit_emergency_contact_number" name="emergency_contact_number" class="form-control" required placeholder="09xxxxxxxxx" pattern="09[0-9]{9}">
+                                <div class="form-text">Critical for safety protocols</div>
+                                <div class="invalid-feedback">Please enter a valid emergency contact number.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employment Details Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-briefcase me-2"></i>Employment Details
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_department" class="form-label required">Department</label>
+                                <select id="edit_department" name="department" class="form-select" required>
+                                    <option value="">-- Select Department --</option>
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">Please select a department.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_position" class="form-label required">Position</label>
+                                <select id="edit_position" name="position" class="form-select" required>
+                                    <option value="">-- Select a department first --</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a position.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_date_hired" class="form-label required">Date Hired</label>
+                                <input type="date" id="edit_date_hired" name="date_hired" class="form-control" required>
+                                <div class="form-text">Start of probation; used to track regularization date</div>
+                                <div class="invalid-feedback">Please enter the date hired.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_latest_evaluation" class="form-label">Latest Evaluation Date</label>
+                                <input type="date" id="edit_latest_evaluation" name="latest_evaluation" class="form-control">
+                                <div class="form-text">Optional; for performance tracking</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_basic_salary" class="form-label required">Salary Rate (Daily)</label>
+                                <input type="number" id="edit_basic_salary" name="basic_salary" class="form-control" step="0.01" min="{{ minimum_wage }}" required placeholder="{{ basic_salary_rate }}">
+                                <div class="form-text">Standard rate: ₱{{ basic_salary_rate }}/day (Minimum: ₱{{ minimum_wage }}/day)</div>
+                                <div class="invalid-feedback">Please enter a valid salary rate (minimum ₱{{ minimum_wage }}/day).</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_shift" class="form-label required">Shift Schedule</label>
+                                <select id="edit_shift" name="shift" class="form-select" required>
+                                    <option value="">-- Select Shift --</option>
+                                    {% for shift in shifts %}
+                                        <option value="{{ shift.id }}">{{ shift.name }} ({{ shift.start_time|time:"g:i A" }} - {{ shift.end_time|time:"g:i A" }})</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Morning, Afternoon, Rotating — depends on department</div>
+                                <div class="invalid-feedback">Please select a shift schedule.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_biometrics_id" class="form-label required">Biometrics ID</label>
+                                <input type="text" id="edit_biometrics_id" name="biometrics_id" class="form-control" required placeholder="Must match ZKTeco device">
+                                <div class="form-text">Must match ZKTeco device (used for TouchLink sync)</div>
+                                <div class="invalid-feedback">Please enter the biometrics ID.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_status" class="form-label required">Employment Status</label>
+                                <select id="edit_status" name="status" class="form-select" required>
+                                    <option value="">-- Select Status --</option>
+                                    <option value="Probationary">Probationary</option>
+                                    <option value="Contractual">Contractual</option>
+                                    <option value="Regular">Regular</option>
+                                </select>
+                                <div class="form-text">Current employment status of the employee</div>
+                                <div class="invalid-feedback">Please select an employment status.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Government & Benefits Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-id-card me-2"></i>Government & Benefits
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_sss" class="form-label required">SSS Number</label>
+                                <input type="text" id="edit_sss" name="sss_number" class="form-control" required placeholder="34-1234567-8" pattern="[0-9]{2}-[0-9]{7}-[0-9]{1}" maxlength="12">
+                                <div class="form-text">Mandatory for all employees (Format: 34-1234567-8)</div>
+                                <div class="invalid-feedback">Please enter a valid SSS number (format: 34-1234567-8).</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_philhealth" class="form-label required">PhilHealth Number</label>
+                                <input type="text" id="edit_philhealth" name="philhealth" class="form-control" required placeholder="12-345678901-2">
+                                <div class="form-text">Required for health coverage</div>
+                                <div class="invalid-feedback">Please enter a valid PhilHealth number.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_pag_ibig" class="form-label required">Pag-IBIG Number</label>
+                                <input type="text" id="edit_pag_ibig" name="pag_ibig" class="form-control" required placeholder="1234-5678-9012">
+                                <div class="form-text">Required for housing fund</div>
+                                <div class="invalid-feedback">Please enter a valid Pag-IBIG number.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_tin" class="form-label required">TIN (Tax Identification Number)</label>
+                                <input type="text" id="edit_tin" name="tin" class="form-control" required placeholder="123-456-789-000">
+                                <div class="form-text">Required for BIR compliance</div>
+                                <div class="invalid-feedback">Please enter a valid TIN.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Update Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Employee Modal -->
+<div class="modal fade" id="viewEmployeeModal" tabindex="-1" aria-labelledby="viewEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewEmployeeModalLabel">
+                    <i class="fas fa-user me-2"></i>View Employee Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Personal Information Section -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-user me-2"></i>Personal Information
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" id="view_first_name" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Middle Name</label>
+                            <input type="text" id="view_middle_name" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" id="view_last_name" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Birthdate</label>
+                            <input type="text" id="view_birthdate" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Place of Birth</label>
+                            <input type="text" id="view_birth_place" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Civil Status</label>
+                            <input type="text" id="view_marital_status" class="form-control" readonly>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Present Address</label>
+                            <textarea id="view_present_address" class="form-control" rows="3" readonly></textarea>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Provincial Address</label>
+                            <textarea id="view_provincial_address" class="form-control" rows="3" readonly></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3" id="view-spouse-field" style="display: none;">
+                            <label class="form-label">Spouse's Name</label>
+                            <input type="text" id="view_spouse_name" class="form-control" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information Section -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-phone me-2"></i>Contact Information
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text" id="view_contact_number" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Emergency Contact Name</label>
+                            <input type="text" id="view_emergency_contact_name" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Emergency Contact Number</label>
+                            <input type="text" id="view_emergency_contact_number" class="form-control" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employment Details Section -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-briefcase me-2"></i>Employment Details
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Department</label>
+                            <input type="text" id="view_department" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Position</label>
+                            <input type="text" id="view_position" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date Hired</label>
+                            <input type="text" id="view_date_hired" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Latest Evaluation Date</label>
+                            <input type="text" id="view_latest_evaluation" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Salary Rate (Daily)</label>
+                            <input type="text" id="view_basic_salary" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Shift Schedule</label>
+                            <input type="text" id="view_shift" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Biometrics ID</label>
+                            <input type="text" id="view_biometrics_id" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Employment Status</label>
+                            <input type="text" id="view_status" class="form-control" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Government & Benefits Section -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-id-card me-2"></i>Government & Benefits
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">SSS Number</label>
+                            <input type="text" id="view_sss" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">PhilHealth Number</label>
+                            <input type="text" id="view_philhealth" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Pag-IBIG Number</label>
+                            <input type="text" id="view_pag_ibig" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">TIN (Tax Identification Number)</label>
+                            <input type="text" id="view_tin" class="form-control" readonly>
+                        </div>
+                    </div>
+                    
+                    <!-- Fingerprint Section (Security Protected) -->
+                    <div id="view_fingerprint_section" style="display: none;">
+                        <hr class="my-4">
+                        <h5 class="mb-3" style="color: #6f42c1;">
+                            <i class="fas fa-fingerprint me-2"></i>Biometric Fingerprint
+                        </h5>
+                        
+                        <div class="alert alert-warning">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            <strong>Security Notice:</strong> Fingerprint data is sensitive information. Only reveal when necessary.
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="view_reveal_fingerprint" onchange="toggleFingerprintVisibility()">
+                            <label class="form-check-label" for="view_reveal_fingerprint">
+                                <strong>Click to Reveal Fingerprint Image</strong>
+                            </label>
+                        </div>
+                        
+                        <div id="view_fingerprint_container" style="display: none;">
+                            <div class="card" style="border: 2px solid #6f42c1;">
+                                <div class="card-body text-center">
+                                    <img id="view_fingerprint_image" src="" alt="Fingerprint" style="max-width: 300px; max-height: 300px; border-radius: 10px;">
+                                    <div class="mt-3">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>Registered: <span id="view_fingerprint_date"></span>
+                                        </small>
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i>Registered by: <span id="view_fingerprint_by"></span>
+                                        </small>
+                                    </div>
+                                    <button type="button" class="btn btn-danger btn-sm mt-3" onclick="deleteFingerprintConfirm()">
+                                        <i class="fas fa-trash me-1"></i>Delete Fingerprint
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS for modals -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Initialize modals
+const editEmployeeModal = new bootstrap.Modal(document.getElementById('editEmployeeModal'));
+const viewEmployeeModal = new bootstrap.Modal(document.getElementById('viewEmployeeModal'));
+
+// Function to open view modal
+function openViewModal(employeeId) {
+    fetch(`/api/get_employee_data/${employeeId}/`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Network response was not ok, status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.error) {
+                alert(data.error);
+            } else {
+                populateViewModal(data);
+                viewEmployeeModal.show();
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching employee data:', error);
+            alert('Could not fetch employee data. Please check the console for errors.');
+        });
+}
+
+// Function to open edit modal
+function openEditModal(employeeId) {
+    fetch(`/api/get_employee_data/${employeeId}/`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Network response was not ok, status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.error) {
+                alert(data.error);
+            } else {
+                populateEditModal(data);
+                editEmployeeModal.show();
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching employee data:', error);
+            alert('Could not fetch employee data. Please check the console for errors.');
+        });
+}
+
+// Function to populate view modal with data
+function populateViewModal(data) {
+    document.getElementById('view_first_name').value = data.first_name || '';
+    document.getElementById('view_middle_name').value = data.middle_name || '';
+    document.getElementById('view_last_name').value = data.last_name || '';
+    document.getElementById('view_birthdate').value = data.birthdate || '';
+    document.getElementById('view_birth_place').value = data.birth_place || '';
+    document.getElementById('view_marital_status').value = data.marital_status || '';
+    document.getElementById('view_present_address').value = data.present_address || '';
+    document.getElementById('view_provincial_address').value = data.provincial_address || '';
+    document.getElementById('view_spouse_name').value = data.spouse_name || '';
+    document.getElementById('view_contact_number').value = data.contact_number || '';
+    document.getElementById('view_emergency_contact_name').value = data.emergency_contact_name || '';
+    document.getElementById('view_emergency_contact_number').value = data.emergency_contact_number || '';
+
+    // Employment details
+    document.getElementById('view_department').value = data.department_name || '';
+    document.getElementById('view_position').value = data.position_name || '';
+    document.getElementById('view_date_hired').value = data.date_hired || '';
+    document.getElementById('view_latest_evaluation').value = data.latest_evaluation || '';
+    document.getElementById('view_basic_salary').value = data.basic_salary || '';
+    document.getElementById('view_shift').value = data.shift_name || '';
+    document.getElementById('view_biometrics_id').value = data.biometrics_id || '';
+    document.getElementById('view_status').value = data.status || '';
+
+    // Government & Benefits
+    document.getElementById('view_sss').value = data.sss_number || '';
+    document.getElementById('view_philhealth').value = data.philhealth || '';
+    document.getElementById('view_pag_ibig').value = data.pag_ibig || '';
+    document.getElementById('view_tin').value = data.tin || '';
+
+    // Show spouse field if married
+    const spouseField = document.getElementById('view-spouse-field');
+    if (data.marital_status === 'Married' && data.spouse_name) {
+        spouseField.style.display = 'block';
+    } else {
+        spouseField.style.display = 'none';
+    }
+    
+    // Handle fingerprint display
+    const fingerprintSection = document.getElementById('view_fingerprint_section');
+    const revealCheckbox = document.getElementById('view_reveal_fingerprint');
+    const fingerprintContainer = document.getElementById('view_fingerprint_container');
+    
+    // Reset checkbox and hide container
+    revealCheckbox.checked = false;
+    fingerprintContainer.style.display = 'none';
+    
+    // Store employee ID for deletion
+    window.currentViewEmployeeId = data.id;
+    
+    // Check if employee has fingerprint
+    if (data.has_fingerprint) {
+        fingerprintSection.style.display = 'block';
+        
+        // Load fingerprint image
+        fetch(`/api/fingerprint/image/${data.id}/`)
+            .then(response => response.json())
+            .then(fpData => {
+                if (fpData.success) {
+                    document.getElementById('view_fingerprint_image').src = fpData.image_url;
+                    document.getElementById('view_fingerprint_date').textContent = fpData.registered_at || 'N/A';
+                    document.getElementById('view_fingerprint_by').textContent = fpData.registered_by || 'N/A';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading fingerprint:', error);
+            });
+    } else {
+        fingerprintSection.style.display = 'none';
+    }
+}
+
+// Function to populate edit modal with data
+function populateEditModal(data) {
+    document.getElementById('edit_employee_id').value = data.id;
+    document.getElementById('edit_first_name').value = data.first_name || '';
+    document.getElementById('edit_middle_name').value = data.middle_name || '';
+    document.getElementById('edit_last_name').value = data.last_name || '';
+    document.getElementById('edit_birthdate').value = data.birthdate || '';
+    document.getElementById('edit_birth_place').value = data.birth_place || '';
+    document.getElementById('edit_marital_status').value = data.marital_status || '';
+    document.getElementById('edit_present_address').value = data.present_address || '';
+    document.getElementById('edit_provincial_address').value = data.provincial_address || '';
+    document.getElementById('edit_spouse_name').value = data.spouse_name || '';
+    document.getElementById('edit_contact_number').value = data.contact_number || '';
+    document.getElementById('edit_emergency_contact_name').value = data.emergency_contact_name || '';
+    document.getElementById('edit_emergency_contact_number').value = data.emergency_contact_number || '';
+
+    // Employment details
+    document.getElementById('edit_department').value = data.department_id || '';
+    document.getElementById('edit_date_hired').value = data.date_hired || '';
+    document.getElementById('edit_latest_evaluation').value = data.latest_evaluation || '';
+    document.getElementById('edit_basic_salary').value = data.basic_salary || '';
+    document.getElementById('edit_shift').value = data.shift_id || '';
+    document.getElementById('edit_biometrics_id').value = data.biometrics_id || '';
+    document.getElementById('edit_status').value = data.status || '';
+
+    // Government & Benefits
+    document.getElementById('edit_sss').value = data.sss_number || '';
+    document.getElementById('edit_philhealth').value = data.philhealth || '';
+    document.getElementById('edit_pag_ibig').value = data.pag_ibig || '';
+    document.getElementById('edit_tin').value = data.tin || '';
+
+    // Handle spouse field visibility
+    const spouseField = document.querySelector('.edit-spouse-field');
+    const spouseNameInput = document.getElementById('edit_spouse_name');
+    if (data.marital_status === 'Married') {
+        spouseField.classList.add('show');
+        spouseNameInput.required = true;
+    } else {
+        spouseField.classList.remove('show');
+        spouseNameInput.required = false;
+    }
+
+    // Load positions for the selected department
+    if (data.department_id) {
+        loadPositionsForDepartment(data.department_id, data.position_id);
+    }
+}
+
+// Function to load positions for a department
+function loadPositionsForDepartment(departmentId, selectedPositionId = null) {
+    const positionSelect = document.getElementById('edit_position');
+
+    if (!departmentId) {
+        positionSelect.innerHTML = '<option value="">-- Select a department first --</option>';
+        positionSelect.disabled = true;
+        return;
+    }
+
+    fetch(`/api/positions/${departmentId}/`)
+        .then(response => response.json())
+        .then(data => {
+            positionSelect.innerHTML = '<option value="">-- Select Position --</option>';
+            // Handle the response format from the API
+            const positions = data.positions || data;
+            positions.forEach(position => {
+                const option = document.createElement('option');
+                option.value = position.id;
+                option.textContent = position.position_name;
+                if (selectedPositionId && position.id == selectedPositionId) {
+                    option.selected = true;
+                }
+                positionSelect.appendChild(option);
+            });
+            positionSelect.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error loading positions:', error);
+            positionSelect.innerHTML = '<option value="">Error loading positions</option>';
+        });
+}
+
+// Handle department change in edit modal
+document.getElementById('edit_department').addEventListener('change', function() {
+    const departmentId = this.value;
+    loadPositionsForDepartment(departmentId);
+});
+
+// Handle marital status change in edit modal
+document.getElementById('edit_marital_status').addEventListener('change', function() {
+    const spouseField = document.querySelector('.edit-spouse-field');
+    const spouseNameInput = document.getElementById('edit_spouse_name');
+
+    if (this.value === 'Married') {
+        spouseField.classList.add('show');
+        spouseNameInput.required = true;
+    } else {
+        spouseField.classList.remove('show');
+        spouseNameInput.required = false;
+        spouseNameInput.value = '';
+    }
+});
+
+// Handle edit form submission
+document.getElementById('editEmployeeForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    const employeeId = document.getElementById('edit_employee_id').value;
+    const formData = new FormData(this);
+
+    fetch(`/api/update_employee_data/${employeeId}/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            editEmployeeModal.hide();
+            location.reload(); // Reload the page to see the changes
+        } else {
+            alert('Error updating employee: ' + (data.message || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error updating employee:', error);
+        alert('Network error updating employee. Please check your connection and try again.');
+    });
+});
+
+// Reset edit form when modal is closed
+document.getElementById('editEmployeeModal').addEventListener('hidden.bs.modal', function () {
+    const form = document.getElementById('editEmployeeForm');
+    form.reset();
+    form.classList.remove('was-validated');
+
+    const spouseField = document.querySelector('.edit-spouse-field');
+    const spouseNameInput = document.getElementById('edit_spouse_name');
+    spouseField.classList.remove('show');
+    spouseNameInput.required = false;
+
+    const positionSelect = document.getElementById('edit_position');
+    positionSelect.innerHTML = '<option value="">-- Select a department first --</option>';
+    positionSelect.disabled = true;
+
+    // Clear any custom validity messages
+    const inputs = form.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        input.setCustomValidity('');
+    });
+});
+
+// ============================================
+// FINGERPRINT DISPLAY & MANAGEMENT
+// ============================================
+
+function toggleFingerprintVisibility() {
+    const checkbox = document.getElementById('view_reveal_fingerprint');
+    const container = document.getElementById('view_fingerprint_container');
+    
+    if (checkbox.checked) {
+        container.style.display = 'block';
+    } else {
+        container.style.display = 'none';
+    }
+}
+
+function deleteFingerprintConfirm() {
+    if (!window.currentViewEmployeeId) {
+        alert('Employee ID not found');
+        return;
+    }
+    
+    if (confirm('Are you sure you want to delete this fingerprint? This action cannot be undone.')) {
+        deleteFingerprint(window.currentViewEmployeeId);
+    }
+}
+
+// Delete fingerprint from table row (without opening view modal)
+function deleteFingerprintFromTable(employeeId, employeeName) {
+    if (confirm(`Are you sure you want to delete the fingerprint for ${employeeName}?\n\nThis action cannot be undone.`)) {
+        deleteFingerprint(employeeId);
+    }
+}
+
+function deleteFingerprint(employeeId) {
+    fetch(`/api/fingerprint/delete/${employeeId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('✓ Fingerprint deleted successfully!');
+            // Close modal and reload page
+            const modal = bootstrap.Modal.getInstance(document.getElementById('viewEmployeeModal'));
+            if (modal) {
+                modal.hide();
+            }
+            location.reload();
+        } else {
+            alert('✗ Failed to delete fingerprint: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error deleting fingerprint:', error);
+        alert('✗ Network error. Please try again.');
+    });
+}
+
+// ============================================
+// FINGERPRINT REGISTRATION
+// ============================================
+
+let fingerprintWS = null;
+let currentEmployeeId = null;
+let currentEmployeeName = null;
+let scansCompleted = 0;
+let capturedTemplates = [];
+let capturedImages = [];
+let capturedQualities = [];
+let isScanInProgress = false;
+
+function openFingerprintRegistration(employeeId, employeeName) {
+    currentEmployeeId = employeeId;
+    currentEmployeeName = employeeName;
+    scansCompleted = 0;
+    capturedTemplates = [];
+    capturedImages = [];
+    isScanInProgress = false; // Reset scan flag
+    
+    document.getElementById('fpEmployeeName').textContent = employeeName;
+    updateScanProgress();
+    
+    // Show initial connecting message
+    showFPMessage('Connecting to fingerprint reader...', 'info');
+    document.getElementById('fpStartScanBtn').disabled = true;
+    
+    const modal = new bootstrap.Modal(document.getElementById('fingerprintRegistrationModal'));
+    modal.show();
+    
+    // Connect immediately (global scanner is disabled on this page)
+    connectToFingerprintBridge();
+}
+
+function connectToFingerprintBridge() {
+    // Close existing connection if any
+    if (fingerprintWS) {
+        try {
+            fingerprintWS.close();
+        } catch (e) { /* ignore */ }
+        fingerprintWS = null;
+    }
+    
+    try {
+        fingerprintWS = new WebSocket('ws://localhost:8765/fingerprint');
+        
+        fingerprintWS.onopen = function() {
+            console.log('✓ Connected to fingerprint bridge');
+            showFPMessage('✓ Reader initialized and ready. Click "Start Scan" to begin.', 'success');
+            document.getElementById('fpStartScanBtn').disabled = false;
+        };
+        
+        fingerprintWS.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            handleFingerprintMessage(data);
+        };
+        
+        fingerprintWS.onerror = function(error) {
+            console.error('WebSocket error:', error);
+            showFPMessage('Connection error. Please check if the bridge is running.', 'danger');
+        };
+        
+        fingerprintWS.onclose = function() {
+            console.log('✗ Disconnected from bridge');
+            showFPMessage('Disconnected from fingerprint reader', 'warning');
+            document.getElementById('fpStartScanBtn').disabled = true;
+        };
+        
+    } catch (error) {
+        console.error('Failed to connect:', error);
+        showFPMessage('Failed to connect to fingerprint reader', 'danger');
+    }
+}
+
+function startFingerprintScan() {
+    if (!fingerprintWS || fingerprintWS.readyState !== WebSocket.OPEN) {
+        showFPMessage('Not connected to fingerprint reader', 'danger');
+        return;
+    }
+    
+    // Prevent multiple simultaneous scans
+    if (isScanInProgress) {
+        console.log('Scan already in progress, ignoring duplicate request');
+        return;
+    }
+    
+    isScanInProgress = true;
+    document.getElementById('fpStartScanBtn').disabled = true;
+    document.getElementById('fpCancelBtn').disabled = true;
+    showFPMessage(`Scan ${scansCompleted + 1} of 3: Place your finger on the scanner...`, 'info');
+    document.getElementById('fpScanIcon').classList.add('scanning');
+    
+    // Send capture request to C# bridge (expects simple "capture" string)
+    fingerprintWS.send('capture');
+}
+
+function handleFingerprintMessage(data) {
+    console.log('Received:', data);
+    
+    // Handle messages from the C# bridge (new format)
+    if (data.status) {
+        switch(data.status) {
+            case 'info':
+                showFPMessage(data.message, 'info');
+                break;
+                
+            case 'success':
+                isScanInProgress = false;
+                // Map C# bridge payload: use FMD for template, PNG for preview image
+                handleFingerprintCaptured({
+                    template: data.fmd,
+                    image: data.png,
+                    quality: parseInt(data.quality || 0, 10)
+                });
+                break;
+                
+            case 'error':
+                isScanInProgress = false;
+                showFPMessage(data.message, 'danger');
+                document.getElementById('fpStartScanBtn').disabled = false;
+                document.getElementById('fpCancelBtn').disabled = false;
+                document.getElementById('fpScanIcon').classList.remove('scanning');
+                break;
+        }
+        return;
+    }
+    
+    // Handle old format (for backward compatibility)
+    switch(data.type) {
+        case 'connection_established':
+            console.log('Connection established');
+            break;
+            
+        case 'capture_started':
+            showFPMessage(data.message, 'info');
+            break;
+            
+        case 'fingerprint_captured':
+            handleFingerprintCaptured(data);
+            break;
+            
+        case 'error':
+            isScanInProgress = false;
+            showFPMessage(data.message, 'danger');
+            document.getElementById('fpStartScanBtn').disabled = false;
+            document.getElementById('fpCancelBtn').disabled = false;
+            document.getElementById('fpScanIcon').classList.remove('scanning');
+            break;
+    }
+}
+
+function handleFingerprintCaptured(data) {
+    document.getElementById('fpScanIcon').classList.remove('scanning');
+    
+    // Store the captured data
+    capturedTemplates.push(data.template);
+    capturedImages.push(data.image || null);
+    capturedQualities.push(isNaN(data.quality) ? 0 : data.quality);
+    
+    // Update preview slot
+    const slot = scansCompleted + 1; // next slot index (1..3)
+    const imgEl = document.getElementById(`fpPreview${slot}`);
+    const phEl = document.getElementById(`fpPreview${slot}Placeholder`);
+    if (imgEl && data.image) {
+        imgEl.src = `data:image/png;base64,${data.image}`;
+        imgEl.style.display = 'block';
+        if (phEl) phEl.style.display = 'none';
+    }
+
+    scansCompleted++;
+    updateScanProgress();
+    
+    if (scansCompleted < 3) {
+        showFPMessage(`✓ Scan ${scansCompleted} completed! Quality: ${data.quality}%`, 'success');
+        document.getElementById('fpStartScanBtn').disabled = false;
+        document.getElementById('fpCancelBtn').disabled = false;
+        
+        // Auto-prompt for next scan after 2 seconds
+        setTimeout(() => {
+            if (scansCompleted < 3) {
+                showFPMessage(`Ready for scan ${scansCompleted + 1} of 3`, 'info');
+            }
+        }, 2000);
+    } else {
+        // All 3 scans completed
+        showFPMessage('✓ All 3 scans completed! Saving fingerprint...', 'success');
+        saveFingerprintToDatabase();
+    }
+}
+
+function updateScanProgress() {
+    const progress = (scansCompleted / 3) * 100;
+    document.getElementById('fpProgressBar').style.width = progress + '%';
+    document.getElementById('fpProgressBar').textContent = `${scansCompleted}/3 scans`;
+    
+    // Update scan indicators
+    for (let i = 1; i <= 3; i++) {
+        const indicator = document.getElementById(`fpScan${i}`);
+        if (i <= scansCompleted) {
+            indicator.classList.add('completed');
+            indicator.innerHTML = '<i class="fas fa-check-circle"></i> Scan ' + i;
+        } else if (i === scansCompleted + 1) {
+            indicator.classList.add('active');
+            indicator.innerHTML = '<i class="fas fa-circle"></i> Scan ' + i;
+        } else {
+            indicator.classList.remove('active', 'completed');
+            indicator.innerHTML = '<i class="far fa-circle"></i> Scan ' + i;
+        }
+    }
+}
+
+function saveFingerprintToDatabase() {
+    // Pick the best-quality scan
+    let bestIdx = 0;
+    for (let i = 1; i < capturedQualities.length; i++) {
+        if ((capturedQualities[i] || 0) > (capturedQualities[bestIdx] || 0)) {
+            bestIdx = i;
+        }
+    }
+    const template = capturedTemplates[bestIdx];
+    const image = capturedImages[bestIdx] || null;
+    
+    fetch('/api/fingerprint/register/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            employee_id: currentEmployeeId,
+            template: template,
+            image: image
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showFPMessage('✓ Fingerprint registered successfully!', 'success');
+            document.getElementById('fpSaveBtn').disabled = false;
+            document.getElementById('fpSaveBtn').textContent = 'Done';
+            
+            // Reload page after 2 seconds to update the UI
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            showFPMessage('✗ Failed to save fingerprint: ' + data.error, 'danger');
+            document.getElementById('fpStartScanBtn').disabled = false;
+            document.getElementById('fpCancelBtn').disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error saving fingerprint:', error);
+        showFPMessage('✗ Network error. Please try again.', 'danger');
+        document.getElementById('fpStartScanBtn').disabled = false;
+        document.getElementById('fpCancelBtn').disabled = false;
+    });
+}
+
+function showFPMessage(message, type) {
+    const messageDiv = document.getElementById('fpMessage');
+    messageDiv.className = `alert alert-${type}`;
+    messageDiv.textContent = message;
+    messageDiv.style.display = 'block';
+}
+
+function closeFingerprintModal() {
+    // Reset scan flag
+    isScanInProgress = false;
+    
+    if (fingerprintWS) {
+        fingerprintWS.close();
+        fingerprintWS = null;
+    }
+    const modal = bootstrap.Modal.getInstance(document.getElementById('fingerprintRegistrationModal'));
+    if (modal) {
+        modal.hide();
+    }
+}
+
+// Helper function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+
+<!-- Fingerprint Registration Modal -->
+<div class="modal fade" id="fingerprintRegistrationModal" tabindex="-1" aria-labelledby="fingerprintRegistrationModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h5 class="modal-title" id="fingerprintRegistrationModalLabel">
+                    <i class="fas fa-fingerprint me-2"></i>Register Fingerprint
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" onclick="closeFingerprintModal()"></button>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                <div class="text-center mb-4">
+                    <h5>Employee: <strong id="fpEmployeeName"></strong></h5>
+                    <p class="text-muted">Please scan your fingerprint 3 times for accuracy</p>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="progress mb-4" style="height: 30px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" id="fpProgressBar" role="progressbar" style="width: 0%; background-color: #667eea; font-size: 14px; font-weight: 500;">
+                        0/3 scans
+                    </div>
+                </div>
+                
+                <!-- Scan Indicators -->
+                <div class="row mb-4">
+                    <div class="col-4">
+                        <div class="scan-indicator" id="fpScan1">
+                            <i class="far fa-circle"></i> Scan 1
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="scan-indicator" id="fpScan2">
+                            <i class="far fa-circle"></i> Scan 2
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="scan-indicator" id="fpScan3">
+                            <i class="far fa-circle"></i> Scan 3
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Fingerprint Icon -->
+                <div class="text-center mb-4">
+                    <i class="fas fa-fingerprint" id="fpScanIcon" style="font-size: 100px; color: #667eea;"></i>
+                </div>
+
+                <!-- Scan Previews -->
+                <div class="row g-3 mb-4">
+                    <div class="col-4 text-center">
+                        <div style="border: 2px dashed #e0e0e0; border-radius: 8px; padding: 8px;">
+                            <img id="fpPreview1" alt="Scan 1" style="max-width: 100%; max-height: 150px; display: none;" />
+                            <div id="fpPreview1Placeholder" style="color:#999; font-size: 13px;">Scan 1 preview</div>
+                        </div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="border: 2px dashed #e0e0e0; border-radius: 8px; padding: 8px;">
+                            <img id="fpPreview2" alt="Scan 2" style="max-width: 100%; max-height: 150px; display: none;" />
+                            <div id="fpPreview2Placeholder" style="color:#999; font-size: 13px;">Scan 2 preview</div>
+                        </div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="border: 2px dashed #e0e0e0; border-radius: 8px; padding: 8px;">
+                            <img id="fpPreview3" alt="Scan 3" style="max-width: 100%; max-height: 150px; display: none;" />
+                            <div id="fpPreview3Placeholder" style="color:#999; font-size: 13px;">Scan 3 preview</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Message Area -->
+                <div id="fpMessage" class="alert" style="display: none;"></div>
+                
+                <!-- Instructions -->
+                <div class="alert alert-info">
+                    <strong>Instructions:</strong>
+                    <ol class="mb-0 mt-2">
+                        <li>Click "Start Scan" button</li>
+                        <li>Place your finger firmly on the scanner</li>
+                        <li>Hold still until scan completes</li>
+                        <li>Repeat 3 times for best accuracy</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="fpCancelBtn" data-bs-dismiss="modal" onclick="closeFingerprintModal()">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="fpStartScanBtn" onclick="startFingerprintScan()" disabled>
+                    <i class="fas fa-fingerprint me-1"></i>Start Scan
+                </button>
+                <button type="button" class="btn btn-success" id="fpSaveBtn" style="display: none;" disabled>
+                    <i class="fas fa-save me-1"></i>Saving...
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.scan-indicator {
+    padding: 15px;
+    text-align: center;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    font-weight: 500;
+    color: #6c757d;
+    transition: all 0.3s ease;
+}
+
+.scan-indicator.active {
+    border-color: #667eea;
+    background-color: #f0edff;
+    color: #667eea;
+}
+
+.scan-indicator.completed {
+    border-color: #28a745;
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+#fpScanIcon.scanning {
+    animation: pulse 1.5s ease-in-out infinite;
+    color: #28a745;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.1); }
+}
+</style>
+
+{% endblock %}

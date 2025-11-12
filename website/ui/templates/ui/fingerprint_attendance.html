@@ -1,0 +1,556 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fingerprint Attendance - Time In/Out</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .time {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+            letter-spacing: 2px;
+        }
+
+        .header .date {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .status-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .fingerprint-icon {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .fingerprint-icon.scanning {
+            background: #667eea;
+            animation: pulse 1.5s infinite;
+        }
+
+        .fingerprint-icon.success {
+            background: #10b981;
+        }
+
+        .fingerprint-icon.error {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        .fingerprint-icon svg {
+            width: 80px;
+            height: 80px;
+            fill: #999;
+        }
+
+        .fingerprint-icon.scanning svg {
+            fill: white;
+        }
+
+        .fingerprint-icon.success svg,
+        .fingerprint-icon.error svg {
+            fill: white;
+        }
+
+        .status-message {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .status-detail {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .scan-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            width: 100%;
+            margin: 20px 0;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .scan-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .scan-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .employee-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .employee-card.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .employee-card .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .employee-card .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .employee-card .label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .employee-card .value {
+            color: #333;
+            text-align: right;
+        }
+
+        .action-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .action-badge.time-in {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .action-badge.time-out {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .recent-logs {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .recent-logs h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .log-item .name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .log-item .time {
+            color: #666;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .reader-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .reader-status.connected {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .reader-status.disconnected {
+            background: #fee;
+            color: #c33;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        .loading-spinner.show {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="reader-status" id="readerStatus">
+                <span id="statusText">Checking...</span>
+            </div>
+            <h1>Attendance System</h1>
+            <div class="time" id="currentTime">00:00:00</div>
+            <div class="date" id="currentDate">Loading...</div>
+        </div>
+
+        <div class="content">
+            <div class="status-area">
+                <div class="fingerprint-icon" id="fingerprintIcon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C9.243 2 7 4.243 7 7v2H6c-1.103 0-2 .897-2 2v9c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2v-9c0-1.103-.897-2-2-2h-1V7c0-2.757-2.243-5-5-5zm0 2c1.654 0 3 1.346 3 3v2H9V7c0-1.654 1.346-3 3-3zm0 7c1.103 0 2 .897 2 2s-.897 2-2 2-2-.897-2-2 .897-2 2-2z"/>
+                    </svg>
+                </div>
+
+                <h2 class="status-message" id="statusMessage">Ready to Scan</h2>
+                <p class="status-detail" id="statusDetail">Place your finger on the scanner to clock in/out</p>
+            </div>
+
+            <button class="scan-button" id="scanButton" onclick="startScan()">
+                <span id="buttonText">📱 Scan Fingerprint</span>
+            </button>
+
+            <div class="loading-spinner" id="loadingSpinner"></div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="employee-card" id="employeeCard">
+                <div class="action-badge" id="actionBadge"></div>
+                <div class="info-row">
+                    <span class="label">Employee</span>
+                    <span class="value" id="empName">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Employee ID</span>
+                    <span class="value" id="empId">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Department</span>
+                    <span class="value" id="empDept">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Time</span>
+                    <span class="value" id="empTime">-</span>
+                </div>
+            </div>
+
+            <div class="recent-logs">
+                <h3>Recent Activity (Today)</h3>
+                <div id="recentLogs">
+                    {% for att in recent_attendance %}
+                    <div class="log-item">
+                        <span class="name">{{ att.personnel.name }}</span>
+                        <span class="time">
+                            {% if att.time_in %}IN: {{ att.time_in|date:"H:i" }}{% endif %}
+                            {% if att.time_out %} | OUT: {{ att.time_out|date:"H:i" }}{% endif %}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <p style="text-align: center; color: #999;">No attendance logs yet today</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CSRF Token for Django
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // Update clock
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+            const dateStr = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            document.getElementById('currentTime').textContent = timeStr;
+            document.getElementById('currentDate').textContent = dateStr;
+        }
+
+        // Check reader status
+        function checkReaderStatus() {
+            fetch('/fingerprint/api/status/', {
+                headers: {
+                    'X-CSRFToken': csrftoken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const statusElement = document.getElementById('readerStatus');
+                const statusText = document.getElementById('statusText');
+
+                if (data.available) {
+                    statusElement.className = 'reader-status connected';
+                    statusText.textContent = '✓ Reader Connected';
+                } else {
+                    statusElement.className = 'reader-status disconnected';
+                    statusText.textContent = '✗ Reader Offline';
+                }
+            })
+            .catch(error => {
+                console.error('Error checking reader status:', error);
+            });
+        }
+
+        // Start fingerprint scan
+        function startScan() {
+            const button = document.getElementById('scanButton');
+            const icon = document.getElementById('fingerprintIcon');
+            const message = document.getElementById('statusMessage');
+            const detail = document.getElementById('statusDetail');
+            const spinner = document.getElementById('loadingSpinner');
+            const errorMsg = document.getElementById('errorMessage');
+            const employeeCard = document.getElementById('employeeCard');
+
+            // Reset UI
+            button.disabled = true;
+            icon.className = 'fingerprint-icon scanning';
+            message.textContent = 'Scanning...';
+            detail.textContent = 'Please place your finger on the scanner';
+            spinner.classList.add('show');
+            errorMsg.classList.remove('show');
+            employeeCard.classList.remove('show');
+            document.getElementById('buttonText').textContent = '⏳ Scanning...';
+
+            // Call attendance API
+            fetch('/fingerprint/api/attendance/log/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                spinner.classList.remove('show');
+
+                if (data.success) {
+                    // Success - show employee info
+                    icon.className = 'fingerprint-icon success';
+                    message.textContent = 'Success!';
+                    detail.textContent = `Welcome, ${data.personnel.name}`;
+
+                    // Show employee card
+                    document.getElementById('empName').textContent = data.personnel.name;
+                    document.getElementById('empId').textContent = data.personnel.employee_id;
+                    document.getElementById('empDept').textContent = data.personnel.department;
+                    document.getElementById('empTime').textContent = data.timestamp;
+
+                    const actionBadge = document.getElementById('actionBadge');
+                    actionBadge.textContent = data.action;
+                    actionBadge.className = 'action-badge ' + (data.action === 'TIME IN' ? 'time-in' : 'time-out');
+
+                    employeeCard.classList.add('show');
+
+                    // Add to recent logs
+                    addToRecentLogs(data.personnel.name, data.timestamp, data.action);
+
+                    // Auto-reset after 5 seconds
+                    setTimeout(resetUI, 5000);
+                } else {
+                    // Error
+                    icon.className = 'fingerprint-icon error';
+                    message.textContent = 'Not Recognized';
+                    detail.textContent = data.error;
+                    errorMsg.textContent = data.error;
+                    errorMsg.classList.add('show');
+
+                    // Auto-reset after 3 seconds
+                    setTimeout(resetUI, 3000);
+                }
+            })
+            .catch(error => {
+                spinner.classList.remove('show');
+                icon.className = 'fingerprint-icon error';
+                message.textContent = 'Error';
+                detail.textContent = 'System error occurred';
+                errorMsg.textContent = 'Connection error. Please try again.';
+                errorMsg.classList.add('show');
+                console.error('Scan error:', error);
+
+                setTimeout(resetUI, 3000);
+            });
+        }
+
+        // Reset UI to ready state
+        function resetUI() {
+            const button = document.getElementById('scanButton');
+            const icon = document.getElementById('fingerprintIcon');
+            const message = document.getElementById('statusMessage');
+            const detail = document.getElementById('statusDetail');
+            const errorMsg = document.getElementById('errorMessage');
+
+            button.disabled = false;
+            icon.className = 'fingerprint-icon';
+            message.textContent = 'Ready to Scan';
+            detail.textContent = 'Place your finger on the scanner to clock in/out';
+            errorMsg.classList.remove('show');
+            document.getElementById('buttonText').textContent = '📱 Scan Fingerprint';
+        }
+
+        // Add to recent logs
+        function addToRecentLogs(name, time, action) {
+            const logsContainer = document.getElementById('recentLogs');
+            const logItem = document.createElement('div');
+            logItem.className = 'log-item';
+            logItem.innerHTML = `
+                <span class="name">${name}</span>
+                <span class="time">${action}: ${time}</span>
+            `;
+            logsContainer.insertBefore(logItem, logsContainer.firstChild);
+
+            // Keep only last 5 logs
+            while (logsContainer.children.length > 5) {
+                logsContainer.removeChild(logsContainer.lastChild);
+            }
+        }
+
+        // Initialize
+        updateClock();
+        setInterval(updateClock, 1000);
+        checkReaderStatus();
+        setInterval(checkReaderStatus, 30000); // Check every 30 seconds
+    </script>
+</body>
+</html>

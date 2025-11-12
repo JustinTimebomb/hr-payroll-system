@@ -1,0 +1,259 @@
+{% extends 'ui/base_modern.html' %}
+{% load static %}
+
+{% block title %}Edit {{ reference_table.get_reference_type_display }} | Reference Tables{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .form-header h2 {
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-label.required::after {
+            content: " *";
+            color: #dc3545;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-control:focus {
+            border-color: #007bff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .form-text {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #545b62;
+            color: white;
+        }
+
+        .breadcrumb {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .current-value-display {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+        }
+
+        .current-value-display .label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+
+        .current-value-display .value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #28a745;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .alert-danger {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <header class="main-header">
+        <h1>Edit Reference Table</h1>
+        <p>Update system-wide reference values for payroll and HR operations.</p>
+    </header>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div class="breadcrumb">
+        <a href="{% url 'file_maintenance_dashboard' %}">File Maintenance</a> &gt; 
+        <a href="{% url 'reference_tables_list' %}">Reference Tables</a> &gt; 
+        Edit {{ reference_table.get_reference_type_display }}
+    </div>
+    
+    <div class="form-container">
+        <div class="form-header">
+            <h2>{{ reference_table.get_reference_type_display }}</h2>
+            <p>Update the current value and settings for this reference table</p>
+        </div>
+
+        <div class="current-value-display">
+            <div class="label">Current Value:</div>
+            <div class="value">
+                {% if reference_table.reference_type == 'overtime_rate' or reference_table.reference_type == 'holiday_rate' or reference_table.reference_type == 'night_differential' %}
+                    {% if reference_table.reference_type == 'night_differential' %}
+                        {{ reference_table.value|floatformat:1 }}%
+                    {% else %}
+                        {{ reference_table.value }}x
+                    {% endif %}
+                {% else %}
+                    ₱{{ reference_table.value|floatformat:2 }}
+                    {% if reference_table.reference_type == 'basic_salary_rate' or reference_table.reference_type == 'minimum_wage' %}
+                        /day
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="value" class="form-label required">New Value</label>
+                <input type="number" id="value" name="value" class="form-control" 
+                       step="0.01" min="0" required 
+                       value="{{ reference_table.value }}"
+                       placeholder="Enter new value">
+                <div class="form-text">
+                    {% if reference_table.reference_type == 'basic_salary_rate' or reference_table.reference_type == 'minimum_wage' %}
+                        Enter the daily rate in Philippine Pesos (₱)
+                    {% elif reference_table.reference_type == 'overtime_rate' or reference_table.reference_type == 'holiday_rate' %}
+                        Enter the multiplier (e.g., 1.25 for 125%)
+                    {% elif reference_table.reference_type == 'night_differential' %}
+                        Enter the decimal rate (e.g., 0.10 for 10%)
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">Description</label>
+                <textarea id="description" name="description" class="form-control" rows="3" 
+                          placeholder="Optional description of this reference value">{{ reference_table.description }}</textarea>
+                <div class="form-text">Provide additional context or notes about this reference value</div>
+            </div>
+
+            <div class="form-group">
+                <label for="effective_date" class="form-label required">Effective Date</label>
+                <input type="date" id="effective_date" name="effective_date" class="form-control" 
+                       required value="{{ reference_table.effective_date|date:'Y-m-d' }}">
+                <div class="form-text">Date when this new value becomes effective</div>
+            </div>
+
+            <div class="btn-group">
+                <a href="{% url 'reference_tables_list' %}" class="btn btn-secondary">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <span class="material-symbols-outlined">save</span>
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

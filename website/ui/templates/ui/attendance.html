@@ -1,0 +1,1142 @@
+{% extends 'ui/modern_base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'ui/css/attendance.css' %}">
+    <style>
+        /* Edit Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: none;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: black;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+    </style>
+{% endblock %}
+
+{% block page_header %}
+<div class="page-header">
+    <h1>Employee Attendance</h1>
+    <p>Track and manage employee attendance records</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="attendance-content">
+    <!-- Header Controls -->
+    <div class="attendance-header">
+        <div class="date-control">
+            <label for="attendance-date">Select Date:</label>
+            <input type="date" id="attendance-date" class="form-control" value="{{ selected_date|date:'Y-m-d' }}" onchange="filterByDate()">
+        </div>
+        <div class="action-buttons">
+            <button class="btn btn-info" id="openTimesheetModal">
+                <span class="material-symbols-outlined">print</span>
+                Print Timesheet
+            </button>
+            <button class="btn btn-secondary" id="openRequestModal">
+                <span class="material-symbols-outlined">event_note</span>
+                Leave/Shift Request
+            </button>
+            <button class="btn btn-primary" id="openUploadModal">
+                <span class="material-symbols-outlined">upload</span>
+                Batch Upload
+            </button>
+            <button class="btn btn-danger" id="clearAttendance">
+                <span class="material-symbols-outlined">clear_all</span>
+                Clear Attendance
+            </button>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    
+
+    <!-- Stats Overview -->
+    <div class="attendance-stats">
+        <div class="stat-card present">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">check_circle</span>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_present }}</div>
+                <div class="stat-label">Total Present</div>
+            </div>
+        </div>
+        
+        <div class="stat-card absent">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">cancel</span>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_absent }}</div>
+                <div class="stat-label">Total Absent</div>
+            </div>
+        </div>
+        
+        <div class="stat-card late">
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">schedule</span>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_late }}</div>
+                <div class="stat-label">Total Late</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="attendance-table-section">
+        <div class="table-header">
+            <h3>Attendance Records</h3>
+            <div class="table-info">
+                <span class="record-count">{{ attendance_records|length }} record{{ attendance_records|length|pluralize }}</span>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Date</th>
+                        <th>Shift</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Status</th>
+                        <th>Hours</th>
+                        <th>OT</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance_records %}
+                    <tr>
+                        <td><span class="employee-id">{{ record.personnel.employee_id|to_username_format|default:"--" }}</span></td>
+                        <td><span class="employee-name">{{ record.personnel.name }}</span></td>
+                        <td>{{ selected_date|date:"M d, Y" }}</td>
+                        <td>{{ record.shift.name|default:"--" }}</td>
+                        <td>
+                            {% if record.time_in_1 %}
+                                {{ record.time_in_1|date:"H:i" }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if record.time_out_1 %}
+                                {{ record.time_out_1|date:"H:i" }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ record.status|lower }}">
+                                {{ record.get_status_display|default:record.status }}
+                            </span>
+                        </td>
+                        <td>{{ record.worked_hours|floatformat:2|default:"--" }}</td>
+                        <td>{{ record.overtime_hours|floatformat:2|default:"--" }}</td>
+                        <td>
+                            {% if record.id %}
+                            <button class="btn btn-sm btn-secondary edit-btn" onclick="openEditModal({{ record.id }})">
+                                <span class="material-symbols-outlined">edit</span>
+                                Edit
+                            </button>
+                            {% else %}
+                            <button class="btn btn-sm btn-primary" onclick="createAttendanceRecord('{{ record.personnel.id }}', '{{ selected_date|date:'Y-m-d' }}')">
+                                <span class="material-symbols-outlined">add</span>
+                                Create
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="no-records">
+                            <div class="empty-state">
+                                <span class="material-symbols-outlined">event_busy</span>
+                                <p>No attendance records found for this date.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" id="closeUploadModal">&times;</span>
+        <h2>Batch Upload Attendance</h2>
+        <form id="uploadForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="excel_file">Upload Excel File</label>
+                <input type="file" id="excel_file" name="excel_file" class="form-control" accept=".xls,.xlsx" required>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="uploadPreviewBtn" class="btn btn-primary">Upload and Preview</button>
+            </div>
+        </form>
+        <div id="uploadPreviewContainer" style="display: none;">
+            <h3 style="margin-top: 20px;">Upload Preview</h3>
+            <div class="table-container">
+                <table id="uploadPreviewTable">
+                    <thead><tr><th>Employee ID</th><th>Name</th><th>Date</th><th>Time In</th><th>Time Out</th><th>Status</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="form-actions" style="margin-top: 20px;">
+                <button id="confirmUploadBtn" class="btn btn-success">Confirm & Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Attendance Modal -->
+<div id="editAttendanceModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" id="closeEditModal">&times;</span>
+        <h2>Edit Attendance Record</h2>
+        <div style="background-color: #f8f9fa; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px; color: #666;">
+            <strong>💡 Time Entry Guide:</strong> Enter main shift start and end times.
+            Hours and overtime are calculated automatically.
+        </div>
+        <form id="editAttendanceForm">
+            {% csrf_token %}
+            <input type="hidden" id="edit-attendance-id" name="attendance_id">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-employee-name">Employee</label>
+                    <input type="text" id="edit-employee-name" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="edit-date">Date</label>
+                    <input type="text" id="edit-date" class="form-control" readonly>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-time-in-1">Time In <small style="color: #666;">(Main shift start)</small></label>
+                    <input type="time" id="edit-time-in-1" name="time_in_1" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit-time-out-1">Time Out <small style="color: #666;">(Main shift end)</small></label>
+                    <input type="time" id="edit-time-out-1" name="time_out_1" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-shift">Shift</label>
+                    <select id="edit-shift" name="shift_id" class="form-control">
+                        <option value="">-- Select Shift --</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Status is automatically calculated -->
+            <div style="background-color: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px; color: #856404;">
+                <strong>ℹ️ Auto-Status:</strong> Status (Present/Late/Absent) is automatically calculated based on time in and shift schedule.
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-worked-hours">Worked Hours</label>
+                    <input type="number" id="edit-worked-hours" name="worked_hours" class="form-control" step="0.01" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="edit-overtime-hours">Overtime Hours</label>
+                    <input type="number" id="edit-overtime-hours" name="overtime_hours" class="form-control" step="0.01" readonly>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="saveAttendanceBtn" class="btn btn-primary">Save Changes</button>
+                <button type="button" id="cancelEditBtn" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Create Attendance Modal -->
+<div id="createAttendanceModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" id="closeCreateModal">&times;</span>
+        <h2>Create Attendance Record</h2>
+        
+        <!-- Manual Adjustment Notice -->
+        <div style="background-color: #e7f3ff; border: 1px solid #b3d9ff; padding: 12px; border-radius: 6px; margin-bottom: 15px; border-left: 4px solid #2196F3;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="color: #2196F3; font-size: 18px;">ℹ️</span>
+                <div>
+                    <strong style="color: #0d47a1; font-size: 14px;">Manual Attendance Adjustment</strong>
+                    <p style="color: #1565c0; margin: 4px 0 0 0; font-size: 13px; line-height: 1.4;">
+                        Use this form to manually create attendance records for past dates when:<br>
+                        • The biometric device fails or malfunctions<br>
+                        • An employee forgets to clock in/out<br>
+                        • There's a discrepancy between biometric logs and physical records
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background-color: #f8f9fa; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px; color: #666;">
+            <strong>💡 Time Entry Guide:</strong> Enter main shift start and end times.
+            Hours and overtime are calculated automatically.
+        </div>
+        <form id="createAttendanceForm">
+            {% csrf_token %}
+            <input type="hidden" id="create-personnel-id" name="personnel_id">
+            <input type="hidden" id="create-date" name="date">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="create-employee-name">Employee</label>
+                    <input type="text" id="create-employee-name" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="create-date-input">Date</label>
+                    <input type="date" id="create-date-input" name="date" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="create-shift">Shift</label>
+                    <select id="create-shift" name="shift" class="form-control">
+                        <option value="">-- Select Shift --</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Status is automatically calculated based on time in and shift schedule -->
+            <div style="background-color: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px; color: #856404;">
+                <strong>ℹ️ Auto-Status:</strong> Status (Present/Late/Absent) will be automatically determined based on the time in and assigned shift schedule.
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="create-time-in-1">Time In <small style="color: #666;">(Main shift start)</small></label>
+                    <input type="time" id="create-time-in-1" name="time_in_1" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="create-time-out-1">Time Out <small style="color: #666;">(Main shift end)</small></label>
+                    <input type="time" id="create-time-out-1" name="time_out_1" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="create-worked-hours">Worked Hours</label>
+                    <input type="number" id="create-worked-hours" name="worked_hours" class="form-control" step="0.01" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="create-overtime-hours">Overtime Hours</label>
+                    <input type="number" id="create-overtime-hours" name="overtime_hours" class="form-control" step="0.01" readonly>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancelCreateBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveCreateBtn">Create Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Print Timesheet Modal -->
+<div id="timesheetModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" id="closeTimesheetModal">&times;</span>
+        <h2>Generate Employee Timesheet</h2>
+        
+        <div style="background-color: #e8f4f8; border: 1px solid #b3d9ff; padding: 12px; border-radius: 6px; margin-bottom: 15px; border-left: 4px solid #17a2b8;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="color: #17a2b8; font-size: 18px;">ℹ️</span>
+                <div>
+                    <strong style="color: #0c5460; font-size: 14px;">Employee Timesheet</strong>
+                    <p style="color: #0c5460; margin: 4px 0 0 0; font-size: 13px; line-height: 1.4;">
+                        Generate a detailed attendance record for a specific employee. This replaces the manual logbook and provides official proof of attendance.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form id="timesheetForm">
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label for="timesheet-employee">Select Employee</label>
+                <select id="timesheet-employee" class="form-control" required>
+                    <option value="">-- Select Employee --</option>
+                    {% for emp in all_personnel %}
+                        <option value="{{ emp.id }}">{{ emp.name }} ({{ emp.employee_id|to_username_format }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="timesheet-start-date">Start Date</label>
+                    <input type="date" id="timesheet-start-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="timesheet-end-date">End Date</label>
+                    <input type="date" id="timesheet-end-date" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancelTimesheetBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="generateTimesheetBtn">
+                    <span class="material-symbols-outlined" style="font-size: 18px; vertical-align: middle;">print</span>
+                    Generate & Print
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="leaveRequestModal" class="modal"><div class="modal-content"><span class="close-btn">&times;</span><h2>Leave/Shift Requests (Placeholder)</h2><p>This feature is not yet implemented.</p></div></div>
+
+<script>
+// Date filtering function
+function filterByDate() {
+    const selectedDate = document.getElementById('attendance-date').value;
+    if (selectedDate) {
+        window.location.href = `?date=${selectedDate}`;
+    }
+}
+
+// Auto-refresh attendance data every 30 seconds
+function refreshAttendanceData() {
+    const selectedDate = document.getElementById('attendance-date').value;
+    fetch(`/attendance/?date=${selectedDate}`)
+        .then(response => response.text())
+        .then(html => {
+            // Parse the response and update only the table content
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newTableBody = doc.querySelector('.attendance-table tbody');
+            const newStats = doc.querySelectorAll('.stat-number');
+
+            if (newTableBody) {
+                document.querySelector('.attendance-table tbody').innerHTML = newTableBody.innerHTML;
+            }
+
+            // Update statistics
+            if (newStats.length >= 3) {
+                const currentStats = document.querySelectorAll('.stat-number');
+                if (currentStats.length >= 3) {
+                    currentStats[0].textContent = newStats[0].textContent; // Present
+                    currentStats[1].textContent = newStats[1].textContent; // Absent
+                    currentStats[2].textContent = newStats[2].textContent; // Late
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error refreshing attendance data:', error);
+        });
+}
+
+// Set up auto-refresh
+setInterval(refreshAttendanceData, 30000); // Refresh every 30 seconds
+
+// Global helper function to get CSRF cookie
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Global function to open create attendance modal
+function createAttendanceRecord(personnelId, date) {
+    // Get employee name from the table - find the button and traverse to get the employee name
+    let employeeName = 'Unknown Employee';
+    const buttons = document.querySelectorAll('button[onclick*="createAttendanceRecord"]');
+    for (let button of buttons) {
+        if (button.onclick.toString().includes(personnelId)) {
+            const row = button.closest('tr');
+            const nameCell = row.querySelector('.employee-name');
+            if (nameCell) {
+                employeeName = nameCell.textContent.trim();
+                break;
+            }
+        }
+    }
+
+    // Populate the create modal
+    document.getElementById('create-personnel-id').value = personnelId;
+    document.getElementById('create-date').value = date;
+    document.getElementById('create-employee-name').value = employeeName;
+    document.getElementById('create-date-input').value = date;
+
+    // Load shifts for the dropdown
+    fetch('/attendance/shifts/')
+        .then(res => res.json())
+        .then(data => {
+            const shiftSelect = document.getElementById('create-shift');
+            shiftSelect.innerHTML = '<option value="">-- Select Shift --</option>';
+            data.shifts.forEach(shift => {
+                const option = document.createElement('option');
+                option.value = shift.id;
+                option.textContent = shift.name;
+                shiftSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading shifts:', error);
+        });
+
+    // Reset form fields
+    // Status will be automatically calculated, no need to reset it
+    document.getElementById('create-time-in-1').value = '';
+    document.getElementById('create-time-out-1').value = '';
+    document.getElementById('create-worked-hours').value = '';
+    document.getElementById('create-overtime-hours').value = '';
+
+    // Add event listeners for automatic calculation
+    const timeFields = ['create-time-in-1', 'create-time-out-1'];
+    timeFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        field.removeEventListener('change', calculateCreateHours); // Remove existing listener
+        field.addEventListener('change', calculateCreateHours);
+    });
+
+    // Show the modal
+    document.getElementById('createAttendanceModal').style.display = 'block';
+}
+
+// Function to calculate worked hours and overtime for create modal
+function calculateCreateHours() {
+    const timeIn1 = document.getElementById('create-time-in-1').value;
+    const timeOut1 = document.getElementById('create-time-out-1').value;
+
+    let totalMinutes = 0;
+
+    // Calculate minutes for the time pair
+    if (timeIn1 && timeOut1) {
+        totalMinutes += calculateMinutesBetween(timeIn1, timeOut1);
+    }
+
+    const totalHours = totalMinutes / 60;
+    const regularHours = Math.min(totalHours, 8); // Assuming 8 hours is regular
+    const overtimeHours = Math.max(0, totalHours - 8);
+
+    document.getElementById('create-worked-hours').value = totalHours.toFixed(2);
+    document.getElementById('create-overtime-hours').value = overtimeHours.toFixed(2);
+}
+
+// Helper function to calculate minutes between two time strings
+function calculateMinutesBetween(timeIn, timeOut) {
+    const [inHour, inMinute] = timeIn.split(':').map(Number);
+    const [outHour, outMinute] = timeOut.split(':').map(Number);
+
+    let inTotalMinutes = inHour * 60 + inMinute;
+    let outTotalMinutes = outHour * 60 + outMinute;
+
+    // Handle overnight shifts
+    if (outTotalMinutes < inTotalMinutes) {
+        outTotalMinutes += 24 * 60; // Add 24 hours
+    }
+
+    return outTotalMinutes - inTotalMinutes;
+}
+
+// Function to calculate worked hours and overtime for edit modal
+function calculateEditHours() {
+    const timeIn1 = document.getElementById('edit-time-in-1').value;
+    const timeOut1 = document.getElementById('edit-time-out-1').value;
+
+    let totalMinutes = 0;
+
+    // Calculate minutes for the time pair
+    if (timeIn1 && timeOut1) {
+        totalMinutes += calculateMinutesBetween(timeIn1, timeOut1);
+    }
+
+    const totalHours = totalMinutes / 60;
+    const regularHours = Math.min(totalHours, 8); // Assuming 8 hours is regular
+    const overtimeHours = Math.max(0, totalHours - 8);
+
+    document.getElementById('edit-worked-hours').value = totalHours.toFixed(2);
+    document.getElementById('edit-overtime-hours').value = overtimeHours.toFixed(2);
+}
+
+// Global function to open edit modal
+function openEditModal(attendanceId) {
+    // Check if attendanceId is valid
+    if (!attendanceId || attendanceId === 'undefined') {
+        alert('Invalid attendance record ID');
+        return;
+    }
+
+    fetch(`/attendance/edit/${attendanceId}/`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error: ' + data.error);
+                return;
+            }
+
+            // Populate the form
+            document.getElementById('edit-attendance-id').value = attendanceId;
+            document.getElementById('edit-employee-name').value = data.attendance.employee_name;
+            document.getElementById('edit-date').value = data.attendance.date;
+            document.getElementById('edit-time-in-1').value = data.attendance.time_in_1 || '';
+            document.getElementById('edit-time-out-1').value = data.attendance.time_out_1 || '';
+            // Status is automatically calculated, no need to set it manually
+            document.getElementById('edit-worked-hours').value = data.attendance.worked_hours || '';
+            document.getElementById('edit-overtime-hours').value = data.attendance.overtime_hours || '';
+
+            // Populate shifts dropdown
+            const shiftSelect = document.getElementById('edit-shift');
+            shiftSelect.innerHTML = '<option value="">-- Select Shift --</option>';
+            data.shifts.forEach(shift => {
+                const option = document.createElement('option');
+                option.value = shift.id;
+                option.textContent = shift.name;
+                if (data.attendance.shift_id == shift.id) {
+                    option.selected = true;
+                }
+                shiftSelect.appendChild(option);
+            });
+
+            // Add event listeners for automatic calculation in edit modal
+            const editTimeFields = ['edit-time-in-1', 'edit-time-out-1'];
+            editTimeFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                field.removeEventListener('change', calculateEditHours); // Remove existing listener
+                field.addEventListener('change', calculateEditHours);
+            });
+
+            // Show the modal
+            document.getElementById('editAttendanceModal').style.display = 'block';
+        })
+        .catch(error => {
+            console.error('Error fetching attendance data:', error);
+            alert('Error loading attendance data');
+        });
+}
+
+// Modal handling
+document.addEventListener('DOMContentLoaded', function() {
+    // Upload modal
+    const uploadModal = document.getElementById('uploadModal');
+    const openUploadBtn = document.getElementById('openUploadModal');
+    const closeUploadBtn = uploadModal?.querySelector('.close-btn');
+
+    if (openUploadBtn && uploadModal) {
+        openUploadBtn.addEventListener('click', () => {
+            uploadModal.style.display = 'block';
+        });
+    }
+
+    if (closeUploadBtn && uploadModal) {
+        closeUploadBtn.addEventListener('click', () => {
+            uploadModal.style.display = 'none';
+        });
+    }
+
+    // Leave request modal
+    const leaveModal = document.getElementById('leaveRequestModal');
+    const openLeaveBtn = document.getElementById('openRequestModal');
+    const closeLeaveBtn = leaveModal?.querySelector('.close-btn');
+
+    if (openLeaveBtn && leaveModal) {
+        openLeaveBtn.addEventListener('click', () => {
+            leaveModal.style.display = 'block';
+        });
+    }
+
+    if (closeLeaveBtn && leaveModal) {
+        closeLeaveBtn.addEventListener('click', () => {
+            leaveModal.style.display = 'none';
+        });
+    }
+
+    // Edit modal controls
+    const editModal = document.getElementById('editAttendanceModal');
+    const closeEditBtn = document.getElementById('closeEditModal');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+    if (closeEditBtn && editModal) {
+        closeEditBtn.addEventListener('click', () => {
+            editModal.style.display = 'none';
+        });
+    }
+
+    if (cancelEditBtn && editModal) {
+        cancelEditBtn.addEventListener('click', () => {
+            editModal.style.display = 'none';
+        });
+    }
+
+    // Create modal controls
+    const createModal = document.getElementById('createAttendanceModal');
+    const closeCreateBtn = document.getElementById('closeCreateModal');
+    const cancelCreateBtn = document.getElementById('cancelCreateBtn');
+
+    if (closeCreateBtn && createModal) {
+        closeCreateBtn.addEventListener('click', () => {
+            createModal.style.display = 'none';
+        });
+    }
+
+    if (cancelCreateBtn && createModal) {
+        cancelCreateBtn.addEventListener('click', () => {
+            createModal.style.display = 'none';
+        });
+    }
+
+    // Close modals when clicking outside
+    window.addEventListener('click', (event) => {
+        if (event.target === uploadModal) {
+            uploadModal.style.display = 'none';
+        }
+        if (event.target === leaveModal) {
+            leaveModal.style.display = 'none';
+        }
+        if (event.target === editModal) {
+            editModal.style.display = 'none';
+        }
+        if (event.target === createModal) {
+            createModal.style.display = 'none';
+        }
+    });
+
+
+
+    // Save create attendance record
+    document.getElementById('saveCreateBtn').addEventListener('click', function() {
+        const personnelId = document.getElementById('create-personnel-id').value;
+        const date = document.getElementById('create-date-input').value;
+        const shiftId = document.getElementById('create-shift').value;
+        const timeIn1 = document.getElementById('create-time-in-1').value;
+        const timeOut1 = document.getElementById('create-time-out-1').value;
+        
+        // Validate date is selected
+        if (!date) {
+            alert('Please select a date for the attendance record.');
+            return;
+        }
+
+        // Status will be automatically calculated by the backend based on time_in and shift
+        const data = {
+            personnel_id: personnelId,
+            date: date,
+            shift_id: shiftId,
+            time_in_1: timeIn1,
+            time_out_1: timeOut1
+        };
+
+        fetch('/attendance/create/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('createAttendanceModal').style.display = 'none';
+                window.location.reload(); // Refresh to show the new record
+            } else {
+                alert(data.error || 'Failed to create attendance record.');
+            }
+        })
+        .catch(error => {
+            console.error('Error creating attendance record:', error);
+            alert('Error creating attendance record');
+        });
+    });
+});
+</script>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- Date Picker Logic ---
+    const attendanceDateInput = document.getElementById('attendance-date');
+    if (!attendanceDateInput.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+        const dd = String(today.getDate()).padStart(2, '0');
+        attendanceDateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    attendanceDateInput.addEventListener('change', function() {
+        const selectedDate = this.value;
+        if (selectedDate) {
+            window.location.href = `?date=${selectedDate}`;
+        }
+    });
+
+    document.getElementById('clearAttendance').addEventListener('click', function() {
+        if (confirm(`Are you sure you want to clear all attendance records? This action cannot be undone.`)) {
+            // Use fetch to make a POST request
+            fetch('{% url "clear_attendance" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Redirect to attendance page to see the result
+                    window.location.href = '{% url "attendance" %}';
+                } else {
+                    alert('Error clearing attendance records');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error clearing attendance records');
+            });
+        }
+    });
+
+    // --- Modal Setup ---
+    function setupModal(modalId, openBtnId, closeBtnSelector) {
+        const modal = document.getElementById(modalId);
+        const openBtn = document.getElementById(openBtnId);
+        if (!modal || !openBtn) return;
+        const closeBtn = modal.querySelector(closeBtnSelector);
+
+        openBtn.onclick = function() { modal.style.display = 'flex'; }
+        closeBtn.onclick = function() { modal.style.display = 'none'; }
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    }
+
+    setupModal('uploadModal', 'openUploadModal', '#closeUploadModal');
+    setupModal('leaveRequestModal', 'openRequestModal', '.close-btn');
+    setupModal('editModal', null, '#closeEditModal'); // Note: open is handled by edit-btn listeners
+
+    // --- General Helpers ---
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // --- Batch Upload Logic ---
+    let uploadedData = [];
+    const previewContainer = document.getElementById('uploadPreviewContainer');
+    const previewTableBody = document.getElementById('uploadPreviewTable').querySelector('tbody');
+
+    document.getElementById('uploadPreviewBtn').addEventListener('click', function() {
+        const fileInput = document.getElementById('excel_file');
+        const file = fileInput.files[0];
+        if (!file) {
+            alert('Please select a file first.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('excel_file', file);
+
+        fetch('{% url "batch_upload_attendance" %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error: ' + data.error);
+                return;
+            }
+            uploadedData = data.preview_data;
+            previewTableBody.innerHTML = '';
+            if (uploadedData && uploadedData.length > 0) {
+                uploadedData.forEach(row => {
+                    previewTableBody.innerHTML += `<tr><td>${row.employee_id}</td><td>${row.name}</td><td>${row.date}</td><td>${row.time_in_1 || '--'}</td><td>${row.time_out_1 || '--'}</td><td>Preview</td></tr>`;
+                });
+                previewContainer.style.display = 'block';
+            } else {
+                alert('No data found in the uploaded file.');
+                previewContainer.style.display = 'none';
+            }
+        }).catch(err => {
+            console.error('Upload error:', err);
+            alert('An error occurred during upload. Please check the console for details.');
+        });
+    });
+
+    document.getElementById('confirmUploadBtn').addEventListener('click', function() {
+        if (!uploadedData || uploadedData.length === 0) {
+            alert('No data to save. Please upload and preview a file first.');
+            return;
+        }
+
+        fetch('{% url "save_uploaded_attendance" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ attendance_data: uploadedData })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.success);
+                const currentUrl = new URL(window.location.href);
+                const date = currentUrl.searchParams.get("date");
+                if (date) {
+                    window.location.href = `?date=${date}`;
+                } else {
+                    window.location.reload();
+                }
+            } else if (data.warning) {
+                alert(data.warning);
+            } else if (data.error) {
+                alert('Error: ' + data.error);
+            } else {
+                alert('An unknown error occurred while saving.');
+            }
+        }).catch(err => {
+            console.error('Save error:', err);
+            alert('A network error occurred while saving. Please check the console.');
+        });
+    });
+
+    // --- Timesheet Modal Logic ---
+    const timesheetModal = document.getElementById('timesheetModal');
+    const openTimesheetBtn = document.getElementById('openTimesheetModal');
+    const closeTimesheetBtn = document.getElementById('closeTimesheetModal');
+    const cancelTimesheetBtn = document.getElementById('cancelTimesheetBtn');
+    const generateTimesheetBtn = document.getElementById('generateTimesheetBtn');
+
+    // Set default date range (last 30 days)
+    const today = new Date();
+    const thirtyDaysAgo = new Date(today);
+    thirtyDaysAgo.setDate(today.getDate() - 30);
+    
+    document.getElementById('timesheet-end-date').value = today.toISOString().split('T')[0];
+    document.getElementById('timesheet-start-date').value = thirtyDaysAgo.toISOString().split('T')[0];
+
+    if (openTimesheetBtn) {
+        openTimesheetBtn.addEventListener('click', () => {
+            timesheetModal.style.display = 'block';
+        });
+    }
+
+    if (closeTimesheetBtn) {
+        closeTimesheetBtn.addEventListener('click', () => {
+            timesheetModal.style.display = 'none';
+        });
+    }
+
+    if (cancelTimesheetBtn) {
+        cancelTimesheetBtn.addEventListener('click', () => {
+            timesheetModal.style.display = 'none';
+        });
+    }
+
+    if (generateTimesheetBtn) {
+        generateTimesheetBtn.addEventListener('click', () => {
+            const employeeId = document.getElementById('timesheet-employee').value;
+            const startDate = document.getElementById('timesheet-start-date').value;
+            const endDate = document.getElementById('timesheet-end-date').value;
+
+            if (!employeeId || !startDate || !endDate) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // Validate date range
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Start date cannot be after end date.');
+                return;
+            }
+
+            // Open timesheet in new window for printing
+            const url = `/attendance/print-timesheet/?employee_id=${employeeId}&start_date=${startDate}&end_date=${endDate}`;
+            window.open(url, '_blank');
+            
+            // Close modal
+            timesheetModal.style.display = 'none';
+        });
+    }
+
+    // Close modal when clicking outside
+    window.addEventListener('click', (event) => {
+        if (event.target === timesheetModal) {
+            timesheetModal.style.display = 'none';
+        }
+    });
+
+    // --- Edit Modal Logic (existing) ---
+
+    document.getElementById('saveAttendanceBtn').addEventListener('click', () => {
+        const attendanceId = document.getElementById('edit-attendance-id').value;
+        // Status will be automatically calculated by the backend based on time_in and shift
+        const data = {
+            time_in_1: document.getElementById('edit-time-in-1').value || null,
+            time_out_1: document.getElementById('edit-time-out-1').value || null,
+            shift_id: document.getElementById('edit-shift').value || null
+        };
+
+        fetch(`/attendance/edit/${attendanceId}/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('editAttendanceModal').style.display = 'none';
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to update attendance record.');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving attendance:', error);
+            alert('Error saving attendance record');
+        });
+    });
+
+    
+
+});
+</script>
+{% endblock %}

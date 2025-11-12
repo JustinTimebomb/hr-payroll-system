@@ -1,0 +1,424 @@
+{% extends 'ui/base_modern.html' %}
+{% load static %}
+
+{% block title %}Position Management{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<style>
+    :root {
+        --primary-color: #4a69bd;
+        --danger-color: #e74c3c;
+        --warning-color: #f1c40f;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #6c757d;
+    }
+    .main-header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+    .main-header p {
+        color: var(--dark-gray);
+        font-size: 1rem;
+    }
+    .maintenance-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .breadcrumb a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    .add-btn {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.6rem 1.2rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .add-btn:hover {
+        background-color: #3b5998;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    .table-container {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .data-table th, .data-table td {
+        padding: 1rem 1.25rem;
+        text-align: left;
+        border-bottom: 1px solid var(--medium-gray);
+    }
+    .data-table th {
+        background-color: var(--light-gray);
+        font-weight: 600;
+        color: #343a40;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .data-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .data-table tbody tr:hover {
+        background-color: #fdfdff;
+    }
+    .action-btns {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .action-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .edit-btn { color: var(--warning-color); }
+    .delete-btn { color: var(--danger-color); }
+    .action-btn:hover {
+        background-color: var(--medium-gray);
+    }
+    .modal {
+        display: none; 
+        position: fixed; 
+        z-index: 1000; 
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto; 
+        background-color: rgba(0,0,0,0.5); 
+        animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-content {
+        background-color: #fefefe;
+        margin: 10% auto; 
+        padding: 2rem;
+        border: 1px solid #888;
+        width: 90%;
+        max-width: 500px; 
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        animation: slideIn 0.4s ease-out;
+    }
+    @keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--medium-gray);
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .modal-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 2rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: color 0.2s ease;
+    }
+    .close:hover, .close:focus {
+        color: black;
+    }
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #333;
+    }
+    .form-group input[type="text"], .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-group input[type="text"]:focus, .form-group select:focus, .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(74, 105, 189, 0.2);
+    }
+    .form-group textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+    .submit-btn, .cancel-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+    .submit-btn {
+        background-color: var(--primary-color);
+        color: white;
+    }
+    .submit-btn:hover {
+        background-color: #3b5998;
+    }
+    .submit-btn.delete {
+        background-color: var(--danger-color);
+    }
+    .submit-btn.delete:hover {
+        background-color: #c0392b;
+    }
+    .cancel-btn {
+        background-color: var(--medium-gray);
+        color: #333;
+    }
+    .cancel-btn:hover {
+        background-color: #d3d9df;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <header class="main-header">
+        <h1>Position Management</h1>
+        <p>Manage job positions and roles within your organization.</p>
+    </header>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="maintenance-header">
+        <div class="breadcrumb">
+            <a href="{% url 'file_maintenance_dashboard' %}">File Maintenance</a> &gt; Positions
+        </div>
+        <button class="add-btn" id="addPositionBtn">
+            <span class="material-symbols-outlined">add</span> Add Position
+        </button>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Position ID</th>
+                    <th>Position Name</th>
+                    <th>Department</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for position in positions %}
+                <tr>
+                    <td>{{ position.id }}</td>
+                    <td>{{ position.position_name }}</td>
+                    <td>{{ position.department.name|default:"N/A" }}</td>
+                    <td>{{ position.description|default:"-" }}</td>
+                    <td class="action-btns">
+                        <button class="action-btn edit-btn" title="Edit"
+                                data-id="{{ position.id }}"
+                                data-name="{{ position.position_name }}"
+                                data-department="{{ position.department.id }}"
+                                data-description="{{ position.description }}">
+                            <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="action-btn delete-btn" title="Delete"
+                                data-id="{{ position.id }}"
+                                data-name="{{ position.position_name }}">
+                            <span class="material-symbols-outlined">delete</span>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 40px; color: #6c757d; font-style: italic;">
+                        No positions found. Click "Add Position" to get started.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add/Edit Position Modal -->
+    <div id="positionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Position</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="positionForm" method="post" action="">
+                {% csrf_token %}
+                <input type="hidden" id="positionId" name="position_id">
+                <div class="form-group">
+                    <label for="positionName">Position Name</label>
+                    <input type="text" id="positionName" name="position_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <select id="department" name="department" required>
+                        <option value="">-- Select Department --</option>
+                        {% for department in departments %}
+                            <option value="{{ department.id }}">{{ department.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="submit-btn">Save Position</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirm Deletion</h2>
+                <span class="close">&times;</span>
+            </div>
+            <p>Are you sure you want to delete the position "<strong id="deletePositionName"></strong>"?</p>
+            <p>This action cannot be undone.</p>
+            <form id="deleteForm" method="post" action="">
+                {% csrf_token %}
+                <div class="modal-footer">
+                    <button type="button" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="submit-btn delete">Delete Position</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const positionModal = document.getElementById('positionModal');
+    const deleteModal = document.getElementById('deleteModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const positionForm = document.getElementById('positionForm');
+    const deleteForm = document.getElementById('deleteForm');
+    const positionIdInput = document.getElementById('positionId');
+    const positionNameInput = document.getElementById('positionName');
+    const departmentSelect = document.getElementById('department');
+    const descriptionTextarea = document.getElementById('description');
+    const deletePositionNameSpan = document.getElementById('deletePositionName');
+
+    const openModal = (modal) => {
+        if (modal) modal.style.display = 'block';
+    };
+
+    const closeModal = (modal) => {
+        if (modal) modal.style.display = 'none';
+    };
+
+    // 1. Open "Add Position" Modal
+    document.getElementById('addPositionBtn').addEventListener('click', () => {
+        modalTitle.textContent = 'Add Position';
+        positionForm.action = "{% url 'position_add' %}";
+        positionForm.reset();
+        positionIdInput.value = '';
+        openModal(positionModal);
+    });
+
+    // 2. Open "Edit Position" Modals
+    document.querySelectorAll('.edit-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.dataset.id;
+            modalTitle.textContent = 'Edit Position';
+            positionForm.action = `{% url 'position_edit' 0 %}`.replace('0', id);
+            
+            positionIdInput.value = id;
+            positionNameInput.value = this.dataset.name;
+            departmentSelect.value = this.dataset.department || '';
+            descriptionTextarea.value = this.dataset.description || '';
+            
+            openModal(positionModal);
+        });
+    });
+
+    // 3. Open "Delete Position" Modals
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.dataset.id;
+            const name = this.dataset.name;
+            deletePositionNameSpan.textContent = name;
+            deleteForm.action = `{% url 'position_delete' 0 %}`.replace('0', id);
+            openModal(deleteModal);
+        });
+    });
+
+    // 4. Handle closing modals
+    [positionModal, deleteModal].forEach(modal => {
+        if (!modal) return;
+        
+        const closeButton = modal.querySelector('.close');
+        if (closeButton) {
+            closeButton.addEventListener('click', () => closeModal(modal));
+        }
+        
+        const cancelButton = modal.querySelector('.cancel-btn');
+        if (cancelButton) {
+            cancelButton.addEventListener('click', () => closeModal(modal));
+        }
+    });
+
+    // 5. Close modal by clicking on the background
+    window.addEventListener('click', (event) => {
+        if (event.target === positionModal) closeModal(positionModal);
+        if (event.target === deleteModal) closeModal(deleteModal);
+    });
+});
+</script>
+{% endblock page_scripts %}

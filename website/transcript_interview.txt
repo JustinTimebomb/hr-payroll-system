@@ -1,0 +1,946 @@
+Transcript Quality Corrugated Box Mfg. Corp.
+H: So actually nag karoon ako ng OJT noh from PLV, Pamantasan ng Lungsod ng Valenzuela,
+they are also IT students, uhm... nakagawa naman sila sakin ng website noh, so website
+yung pinagawa ko since hindi talaga nila magawa yung payroll ko.
+I: ah, so sinubukan nila?
+H: Oo, sinubukan naman, pero hindi pa nilaI: From the scratch po yung website niyo? Or yung parang pre-made na?
+H: From scratch yung gawa nila.
+I: Ginagamit niyo na ngayon?
+H: Hindi ko pa ginagamit bali pinapa-approve ko pa kay boss kung ano, pero so far okay
+naman yung ano, yung website noh. So pwedeng magamit, kumbaga pwede namingI: Pero magastos siya sa mga host diba?
+H: Yes, so meron din kaming IT Department dito, noh, kaya lang yun talaga ang dilemma ko
+from HR noh, is yung uhhh... tawag dito, payroll. So pag dating naman sa attendance walang
+problema, yung pag dating lang dun sa payroll nga.
+I: Ano po yung naging issue sa payroll, bakit di natuloy? Masyadong confidential?
+H: no, uhhh.... parang uhh... kasi ano eh computation eh diba? Tas meron akong biometric,
+may eh biometric ako diyan, so hindi ko alam kung... basta na hihirapan sila. So kayo ba
+pano ba yung ano natin, kayo ba yung mag O-OJT or just an interview?
+I: Kasi po kung matutuloy ito, pabalik balik po kami dito para makuha yung kailangan na info
+para ma buo yung software system po, let’s say sa payroll niyo nga po, ayan po mag tatanong
+kami ng computations, kasi sa ngayon po ano palang kami... documentation. Sa next sem
+mag dedevelop na kami ng system or mag s-start na, and then sa next sem after that is
+implementation na. I-bubuoin na yung mismong system, and then t-try na natin ite-test na
+natin.
+H: So next sem, next sem, ibig sabihin non kayo parin ang magkaka classmate? Kayo parin
+ang grupo?
+I: Yes po kami parin ang grupo
+I: So let’s say ito po kunware sa... if ever po man pumayag kayo sa payroll, since yung advisor
+namin ano siya, ano kasi siya uhm yung naging thesis niya noon is payroll din, so if ever man...
+gumamit din siya kasi ng ano eh uhh ng... fingerprint authentication.
+H: Ano ba language niyo na ngayon?
+I: Language namin ngayon, pinag aaralan namin ngayon is PHP, pero pinagdaanan namin
+ang Java, and C#, tapos...
+H: Good, at least kaya niyong ano diba, kasi Java is super old. Actually dun pa ako nun, pero
+kaya niyo? Html kaya din?
+I: opo
+H: Php pinaka bago?
+I: Yes po.
+H: Kasi ang java, ikaw talaga gagawa, html meron nang mga icon, tama? So pwede nang click
+click, di ko na alam sumunod. So yun kung kaya niyo yun kasi yun nga base dun sa IT ko na
+nandito noh meron kaming IT. Meron siyang mga... actually self learning nalang siya, actually
+dapat ganun naman dapat kayo diba, dapat ganun, di pwedeng stuck kayo sa isang language
+diba. So kailangan kasi marami tayong, maraming nagiging bago, so kailangan yung learning
+sa sarili ninyo dapat kayo nag aano. Hindi lang yung galing kay teacher, hindi lang yung galing
+kay professor, hindi lang yung galing kay STI. Meron kayong dapat sa sarili niyo. So yun mas
+maganda yun na mas marami kayong alam na language na pwedeng gamitin. Kasi “o sige
+papagawa ako ganito, itong language gamitin mo” diba? Eh pag ka eto lang language na alam
+niyo, di niyo na magagawa, yan, ano pa?
+H: Sige ito pa, in regards sa company, sa Quality, so kami is Quality Corrugated
+Manufacturing Corporation. So nag mamanufacture kami ng corrugated boxes. Okay so
+ayan mga simpleng nakikita niyo sa market, yung pinaglalagyan ng mga uh lucky me, ganyan,
+pero dito kasi ang cater namin is export. So wala kaming mga carton or yung nakikita niyong
+carton sa market na medyo malambot. Diba?
+I: Opo
+H: As in parang ano lang siya, dito lahat ng carton dito matigas, okay noh matibay kasi quality.
+Tapos ang mga ano makakapal, kasi ang more on uhm customer namin ay mga aircon,
+which is si carrier, diba mga aircon mga ref, so makakapal, nakita niyo naman yung mga
+carton na yan makakapal. Si toyota, sa toyota naman mga ano naman yan, mga makina, so
+mga parts. So ang kapal ng carton nun halos ganyan na. Di ko alam kung nakakita na kayo
+ng ganun na ka-kapal. And then uhh ano pa, si Eurotex, which is yung kala ninyo eurotex is
+ano Bed diba, kutson. Meron silang ano parang ano na inflatable na ano, yung as in vinavacuum, tapos iikot yun at tsaka ilalagay sa box, and then international, meron din naman
+sa pilipinas, so ayun makakapal din ang boxes nila. At yung iba hindi niyo na ma ano, mga
+semi-conductors, kasi mga parts na maliliit, and kailangan nila ng super laking box. Yun yung
+mga kina-cater nila so hindi mo makikita yung box namin sa market, makikita mo lang kasi
+siya sa export. So ayun ganun ka ano yung ano, yung Quality, hindi siya uhhh... hindi naman
+kami yung mismong nag eexport noh, pero yung customer namin, sila yung nag eexport ng
+carton na ginagawa namin para sa kanila.
+I: So bali kayo lang po yung nag susupply sa kanila
+H: Yes, so we have 267 Employees. And then ito yung main branch, then may branch kami
+sa Laguna, mas malaki kasi may malaking lupa dun na nabili, dito kasi pag Valenzuela
+medyo maliliit na yung mga lupa diba. So sa Laguna malaki, meron kami dun siguro ano, 400
+to 500 employees. Ganun din ang cater, kung ano yung kina-cater dito, ganun din sa kanila,
+pang export lang din. Meron mga paunti unting uhh local. Which is ayun yung nakita niyong
+mga Czyrah’s Pizza, yan, S&R na pizza box, isa rin yun, mang kiko yan yung mga ano, mga
+local brand na nandito sa company. Ayun, akala niyo simple- Ito pala Ben, ito ang aming IT,
+ito mga IT students, from STI, uhh Computer Science
+E: OJT?
+H: Uhh not yet, nag aano palang sila, conduct palang sila interview.
+I: Para sa thesis po.
+H: So ano pa, ano pa kailangan niyo malaman?
+I: Uhm can you walk us through your company’s day to day operations from order placement
+to product delivery?
+H: Ulit, can you?
+I: Can you walk us through your company’s day to day operations from order placement to
+product delivery? Pano po yung nagiging process po ngH: Actually, kasi can you walk us sabi mo okay bang iikot ko kayo?
+I: Di po explain niyo lang po. Step by step.
+H: Step by step, mag uumpisa tayo kay sales, mag hahanap ng customer, so kapag ka may
+nahanap na siyang customer, and then mag P-PO siyempre si customer, diba? So ipprocess ni sales sa PO, pag ka process ni sales ng PO, pupunta ng purchasing, to order yung
+uh materials noh, yung raw mats natin para makagawa ng carton. Through purchasing, pag
+ka nakarating na dito ang raw mats, na order na niya, ito naman kay production. Ito kay
+production gagawin niya yung carton na kinakailangan ni customer. Pag ginawa kasi may
+ibaiba, so ito pag ka gawa ni production, that’s the time punta na warehouse and then anong
+araw ba kailangan siyang ideliver, so ayun idedeliver na. So ganun yung process, ganun yung
+ano nagiging concept, pero within that marami pangI: Marami pang pinagdadaanan
+H: Yes, may development pa kasi, so from sales, dedevelop natin kung ano bang style,
+design ng customer ng carton, kasi customized yung ano natin, yung pag gawa ng carton.
+Yan depende kay customer kung anong design gusto niya. Kailangan ba niya ganito,
+kailangan ba niya ganito, so may iba ibang klase rin ng carton hindi lang basta isa. So iba iba
+din yung flute, nakita niyo yan, tawag diyan flute, so iba iba pa yan. So may iba ibang klase
+flute.
+I: May ibat ibang sukat din po?
+H: Yes, iba iba din ang sukat. Ayan, ito sobrang liit, so iba ibang klaseng carton, iba iba din
+ang tawag. So iba iba lahat, so dun yun papasok sa development, so ayun.
+I: So ano po yung key challenges na hinaharap niyo po sa company, yung manufacturing
+process niyo po?
+H: actually, Sa ngayon or siguro sa lahat ng manufacturing ng boxes, uh kasi kami meron
+kaming mga kino-comply, alam niyo yung ISO, yung IFC, mga certification na kailangan.
+Certification na kailangan ng isang kumpanya para pumasa pa sa bilang isang supplier dun
+sa iba’t ibang customer. Siguro ngayon ang ano lang naman ay is yung supply ng papel, noh?
+From other countries, kasi hindi siya dito. Uhh medyo malalim pa, kasi alam niyo naman ang
+papel ay kinukuha sa, saan? Sa puno. Then recycle recycle recycle, okay so lahat namin dito
+is recycled na materials, so walang virgin, so lahat yan recycled.
+Meron kaming mga kino-comply sa iba ibang company, para maging deserved dun sa
+pagiging recycled materials, yun lang. Siguro yung ano yung supply from other countries ng
+papel. Oh yun lang naman, pero pag minsan kasi pag kulang, kasi iba iba eh, yung sabi ko
+nga sainyo iba iba yung klase ng carton, iba iba din yung design, iba iba din yung combination
+niya. Kailangan kasi matibay, pwedeng mas matibay, pwedeng matibay na matibay,
+pwedeng hinde. Depende nga sa customer kung ano kaya niyang bilhin para sa akin. Kung
+kaya ko ng sobrang tibay na carton, o ito bibigay ko. Gusto kong carton yung lang, kasi ito
+lang yung kaya kong budget, para sa kanya. And then saan pa ba... yun lang eh, kasi pag okay
+ang raw mats, pag okay ang materials, walang magiging problema, tuloy tuloy ang magiging
+process.
+I: Pag dating po sa mga internal operations niyo po, like meron po bang challenges or issues?
+H: Pag internal naman, usually sa ano mga makina. Makina and yung mismong operator or
+yung nag ooperate sa makina. So ang ano naman dun, kasi siyempre ang makina, pag hindi
+maintained, may possible na masira diba, so kailangan mai-maintain diba yun lang yun. So
+si operator naman meron naman siyang mga working instructions pano niya gagawin si
+makina, kung papaano niya papaandarin si makina. So kailangan si worker o si operator and
+then si makima ay laging in working condition. Both diba, Si operator and si makina, pag hindi
+sila in working condition, that’s the time na mag kakaroon tayo ng delays. Kunyari nag rurun
+ako, kailangan ko mag run ng 10,000 boxes, eh nasira yung makina, so meron akong o eto
+parin ang 2 hours siyang kailangang gawin, o ayun huminto ako, merong delay. Siyempre
+hahanapin natin sino ba ang nagkamali, si makina ba dahil hindi na maintain, o si operator
+dahil hindi niya nagawa yung uh kailangan niya or yung working instruction niya para i
+operate ang makina niya. Plus factor yung raw mats, sabihin natin yung mga pintura, kasi
+kailangan ganyan, so yun lang naman ang raw mats namin dito, pintura. Para dun sa mga
+may printed na boxes.
+I: Ask ko nalang din po, since na mention niyo po yung dun sa payroll niyo po. Ano po yung...
+may ginagamit po ba kayong system orH: Actually wala, from biometric, ido-download lang namin yun and the pasok, gumagawa
+nga ako ng payroll ngayon... ayan, ito si biometric in out ng tao, and then ayan manually ko
+lang siya bibilangin. Excel lang, ipapasok ko lang siya sa excel, dodownload ko, ito check
+natin.
+I: Yun lang po yung ano, naka time in time out na doon?
+H: Uhh nirerecord lang niya in and out, wala na siyang iba pa. So dito ako sa device,
+download ako, medyo matagal noh. So ayan kunwari dodownload siya, dodownload ko tas
+punta ako dito, and then check mo kung ano ba yung kailangan kong i download, anong time
+frame, nov 11 to nov 15 ba yan or hanggang 31, and then after nito ano bang departmetn ang
+kailangan kong makita, office ba yan or production, or regular. So kunwari sa office sa
+novermber 1, and november 13. So si office, kaya di ako nag dodownload, kaya ako nag
+dodownload kasi ang tagal, ang tagal ng process niya. Kasi di ako nag dodownload pag
+nadownload na niya yung isa. So pag na view na niya yan, kasi diba meron na akong time
+frame, ano yung papakita ko, sino ang pinapakita ko, and then i export mo lang. Halimbawa
+na export niyo na file, ito na yun. Yan na siya, meron na siyang in out. Ito kasi yung sa buong
+isang linggo, ito ang cut-off namin. So from 28 to december 5, so iyan ang bibilangin niya,
+yan ang papakita niya, ito yung sa weekly. So iyan yung magbibilang ako ngayon. Isa dalawa
+tatlo, ayun yan. So meron akong ginagamit, yan, gaganyanin ko siya ngayon, after ko siya ma
+download, ise-separate ko si sunday. Ito bibilangin ko siya, manual. So yan, OT, ito kunwari
+yan, OT niya kunwari 5, tapos 3, tapos lalagay ako ng ganyan, lalagay na ako dito the whole
+week OT niya 6. Tas sunday niya is 8 hours, ang pasok niya is 6 days.
+I: Talagang manual po?
+H: Talagang manual, cocompute ko parin. Pwede ko naman siyang... si biometric noh, nag
+cocompute siya, pero kino-compute niya kasi lahat, uh I mean mula nung pumasok
+hanggang sa lumabas. Ang kailangan ko kasi is nag seseparate sa 8 hours and then yung OT,
+and then yung break time. Diba? May break time tayo eh, hindi ko rin naman kailangan yun
+bilangin. Pwede ko yun i download, pero kunwari start nila 7 hanggang 6, lalagay na natin,
+12 hours yun, so ayun yung kino-compute niya lahat. So ang gagawin ko naman, halimbawa
+para ma i separate ko yung mga breaktimes niya dun, babawas ko dun.
+I: Pano pag absent employee?
+H: O bawas din siya, so wala siya dito.
+I: So yan po ay feature ng app na TouchLink?
+H: Ng biometric yes.
+I: Ano po yung pangalan?
+H: Ben ano yung pangalan? TouchLink.
+I: May mga system authenticator din po kayo?
+H: Siya makakasagot kasi siya gumagawa nun.
+E: Ano yun ano yung kailangan?
+H: Yung sa touchlink. Sige tanungin mo
+I: May problema po ba kayo about sa system authenticator.
+E: System ng?
+I: Authenticator po
+E: Ah authenticator... yung sa attendance lang pinapa workout- ano sila?
+H: Uh computer science,
+E: Tapos?
+H: ngayon nag iinterview palang sila, in the process
+E: Ano yan project?
+I: Thesis po
+E: Thesis... authenticator gusto niyo?
+I: Nag tatanong lang po kung may problem sa authenticator.
+H: Sabi ko kasi sa kanila nag mamanual ako.
+E: Kung pwede niyong, kung ma woworkout niyo? Meron, uh pano yung problema, kung sa
+attendance kasi ang iaano natin, ip-project natin, ang problem lang namin ay yung output, i
+a-output siya. Computed output dun kami nag kaka problema, kasi hindi pasok sa, hindi
+pasok yung system sa... yung default nung problem sa gusto namin mangyari, so nag aadjust
+kami. Minamanual pa namin sa excel. Gusto sana namin mag bigay ng output, na computed.
+E: So nag hahanap kayo ng problema samin para sa inyong thesis...
+H: Actually malaking tulong yun, kung magagawa.
+E: Kung matatapos niyo.
+H: Ayun nga meron siya, pero yung bibinibigay niyang report ay hindi yung report na kailangan
+ko. Di nag tutugma. Kaya ang ginagawa or nagiging use nalang niya sa amin na gumagawa ng
+payroll ay mag bilang. Mag record siya then bibilangin namin. Actually ma bigat, ma ano noh,
+medyo madugo yang gawa ng payroll, yun kung kaya niyo why not.
+E: Pag ano, siguro bago sila mag simula, kasi mahirap ano, kasi nangyari last time hindi rin
+na tapos. Kumbaga natignan, tinignan kung okay, eh hindi nila ma bypass yung mismong
+software, baka dun kayo mahirapan kapag pinush through niyo. So for transparancy na rin
+siguro itry niyo muna kung sakali. If ever edi change plans nalang wag kayo mag focus sa
+mismong biometrics or sa DTR. Kasi mamaya ma ipit kayo, siyempre sa studies niyo yan
+grade ano, graduating students?
+H: 3rd year.
+E: Ah 3rd year? Siyempre mahirap din yun, naiintindihan ko naman studyante kayo. So
+titignan nalang natin, kung kaya natin okay lang. Kung ano naman, pwede naman natin
+subukin.
+I: So payag naman po kayo sa payroll if ever?
+H: Yes.
+I: Other than payroll meron pa po bang iba pang... payroll and attendance?
+H: Payroll lang sa ngayon oo, kasi yung mismong process ng sa pag sa sales, and production
+and sa delivery, may gumagawa. So ito yung na iiwan.
+I: Ito nalang po, meron pa po ba kayong manual process po na kailangan or magiging mas
+beneficial pag ginawan ng system.
+H: Actually lahat no naiwan sa HR, katulad niyan yung mga leave, actually sa HR, leave, yung
+pag fifile ng mga leave, and then yung absence, time and attendance.
+I: May system po ba?
+H: wala kaming ginagamit na system, as in manual lang talaga. So mag f-file ng leave,
+pipirmahan ng ano, yea.
+I: Naka connect po ba yan sa database?
+H: Dun lang sa biometrics lang.
+I: So anuhin ko lang po ulit. So yung pinaka problem niyo po is, regarding sa ano, iba yung
+computations niya sa gusto niyo, yung sa biometrics?
+H: Yes
+I: Sa payroll ang ano niyo is, wala kayong ginagamit na system for payroll talagang ine-excel
+niyo lang?
+H: Wala, kung ma connect niyo si time and attendance dun sa payroll, mas maganda diba.
+I: So bali yun lang po talaga, yung biometrics and yung payroll?
+H: Yes, wala na eh, kasi ayun nga si production at yung sales, PO, merong sariling system,
+may system na yan, so naiwan lang talaga si HR sa pag compute.
+2nd Transcript Quality Corrugated Box Mfg. Corp.
+I: So yung pag dating dun sa TouchLink, wala po talaga kayong kino-configure dun, talagang
+gamit niyo lang po?
+E: Panong in terms ng configuration?
+I: Kasi yung na mention nga namin yung about dun sa computation, di yun yung kailangan
+niyong computations, yung inaano ng TouchLink?
+E: Oo, hindi kasi ang ano lang, tino-total niya kasi yung hours lang, yung overall hours lang.
+Maganda sana kung may break down siya. Tapos ang ginagawa lang kasi namin, yung
+biometrics hindi rin siya specifically owned ni TouchLink. Kumbaga nag ano lang siya dun,
+kasi ang brand ni Biometrics is ZKTeco. Ang ginagawa lang ni TouchLink, nag eextract siya ng
+data, tapos tsaka niya pina-process, records, lahat, and dun niya nilalagay.
+H: Ganito nalang, bibigyan ko kayo ng example ng kung ano yung na dodownload ko. Yung
+isang computed, isang hinde.
+E: Tapos pwede ko ibigay sainyo yung pinaka installer niya, kung gusto niyo i-break down,
+para malaman niyo pano kumukuha ng data dun. Kasi ang ginagawa lang namin ay IP
+address naka connect siya samin, pwede rin naman Wifi, pero mostly LAN ang connection
+dun sa Biometrics, IP lang. Tapos yung mga logs niya gina-gather lang tapos pina-process
+na ni TouchLink. Yun lang yung ginagawang ano, kasi may sariling app din yun eh kaso web
+app na ang gamit niya eh. Kumbaga sa ano siyempre alam naman natin sarili nilang software,
+di sila basta basta nag aano ng kung anong ginagamit, kung pano ganito. Mostly silang may
+hawak diyan. Pero ito kasi yung provider ni TouchLinkH: Tignan niyo to ganito ang gagawin namin. So ito si TouchLink noh, so para makuha ko yung
+data doon kay Biometric, punta ako dun sa device, yan. So ido-downloadI: So kino-connect niyo lang yung fingerprint diyan
+H: oo naka-connect, so ido-download lang natin siya para makuha niya lahat nung data.
+H: Yan so complete na, ito o time log. So ano bang date ang kailangan kong makuha, so
+ilalagay ko lang si December 1 to 9, ngayon. Tapos sinong mga empleyado ang kailangan ko
+kuhaan, so may per department kami noh. So si office lang, sige si office lang pakita mo, yan
+so papakita niya ngayon, pag ni-view ko yan papakita niya ngayon yung time log ng mga
+employee sa office lang, so yan ganyan yun.
+So dito nakalagay export to file, export to excel, print computed DTR, export computed DTR,
+ganyan ganyan ganyan noh. Ito halimbawa o, ito yung computed na sinasabi ko sainyo,
+export ko siya. Yan na export ko na, ang ngayon ang ginagawa, binabalewala ko yung
+computed noh, kasi nga magbabawas pa ako dun. Ang ginagawa ko itong excel lang. Ako
+ang mag bibilang okay, so ito pag ka...
+So ito yung computed, kita niyo? So lahat ni-compute niya, mula nung pumasok hanggang
+lumabas, 9.98, pero siyempre meron tayong break time, merong late, merong undertime. So
+pano ko malalaman yun kung ang ibibigay niya lang sakin is the total hours na nandito yung
+empleyado. So ang gusto ko uh hihiwalayin niya yung 8 hours, 8 hours lang kasi yun yung
+bayad, yung 1 hour na break time hiwalay, yung break time ng lunch hihiwalayin dun kasi
+tignan niyo, 9.98 kinwenta niya diba? Dapat 8 hours lang, so ibig sabihin pati yung 1 hour na
+break time dapat na compute niya. So dapat meron akong break time, tapos ito office to.
+So bukod din si office na oras, bukod din si production na oras, kasi si production may
+overtime. So in ng umaga, out ng tanghali, in ng tanghali which is 1 o’clock, uhh kung
+halimbawa si production, dapat kung 8 hours lang siya, 4 ang labas niya, out niya. Pero dahil
+mag O-OT siya, lalabas siya ngayon ng 6, kasi break time yun. 6-6:30 Break time ulit yun, so
+in out ulit yun. Then out na niya ulit yun kung anong oras siya, alas otso or alas nuwebe yung
+pinaka out. So dapat by column yun, so gusto ko lahat yun na didivide niya. Okay?
+So ito yung computed, and ito yung hindi.
+I: Nakalagay lang talaga yung time in time out
+H: Yes so nakalagay yung time in out niya, walang ano. So ngayon ito yung ginagawa ko,
+ginagawa namin, magbibilang ako. Kaya ko sinasabi sainyong manual kasi binibilang ko.
+I: Pano naman po pag naka leave of absence?
+H: wala dito yun, kapag naka leave of absence edi siyempre wala siya dito. Halimbawa itong
+isa na to, yung monday niya wala siya in out, diba? Kita niyo? Wala siya in out, so ngayon
+mag hahanap ako dito, kasi meron silang mga fina-file na ganyan, kung naka leave siya, Kung
+di siya naka pag leave, automatic absent noh, so hindi counted as leave, counted as absent.
+I: So yung pag dating po sa TouchLink, talagang wala na kayong ginagawa dun? Talagang
+dino-download lang yun?
+H: Yes
+E: May ano lang, onting modification, kasi kung ano yung registered na ano lang na names
+tsaka numbers. Yun lang yung minomodify namin dito, kunwari number 15, ito yung
+pangalan, kasi di lahat ng ita-type mo dun is tytype mo siya ng buo kasi masyado mahaba,
+kaya dito nalang namin minomonitor yung names.
+H: Kasi meron naman yan diyan eh.
+E: I-employees mo.
+H: asan na yun?
+E: Employees sa taas, employees... yan. Ayan ineedit namin.
+I: So sa TouchLink iniinput niyo yung anoE: Oo nag iinput diyan. Pero data ng TouchLink yan, kumbaga diba yung nandun. So ang
+kinukuha niya lang is yung mismong... ang pinaka ano niya yung pinaka numbering system
+niya is yung employee number. So kunwari si 151 transfer mo dito, ma i-identify na siya as
+151, pero wala pang name yun. Wala pang age ganon, yun lang talaga, yun lang kinukuha
+niya sa biometrics.
+I: Isa pa pong additional question, Yung pag dating po sa ano, sa payroll niyo, nag kakaroon
+po ba kayo ng problems like sa delay po? Sa pag release ng pay niyo po? May mga nag
+rereklamo po ba?
+H: Wala, actually hindi, kasi ang... meron kaming cut-off, so yung cut-off na yun, kunwari,
+ang cut-off ko dun kunwari ang cut-off ko is wednesday hanggang uhh no, tama, thursday
+hanggang wednesday, okay thursday hanggang wednesday. So gagawa ako ng ThursdayKasi meron kaming weekly at tsaka monthly. So ang weekly namin ang sahod nila is every
+friday, ang monthly is 15 30. So before ng ano ng payroll, gumagawa na kami bago pa ang
+sahod. So kung halimbawa kung sunday naman yung ano yung usual na ano, kunwari yung
+15 30, 15 naging sunday, so friday palang meron na kaming sahod. So hindi kami nag lalate,
+nag aadvance.
+Ang nagiging delay lang siguro minsan, actually minsan ang pinaka ano talaga uhm sa banko.
+Kasi ang pag upload ng banko kasi ano naman yun eh automatic naman. So meron kaming
+system kay banko ng payroll, so upload lang namin dun yung nagawa naming payroll and si
+banko, yun at approval ng mga boss, okay na. Kaya lang pag minsan nagkaproblema si banko,
+which is minsan wala, as in wala pa namang ganung scenario noh, wala naman. Kasi mas
+maaga kami gumagawa ng payroll.
+I: Uhm ma’am, gusto lang po namin ma ask, what is the current process for scheduling
+employee shifts, including start and end times?
+H: Actually ang shifting dito sa amin uh nanggagaling sa production noh, pero standard
+naman ang oras. So si production ang pasok niya is 7 to 4 noh, yun yung 8 hours, and then
+overtime okay. Tapos minsan pag talagang sobrang dami ng order or ng pasok ng order ng
+ano ng carton uhm... that’s the time na nagkakaroon kami ng uh nightshift noh. So nightshift
+para tuloy tuloy ang gawa hanggang sa ano, pero lahat yun siyempre uh nagp-plano si
+production. So si production ang mag sasabi sa HR “O ma’am itong mga tao na to, itong
+grupo ng tao na to gantong oras ang pasok, itong grupo ng tao na to ganitong oras ang pasok
+ganun. Yun yung shifting.
+I: Clarification lang po, How does the company monitor the company attendance, like time
+in and time out?
+H: Uhh yaan unang una, pero ito siyempre hanggat hindi mo nado-download edi hindi ko
+makikita kung sino ang nag absent, kung sino ang wala. So meron akong guard noh, at tsaka
+meron kasi silang biometric, pinapaiwan ko diyan yung iba, biometric nila pinapaiwan ko
+dun sa production. Uhh minsan yung ano naman, pero yung pinaka best yung si guard. So
+Irereport niya sakin kung sino mga wala noh, after ng 8, 8 – 8:15, “Ma’am ito yung mga absent
+ngayon” so ayun. Pero ang monitoring talaga dito noh, dito kay ano. Hindi naman kay
+TouchLink... Oo kay TouchLink kasi biometric, yes.
+I: What specific features of TouchLink are missing or not meeting the company’s
+requirements?
+H: Ayun, katulad nung binabanggit na natin kanina pa noh, yung uh computation niya kasi
+hindi fit dun sa kailangan namin. So nag cocompute siya ng sarili niyang oras. I don’t know,
+meron siyang system eh, pero hindi nila na a-ano, tawag dun... hindi nila kayang pasukin noh.
+Kung ano yung gusto namin na mangyari, hindi kaya i-ano kay TouchLink, kumbaga di sila
+tugma.
+I: So hindi masyado customizable yung features nung TouchLink?
+H: Yes. Kasi nga hindi naman kasi siya talagang system as in system noh. Siya nandiyan for
+biometric purpose.
+I: Regarding po sa classification ng employees tsaka yung mga payroll computation, How
+are employees classified like regular, part-time, contractual?
+H: ah si siyempre galing kay HR parin yan. So kapag meron na akong mga bagong hire,
+binibigyan ko lang muna ng 3 months contract. So after 3 months contract performance
+evaluation, and then kung okay ka naman, bibigyan kita ulit ng another 1 year noh, 1 year na
+kontrata. After 1 year talaga nag p-progress yung work mo ganyan, that’s the time na mag
+dedecide ako, management, and production kung ire-regular ka namin.
+I: How is the basic pay computed for each classification of employees?
+H: actually lahat dito, uhh minimum sa ngayon, lahat minimum. Except dun sa mga
+siyempre high ranking na employees noh or yung sa managerial position. Siyempre ang
+managerial position di na sila ano minimum. Pero once na bagong empleyado, automatic
+minimum. Mga managerial position iba na rate nila.
+I: What is the company’s pay cut-off period, like by monthly ba siya?
+H: yun meron kaming monthly which is 15 30, uh meron din kaming weekly, which is every
+friday ng week, sumasahod sila.
+I: How does the company handle salary release, if the release date falls on a weekend or
+holiday?
+H: Ayun sabi ko kanina, kung 15 30, automatic 15(dec 15), friday palang (dec 13) meron na
+yang- kailangan nakasahod na yan, hindi kailangang umabot ng monday. Yun naman sa
+weekly every friday naman siya ginagawa, kaya kahit pumatak pa man siya ng holiday or kahit
+ano... kunwari yung friday is papatak naman ng holiday din, so mas maaga parin gagawin,
+magiging thursday yung sahod nila.
+I: So what benefits are provided for regular employees?
+H: Uh siyempre meron tayong mga contribution SSS, Philhealth, and Pag-IBIG noh, meron
+din kaming sariling health card para sa mga empleyado.
+I: How many sick leaves, vacation leave, and emergency leaves are allotted for employees
+annually?
+H: Okay, uhh meron kaming 5 days na vacation leave, and then 5 days na sick leave,
+computed as 10. Uhh sumusunod din kami siyempre sa batas, which is sa DOLE, hindi ko
+alam kung alam niyo na yun, pero kapag kasi meron mga special cases na lalo na sa mga
+babae, pero kailangan nga lang siyempre ng mga requirements.
+I: What is the process for requesting leaves?
+H: Requesting leaves, ito lang meron kaming leave form and then siyempre fifill up nila yan,
+and yung rason hindi ako tumatanggap ng invalid na reason na emergency, may pupuntahan,
+ano yun? Kailangan sabihin. Then kailangan pirmado ng supervisor nila at tsaka ipapasa
+sakin.
+I: Are unused leaves convertible like to cash?
+H: Just sick leave, vacation leave kailangan mong ubusin, pag hindi mo na ubos hindi yun
+pwedeng ibalik sayo as cash. Pero si sick leave, hindi mo siya nagamit, yun yung convertible
+to cash.
+I: When is the reset period for leave credits po?
+H: January. So after ng taon na to, december january, ayan na ulit another 10 days na tayo.
+I: What are the company’s policies regarding tardiness and how are lates computed?
+H: Ah yun siyempre magbabase tayo sa monitoring natin and then meron kaming policy or
+rules and regulation kapag ka meron kang 3- kasi meron kaming grace period na 5 minutes
+noh, hindi ko sinasabi na gamitin yun palagi noh. Ang grace period ay ginagamit para sa
+emergency, traffic ako, may nangyari sa daan, mga ganyan. Pero kung ang tardiness, meron
+kaming rules and regulation, so number 1 kapag ka na late ka ng sunod na 3 araw o sa loob
+ng isang linggo, sunod sunod yung absent mo, so bibigyan kita ng memo. So una i-inform
+muna kita “Bakit ka nalalate palagi”, pangalawa written reprimand, pangatlo meron tayong
+suspension, at pag ka sobra ka na talaga, so that’s the time na teterminate na.
+I: So ano po, do employees work on regular or special non-working holidays, if so how are
+their pay computed on these days?
+H: So depende yan kung special and regular holiday depende yan sa production kung
+kailangan noh. Pero lahat yun bayad. Kung special holiday 30% ang idadagdag sa sahod nila
+kung pumasok sila. Regular holiday naman 100% ang ilalagay sa kanila.
+H: So what else.
+I: Uhh what are the company policies on overtime and how is it computed?
+H: So overtime, nag coconfigure din si production noh kung kailangan mga gawin. So
+siyempre meron tayong additional, si overtime, lalo na pag gabi, pag ka gabi may ibang rate
+si overtime. Pero bayad lahat yun.
+I: So for statutory deductions and benefits uhh how are SSS, philhealth, pag-ibig, and
+withholding taxes computed?
+H: Kino-compute namin yun based sa bracket ni SSS, philhealth, pag-ibig. Kasi meron yang
+bracket, kunwari meron kang 10,000 – 20,000 asan ka ba, magkano ang kakaltasin ko sayo,
+yan. So yun yung ano, ganun din si Philhealth, si philhealth naman 5%, 5% ng kung ano
+sinahod mo, sumahod ka ng ganito, 5% nun ma dededuct. Actually divided, 2.5 kay
+employee at 2.5 kay employer sa Philhealth. Sa Pag-ibig naman 200 pesos naman, which is
+100 kay employee 100 kay employer. SSS 70 30, 30% kay employee, 70% kay employer.
+Based sa bracket dun.
+I: When are these statutory contributions calculated and submitted?
+H: Yun uh calculated, actually binabawas namin sa kanila yan... kunwari 1000 ang
+contribution mo sa SSS, so ididivide ko yan, kung weekly ka ididivide ko yan sa apat, yung
+1000. Yung naman pag ka monthly naman 15 30, and then uh pinabayad namin yun, naka
+online na, online na contribution, uh monthly.
+I: Are there any challenges in integrating this computation into the payroll system?
+H: Challenges? Actually sistema lang ng gobyerno, kasi may system si SSS, may system si
+Philhealth, may system si Pag-ibig noh, so dun kami nag papasa. Minsan kasi si SSS, system
+nila hindi- ewan ko siguro nag adjust sila ng system nila medyo bumabagal ayun lang.
+I: So for ano po, yung bonuses and incentives, what bonuses are provided? Like 13th month
+pay 14th month payH: 13th month pay meron, bonuses meron din.
+I: And then uh how and when are bonuses computed and released to employees?
+H: Ang bonus siyempre mag ano lang kay Management, ang 13th month nacocompute yan
+based dun sa pinalabas ni DOLE, noh kung ano ba yung uh computed ng salary mo sa buong
+taon divide 12.
+I: So yung ano po yung pay slip tsaka yung payroll reports, when are pay slips released to
+employees and what format? Hard copy po ba siya or digital?
+H: Hardcopy, uh weekly si weekly, 15 30 si monthly, hardcopy, may voucher sila na kailangan
+pirmahan and then pay slip release sa kanila.
+I: So yung ano po, how are payroll related documents like SSS, Philhealth, Pag-ibig, and
+Payroll reports managed and filed?
+H: naka file yan, si SSS naka file, kung ano yung binayad namin, kasi ip-print lang naman
+namin yan eh. Pag ka bayad ng system ni SSS, tapos sa banko diba, na fifile yun, monthly din
+yun. Tapos sa mga payslip nandito, mga voucher, pay slip nila nasa akin.
+I: Does the company plan to improve or replace TouchLink with a more robust system?
+H: Actually siyempre, lahat naman. Lalo na kung ganyan yung ano mo na kailangan ko pa
+mag bilang bilang bilang. Minsan uh katulad niyan sinasabi ko sainyo so nag cocompute ako,
+minsan kabisado ko na pero siyempre pagka sometimes merong kumausap sayo or
+whatever, mawawala ka sa bilang, tama? Ayan so ayan ako nag bibilang, 1 to 10, nasa 20 ka
+na eh kumausap sayo, so mawawala ka so mag bibilang ka ulit.
+So pwede yon pero hindi kasi pa yon main priority ng kumpanya na para dun. Na gumawa
+kami ng or mag purchase kami ng payroll system. Sabi ko nga sainyo medyo may hindi ganun
+ka cheap, kasi medyo expensive ang payroll system noh. Uh may mga nakakausap naman
+ako na nag p-propose ng payroll system nila uh yun nga lang hindi pa siya ganun nga ka
+prioritize ni management na bilhin. Kasi hindi siya bibilhin mo lang one time eh, diba? Kasi
+ipu-purchase mo siya pero meron akong monthly dues, tama? Kasi ganun ang program. Ano
+pa.
+I: What specific features or functionalities would the company want in a new time keeping
+and payroll system?
+H: Specific issues, ulit tayo noh so pag bibilang, at tsaka mas maganda ngayon para
+integrated na rin dun si SSS, kasi alam ko may mga ganung payroll system noh. So parang
+biometric to contribution to sick leave to everyday and lahat lahat ng computation, so
+malaking sistema ang payroll system, so sa ngayon ang gusto ko palang or gusto palang
+namin kahit hindi pa integrated lahat yun ng sinabi ko, kahit yung mismong payroll lang na
+nandito.
+I: are there challenges in transitioning from manual process to an automated system?
+H: Lahat naman may challenges noh, siyempre sistema na yun diba, so kung pano ko siya
+gagamitin, yun lang magiging challenge lang dun, kung madali ba siya gamitin, yung hindi
+ako malilito.
+3
+rd Interview QCBMC
+I: Willing po ba kayong kami gagawan namin ng system para diretso na sa system? Bali
+papalitan po namin yung touchlink, diretso na po yung attendance sa system?
+E: Oo, pwede
+I: Kasi po I a-automate na namin yung process po para diretso nalang yung pag compute,
+yung pag ano, so okay lang po kayo?
+E: Oo walang problema samin.
+I: Since ganun naman po, meron po ba kayong mahihiram po ba namin na biometrics? If
+ever man po bibili naman kami, pero if kayo po meron kayong mahihiram namin.
+E: Ah yung mahihiram wala eh kasi currently ginagamit
+I: Ah sige po.
+I: Sa ano po ba, Alam niyo po ba gaano po katagal yung inaabot ng process ng payroll?
+Since manual po kayo, ang ano niyo is ina-advance niyo para hindi ma late?
+E: Uh yung the day. Kasi minsan talagang mahihit yung weekends, So ang ginagawa kasi,
+usually whole day ang kinakain niyan eh. Tas mag uupload ka pa, para sa banko naman,
+kasi kino compute siya manually, ayun ang nangyayari.
+I: So bali ang pag ano niyo lang ng payroll is a day lang?
+E: De dalawa kasi eh... kasi mas konti yon, yung sa regular, yun yung naging basis ko.
+Pero pag dito kasi usually, 1 or 1 to 2 days ganun. Pero ang naghahandle kasi tatlong tao,
+kumbaga nagdagdag ka ng man power which is dapat hawak lang ng hr yung payroll.
+Ginawa nalang man power pero kung sosolohin niya, siguro aabot ng mga tatlong araw
+yun the whole day.
+I: So kadalasan po ba nagkakamali kayo sa computation?
+E: ayun nga kasi due to factors like magkakaroon ng human error yun kasi nga siyempre
+isang tao nagcocompute pwedeng ma mis- niya, ma mali pagkakatingin niya, eh alangan
+ire-confirm ko yung 200 persons ulit, ang mangyayari hinahabol nalang namin. Meron din
+yung nagkakamali, uh kulang yung ganito kulqng yung ganyan kasi nga na mislook yung
+numbers o yung digits, Kaya medjo prone siya sa error.
+I: madalis po ba yan nangyayari?
+E: Oo. Pero hindi naman totally sa lahat, mga ilan ilang tao, mga 2-5 persons, ganun yung
+frequency ng ano.
+I: So kunware sa isang buwan, gaano po siya kadalas nangyayari?
+E: every payroll.
+I: ah kasi nga manual kasi.
+E: Kasi na mimislook nga, Oo manual kasi eh.
+E: Sa biometrics, kailangan niyo talaga mag provide?
+I: Ang ano po kasi diyan, siyempre kailangan ng... yung ma papasok or uh ma integrate
+namin yung or macoconnect namin yung biometrics sa system.
+E: Okay sige, ganito nalang, may same models to eh kaso nga lang di ko sure, shopee yan.
+Sa provider kasi siyempre mahal yan. Kalimutan ko yung model eh wait lang... Kasi may
+inorder sila eh, mb560, pero may kaparehas yan, kumbaga kugn pano pumasok si
+biometrics pwede niyo ring kopyahin kasi. Ayan o kaparehas, pinakamalapit siya kasi
+fingerprint tsaka rfid verifications, so yan. Pero gusto ko kasi para friendly na rin para
+sakanila, mag fingerprint nalang tayo.
+I: Ah okay po sige sige. Sa thesis namang ganito talaga po di maiiwasan gumastos.
+E: miski ako nung nag thesis ako taas nung na ano ko. Pero gusto ko kasi student friendly,
+mapapahiram ko sainyo. Pwede yun, kaso nga lang onsite kayo dito kayo mag ano.
+I: okay sige po.
+E: Tignan nalang natin regarding dito. Makikita mo naman kung parehas ng same specs
+kasi ganun ganun niya i babato yung data, ito kasi naka ano lang to naka generic,
+universally accessed, yung isa kasi naka ano pa to eh, securities pa yung ano eh kung
+pano mag transfer ng data. Kasi ZKTeco talaga ang dapat na software, kaso nga lang yung
+provider ng ZKTeco gumawa rin sila ng sarili nilang software. Eh nasa sainyo na kung pano
+niyo i aano yun, kasi ito naka connect siya eh, nakakapag download ng logs. Kung pwede
+nga mag breakdown ng yung system okay lang eh, kaso nga inano ko na eh di ko ma
+buksan eh, kumbaga wala siyang pinaka ano.
+I: Saan niyo po ba nahanap yung touchlink?
+E: Sa mismong provider, kasi nga miski sila hirap sila kay ZKTeco, so si TouchLink, may
+solutions sa provider niyan, meron silang sarili nilang ginawa para maka access sila sa
+ZKTeco. Kumbaga ZKTeco talaga yun, siya processing, siya yung modes non,
+management system itself, siya nag aano nun, siya nag program siya yung
+nagmamanipulate. So yung logs lang, gumawa lang ng mode, collection ng logs nun tas
+pag in-import mo dito, ito nag p-process. Pero alam mo, numbers lang ang ano logs ni
+ano eh ni TouchLink.
+I: Oh yung ano lang.
+E: Kumbaga ma dedetermine mo siya dun sa user id. Diba sa user id yung number,
+kunware ano lang naman eh user id tapos yung time, punch time lang yun dun siya nag
+cocount. Kunware 183 ito, kasi naranasan ko na rin yan, naka doble ako ng 183, so
+dalawa yung nag pupunch, dalawa yung pumapasok, dami record dito.
+I: Dumoble siya?
+E: Oo dumoble siya, 183 yung number, pero punch parin siya ng punch, kasi nga same
+number kailangan pag mag seset ka is different number, wala na yung previous. Kunware
+nagbago na yung 183, delete mo yung previous 183.
+I: Ano yung nag kamali? Yung biometrics yung problema or yung touchlink?
+E: De yung biometrics yung may problema kasi dalawa biometrics ko 183, iba na yung
+dito, 183 iba na yung dun, so nag ooverlap silang dalawa.
+I: Talagang kailangan niyong icheck talaga noh.
+E: Oo, pero sa ano wala naman, ayun. Tignan nalang natin, pero kung RFID naman tas
+number, di ko lang sure ah. Kasi di ko lang alam kung parehas parin kung pano pano siya
+nag aaccess. Ito yung pinaka unang ginamit dito, pero na gamit ko rin siya, na associate
+ko rin siya dito.
+Tapos may distinctoin lang kasi kung paano mo sila ma-hihiwalay. Ito pala nakalimutan
+kong sabihin nung nakaraan. Naka categorize mo sila kung agency o production so
+lalabas lang sa search bar agency production, pag regular production, regular
+production yung ilalabas. Tapos pag ano naman, delivery, delivery persons lang na
+dinesignate mo yung ano, nilalabas. Kasi kinacategory ko rin siya manually. Ito manual
+din to, groupmembers. Pag na click mo andiyan sila lahat magkakasama.
+I: So yung itong touchlink di siya galing kay ZKTeco?
+E: Hinde, may iba siya. Web based din yan si ZKTeco, kaso hirap gamitin, wala pang
+tutorial. Kaya din siguro nahirapan din yung service provider.
+I: May source code daw po ba yung biometrics?
+E: uhm, wala na kasi yung ano eh, siguro yung pinanggalingan netong isa pwede niyo
+makuha, sana nandito. Mayron kasi ako ginagamit eh, yung bago mag ano, parang old
+model ni ano
+I: ZKTeco?
+E: Oo ZKTeco... ito ata ito, ito ata yun, ayan. Ito yan alam ko, ayan 2009. Ayan yung gamit
+ko dati. Dati kasi ang gamit ito, ano lang siya parang card reader lang. Pwede kong
+pahiram yun, kung pano mag connect ganun din. Yung mb560-vl lang talaga nag karoon
+kasi ng face, ito kasi may rfid at fingerprint to. Kung face dadagdagan niyo nalang ng face
+yun recognition. Kasi device lang naman nag rerecognize eh, kumbaga 560 tapos ako
+yung nakalagay, kunware nadetect ka niya, edi ikaw na si 560. Hanapin ko yan, baka
+sakali yun magamit. Hanapin ko yun baka sakaling magamit kasi sayang naman.
+I: Ano po yung model ng device?
+E: Ah ayan, mb560-vl. Picturan niyo rin, pag baba niyo sa may bulletin.
+I: Ay naka pag picture na po kami last time.
+I: May mga additional pa po kaming tanong.
+E: Sige
+I: Yung Biodata po ng employees, tapos yung policies po ng employees? Yung regular,
+contractual?
+E: Kailangan nila ng policies.
+H: Kailangan niyo hardcopy?
+I: Yes po.
+E: Kuhanan mo nga sila, ayan. Ano pa kailangan niyo?
+I: Yung ano po uhh, policy po ng employees about sa contracts po?
+E: Pwede naman mag send ng samples, email niyo ko, ito email ko. Email niyo ko ngayon
+na para ma check.
+I: Sige po.
+E: Ano pa ba kailangan niyo?
+I: Uhm... BIR reports po.
+H: Siguro yung BIR, wag na muna, yun nalang sss, meron na ba ako na send sainyo?
+I: Yes po, meron na po dito.
+E: Ano pa kailangan?
+I: Uh wait lang po.
+E: Sa anon STI nga ulit kayo?
+I: STI Munoz po. Nandito naman na po yung mga policies niyo po?
+I: Ano po yung policies niyo po sa grace period?
+E: Nandiyan na.
+I: Nandito na?
+E: Oo.
+I: So regarding po ng tardiness nandito na po?
+E: Oo nandiyan na siya. Regarding din sa leave.
+I: Ah nandito na? Sige po sige po. Pag dating po sa shift?
+E: Ah sa shifting wala naman kasing shifting, mostly day shift.
+I: Paano niyo po hinahandle pag nag trabaho yung emplyee on a rest day?
+E: Rules non is 8 hours parin na work, overtime pay, overtime lahat yun. Yung overtime
+rate niya, diba rest day niya sunday, 25% ang OT niya, so yun ang bayad sakanya per hour.
+Tama di ba ma’am? Ang suday is OT rating?
+H: Oo.
+E: Mostly naman ang Legal na DOLE requirements sinusundan namin.
+I: So ano nga pala yung pag convert ng sick leave?
+E: Yung 5 na sick leave is na coconvert sa cash yun tuwing end of the year. So mostly kino
+compute yun sa december. Pag di mo siya na gamit, pwede mo convert sa cash, papasok
+sa payroll.
+I: Pano computation?
+E: Ano yung 8 hours na pay mo, minimum. Yun ang bayad sakanya, kung 645, edi 645
+through cash. 1 day is equal to 645 cash. Pag nag bago minimum rate nun, edi babago rin
+yung ano, kunware naging grace, ayun din basta minimum pay ang bayad.
+I: Pano yung computation ng 13 month pay pag di complete yung year?
+E: Uh minus day lang, oo minus days lang, yun lang babawas natin.
+I: What is the exact calculation for statutory deductions for different pay frequencies?
+E: Sa weekly? Sa monthly isang deduction, sa weekly divide mo lang sa ilang weeks.
+Ganun lang siya, kunwari 5%, didivide mo siya sa quarts.
+I: What is the complete set progression rules for the employee status changes, including
+the evaluation criteria?
+E: ah 3 months gagawin 1 year contract? Upon evaluation, kung extended ang contract
+or 1 year contract, irerecommend sila for signatory ng bagong contract. So ganun siya,
+diba 3 months, tas okay ang performance, sige gawin natin, proba natin ng 6 months.
+Kunwari 3 months pero nakukulangan ka pa, sige extend ng isang another contract kasi
+gusto mo parin siya, uhh hindi ka satisfied sa performance pero gusto mo parin siyang
+bigyan ng chance kasi may time pa naman, para at least yung time frame na yun ay baka
+mag perform siya bago mo siya i end of contract.
+I: Kasama na din po ba yan dito sa... yung regarding sa contracts dito sa folder?
+E: Ah wala ano yan, nasa contract mismo.
+I: So ano ano po ba yung ano, 3 months yung start ng ano?
+E: Ah yes, tas may ano rin, sa mga skilled, mas mahaba 6 months. Sa production helper
+3 months, tapos sa ano naman sa skilled, meron tayong ginagawang 6 months whether
+electricians, office.
+I: Kasama na rin ba dito sa folder sa rules kung valid ba yung sa leave request?
+E: Ah yes, sorry kung naka tagalog yan ah.
+I: Okay lang po di naman kami nahihirapan.
+E: De kasi, ganun kasi ano namin, inano namin kumbaga employee friendly, di naman
+lahat nag eenglish. Ewan ko lang kung may english translation diyan eh.
+I: What are the specific rules for handling the computation of benefits and deductions of
+employees with multiple positions or roles? Meron po bang ganun?
+E: Sa multiple roles? Depende yan eh kapag multiple roles wala naman, mostly specific
+ang ano natin, ang job natin dito. Siyempre minsan meron kang other stuff na marerelate
+sa ibang departments pero mostly yung tanong na yan is available sa supervisors, which
+is ang supervisors iba ang rate sa usual staffs. Kumbaga mas mataas rates nun eh
+siyempre mas malaki ang responsibilities nila, mas mataas ang rates.
+I: Ilan po ba yung departments niyo dito?
+E: Ang departments na meron dito is Purchasing, Sales, HR, Accounting, Production,
+Delivery, QA, PDD(Product Development).
+I: So pag dating sa pag process ng payroll, pag ka si ma’am lang mag isa, inaabot ng 3
+days, tama po ba?
+E: Oo pag solo na tao 3 days, pero siyempre para maka pag ano ka, mag dadag ka, nag
+didisseminate mo na siya.
+I: Humihingi na ng tulong sa iba?
+E: Oo.
+I: Pag ganun naman di naman nakakadisrupt sa gawain ng iba?
+E: Di naman masabi yun since personal opinions, pero yes kasi iba yung function ng iba.
+I: Tapos every payroll niyo nagkakaroon ng at least 2 to 5 na persons na delay?
+E: Yes yes. Pag may ibang tanong kayo tanong niyo nalang sa email, para masagot ko
+agad mga inquiries niyo para hindi na kayo pupunta punta. San ba kayo na uwi?
+I: Quezon city po kami.
+E: O anlayo diba.
+4
+th Interview March 18
+I: Meron po ba kayong ano dito um… organizational chart?
+E: Meron meron.
+I: Pwede po bang makahingi ng kopya?
+E: O sige.
+I: Pipicturan nalang po.
+E: Photo nalang kailangan niyo?
+I: Yes po.
+E: Ano pa kailangan niyo?
+I: Tapos ito po, Sino po yung nag a-assist kay HR sa payroll?
+E: Kay?
+I: HR po, sino po yung nag a-assist kay HR sa payroll.
+E: ah HR staff at si accounting.
+I: HR staff at si accounting? Okay, sino sino po ba yung mga involved sa process ng payroll
+po?
+E: Si HR… HR and staff or head na nagfoforward ng DTR, daily time record, kay accounting,
+tas si accounting ang nag cocompute nun para ma convert siya as a salary.
+I: Ilan po ba sila sa HR?
+E: Dalawa.
+I: Dalawa lang sila sa HR? Si… kasama na dun si ma’am ano…
+E: Ay si ma’am marie? Opo kasama na siya.
+I: Dalawa lang sila?
+E: Dalawa lang kami.
+I: Tapos kapag ka… nasa ayun nga po nag p-process na kayo ng payroll niyo, pag di sapat
+yung silang dalawa lang, may tumutulong po bang iba?
+E: Si ano si accounting.
+I: Si accounting?
+E: At least 1.
+I: At least 1. So bali tatatlo sila?
+E: Oo tatlo.
+I: Okay, is payroll handled primarily by HR, finance, or both?
+E: Sorry?
+I: Sino po ba ang primarily nag hahandle ng Payroll, si HR or si finance?
+E: HR.
+I: So bali ang… Ano po ba ang role ni finance or accounting po pag dating sa payroll?
+E: Ano lang yung sa distribution ng salary.
+I: Is there a probationary period for employees?
+E: Meron, 6 months, 6 months sa probi.
+I: 6 months probi. Meron po ba silang priviliges or benefits?
+E: Ah yung mandatory benefits yes meron.
+I: Ano ano po yun?
+E: Uh Philhealth, pag-ibig, SSS, yun.
+I: Wala naman silang pinagkaiba sa regulars or meron?
+E: Meron, may pinagkaiba sila. Kasi sa regular, siyempre uh yung mga nasa rack and file na
+employees pati production na regular meron silang healthcard, tapos siyempre yung leave
+nila may additional leave dun sa tao, kumbaga si regular mas maraming leave, benefits kaysa
+sa probationary.
+I: Can you give us a rough estimate of employee salary for regular, probi, and contractual?
+E: Sa ano naman halos pare-parehas lang, so lahat yan 645 a day, kung papasok sila, so
+minimum ano yan, minimum salary ano minimum daily wage nung ano employees.
+I: So walang pinag kaiba?
+E: Hindi wala, hindi gaano, maliban na sa skill, skilled lang ang nag babago siyempre ang
+skilled iba ang rate kaysa dun sa mga regular production employees. Pag skilled syempre
+mas mataas yun, electrician, uh maintenance, uhh vehicle maintenance, uhh truck
+maintenance iba yun, iba ang rate nila.
+I: Okay.
+E: Pati yung ano yung mga staff siyempre, from staff to supervisor to managerial position mag
+kakaiba yan, mas mataas yung salary.
+I: May mabibigay ka po bang estimate if ever ng salaries nila?
+E: Uh salaries, monthly? nino?
+I: Uh rough estimate lang ng employee salary, regular, probi, contractual.
+E: Pag regular, probi ano lang, uh ano rough estimate natin siya, kumbaga di pa mina minus
+yung… 16,770, wala pang, di pa mina minus yung mandatory benefits, di pa naka less, pero
+pag na less yan, mga more or less 14 to 15. Kasi yan yung minimum wage dito sa NCR.
+I: Ang ano po ba, benefits ng regular at contractual magkaiba?
+E: Oo, ay yung sa regarding sa benefits dun sa mandatory parehas lang, kasi parehas lang
+naman ang computation non is uhh dun sa rate nila na daily na 645. Dun mo lang naman kasi
+ibabawas yung monthly na binabayad sa philhealth, pag ibig, sss, and other mandatory
+benefits. Pare parehas lang naman rates nun, kumbaga nasa government tayo naka base,
+regarding dun sa ibabawas natin sa kanila.
+I: Yung next question po is pano po ba na c-classify ang mga employees, ito po kasi Policy for
+how employees are classified.
+E: So policy regarding sa employee, siyempre pag pasok mo, or nag in ground ka as a part of
+sub contractor or agency, siyempre kailangan mo parin dumaan sa process or probationary.
+Tapos from agency, probationary, tapos na recommend ka for regularization, so t-transfer ka
+na directly dun sa company.
+So from company, siyempre kailangan ma observe pa natin kung medyo okay ang
+performance niyo for increase or ganito ganyan, uhh I observe ko ulit siya.
+I: Paano po yung process kapag ka let’s say ang isang employee na bago lang is nag leave
+siya within days or weeks? Like tumigil na siya, ano po yung magiging process?
+E: Pag days or weeks, depende kasi yan eh kung leave with notice, siyempre iba pa yun, mag
+babase pa tayo kung okay ba o hinde or kung okay ba or tama bang mag leave. Pwedeng
+medical concern, yan, siyempre other problems, emergencies, personal problems. Tapos
+vacation meron din yan, depende. Kasi kung without notice naman, AWOL yun. Nasa policy
+naman, company handbook, diba binigyan naming kayo ng company handbook?
+I: Ah yes po nasa amin parin po yung kopya.
+I: How does the company manage payroll adjustments for employees?
+E: Yung payroll adjustments naman, siyempre pupunta sila dito, uh in case na mali yung
+submission or typographical errors, inaadjust naman natin based sa ano sya, dun sa
+evidence, kung nag in ba siya sa DTR tapos na sobrahan lang ng isang araw, kailangan ma
+notif siyempre din si supervisor. Pero mostly nakikita naman kagad yun kasi nga nag rereview
+tayo ng payroll sa DTR, minsan kulang oras minsan sobra, so pag inaddress naman yun the
+next payroll ibabalik naman kagad natin yun, isasama natin sa kanila pag kulang or sobra.
+I: So sa next payroll niyo siya ibabalik?
+E: Oo.
+I: Uhm… what is the payroll process from start to finish. As in talagang umpisa, Like sa pag
+pasok po ng employees pano po yung process niya papunta saE: Hanggang mag payroll? So ganito, so pinakauna, papasok si employee, i-issuehan naming
+siya ng access card or biometric data unique na unique na sa kanya lang naka register. Tapos
+pag kung mag i-istart na siya, so papasok siya ng 7 am, mag pupunch siya ng in doon. Tapos
+uh after non working hours until break time, pag break time na 12 pm, mag pupunch out siya
+noh. Pag tapos ng 12 pm hanggang 1 pm mag iin ulit siya, kaya natin ginagawa yun, between
+ano between morning ano uhhh… pag in ng morning and pag out mo sa trabaho,
+minomonitor natin siya para makita natin yung presence niya for the whole 8 hours kung
+present ba siya dun sa ano, dun sa loob ng company kumbaga.
+So after nun mag out na siya ng 4, or kung hindi 4, mag OOT siya, so pwede siya mag out after
+ng OT. Kunware ang regular out natin is 4pm, eh may OT siya so pwede siya mag out ng 6pm
+na, so from 7 to 6. So yung sobra is sainyo na yung ano, counted as over time pay. So after
+nun siyempre counted as uhh one working day na tinatawag, may regular na siya na 645,
+plus OT. After nun is computation nan oh, meron tayong 7 days siyempre weekly ang ano
+sweldo ng production, so cocomputin natin yung pinasok niya sa loob ng week na yon, or
+dun sa loob ng cut off days niya noh. 6 days na pasok bibilangin natin tas kung ilang OT kung
+may OT siya, kung may Sunday work sasama natin, kung regular holidays tas pumasok siya,
+ilalagay din natin, special working holiday, special non-working holiday, I cocompute parin
+natin, ilalagay din natin yan so dinedetail natin. Tas after nun na compute na natin so
+nabilang na lahat, lahat ng employees na bilang na, ifoforward natin siya kay payroll.
+Si payroll naman siyempre yung rates nun I aapprove niya kung tama, so ano nga tinitignan
+ni payroll or ni accounting kung yung payroll ba is ano, uh ina-audit niya, kung tama ba or
+hinde. Kasi based dun sa araw ng pinasok nung employee, tapos based dun sa ipapasweldo
+sa kanya, so dapat parehas yun kumbaga equal yung ano nya, yung data. Tas after non I
+sesend sa banko, from banko approve ng pinaka boss, after approval saved from bank na
+papunta sa ATM’s ng mga employees.
+I: Yung ano nga pala po, Ilang days po nga ba yung cut-off period niyo? Tuwing kelan po?
+E: Cut-off period is from Wednesday to Tuesday, kung sa regular employees, so 6 days yun.
+Bukas cut-off na bukas, so bilang, 1, 2, 3, 4, 5, 6. Uh Wednesday ang kinukuha lagi, Tuesday
+ang cut-off, Wednesday natin cocomputin, dapat Wednesday okay na siya, papasok na rin
+ang mga ano…
+I: Ano po ulit yung mga list of loans na meron kayo?
+E: Loans? Meron tayong loan pero mostly government loans na yun eh, ano pag-ibig loan,
+multi purpose loan, calamity loans, pag sa SSS salary loan, yun lang ang loans na meron
+tayo.
+I: Ano po ba yung cut-off para sa loans?
+E: Ay mostly for the whole month. Magkano yung dinetermine ng employee na babayaran
+niya noh, na ikakaltas dun sa ano, kasi iba rin yun eh ginagawa rin ni accounting yun eh
+cinocompute niya, yung loan na ibabayad ni employee bago I pasa sa government agencies.
+Kunware kay sss, may loans ka kay SSS, and dinetermine mo kay SSS na 500 lang babayarin
+mo for example, 500 lang babayarin mo kay… sakanya dun sa loan mo, 500 pesos ang
+imiminus monthly, ganon lang siya.
+I: Yung sa ano nga pala, yung sa payslip po ba, may difference po ba yung contractual sa
+regular?
+E: Payslip?
+I: Like kunware sa contractual wala silang… ano ba yan…
+E: Oo may difference, kasi si regular may mga ano siya ibang items or data na wala sa agency.
+Kasi si regular meron siyang healthcard, wala kay agency yun, kay regular bumabayad siya
+ng healthcard, tapos other payments pa, dito kasi merong st. peter, inaayos din ni
+accounting, kung mababawasan ka di mo makikita sa payslip ni agency. So yung regular may
+healthcard, st.peter, which is wala dun sa payslip ni agency.
+I: Meron po bang copy ng payslip ng contractual?
+E: Ang contractual kasi dumidiretso na sa ano, sa employees nila pag ka dala dito.
+I: Dumidiretso na sa?
+E: Sa empleyado. Tapos I didisclose din natin kasi kung ano eh, third party na kasi kumbaga
+di ko na hawak yun.
+I: Sige po.
+E: AWOL Employees, nasagot ko ba to? Sinabi ko lang bakit sila nag A-AWOL eh. Ito
+regarding sa ano AWOL Employees, noh How employees that decide to leave, siyempre
+absent without leave ano sila, di na sila nagpaalam, pero meron kasing formal process pa
+to kapag sa agency. Siyempre pag ang AWOL ka sa agency, may ano ka, may bad record ka.
+Kumbaga imbis after contract, pwede ka pang makabalik after ano sometime kung gusto
+mo ulit pero magiging problema mo, magkakaroon ka ng bad record.
+Tapos if AWOL naman tapos di ka pumasok, tapos nag decide ka nalang na ano na
+dineclare ka as AWOL, tapos gusto mo mag clear or kahit papaano gusto mong formally na
+makapag leave, magpapasa ka ng resignation or mag c-clearance ka kay ano kay agency.
+Pag dito naman ganun din kailangan ng formal resignation pero pag AWOL ka, bigay ka
+nalang ng ano… kasi kakausapin ka naman, kunwari nag AWOL kung bakit, kung valid ba
+yung pag AWOL mo. Kasi minsan diba meron tayong ano problema, eh di tayo makapag
+sabi na kasi matagal na tayo Nawala, minsan nakakahiya. Uhh kinakausap parin naman
+namin para kahit papaano maisalba, lalo na yung mga matatagal nang empleyado,
+siyempre nagkakaproblema, sayang naman yung years na nagtrabaho sila dito, tapos nag
+AWOL siya tas biglang matatanggal, kahit papaano winoworkout naman ni HR yung ganon
+para at least maibalik siya, kung gusto nyia mag pahinga muna, pahinga muna.
+I: Paano po kapag di nakapag pasa ng leave form?
+E: Di nakapag pasa? AWOL siya, Edi absent without leave, depende naman yan kung di siya
+babalik kahit buwan, siyempre imposible naman buwan na without notification, at least 2
+to 3 days, maximum of 4 days to 1 week. kailangan mag bigay ka ng resignation para at
+least understandable yung pag hindi mo pag pasok at makapag clearance ka, kasi subject
+rin sa ano eh, subject rin sa yung employer or dun sa work process niya na Nawala siya, nag
+suffer yung production which is dapat bibigyan siya ng kapalit tapos di papasok, na walang
+pasabi, sino ba naman may gusto nun.
+I: Pano po yung process ng remittance po?
+E: Yung from accounting bank tas papunta na sa tao?
+I: Yes po.
+E: Ayun nga yung sinabi ko kanina, approval so yung pag punta sa accounting may
+determined numbers na yun, kung magkano yung babayaran or ibibigay ni accounting sa
+bank para si bank ang mag didisperse ng wages or salary papunta sa mga tao. From
+accounting may numbers na for approval or chinecheck nila naka check or bank transfer
+papunta dun sa ano sa specific bank, tas si bank I didisperse niya sa kung sino naka
+register sa payroll account ng company, sa company na sineserve nila tapos once
+approved I didisperse na yung salary sa bawat tao.
+I: Tuwing kelan nangyayari ang remittance?
+E: The day or half day lang, kasi once na nasa banko na bayad na, saglit nalang, mga halfday or the next day nandiyan na yan.
+I: Kasabay po ba to ng payroll?
+E: Oo, Remittance na mismo ah, yun na mismo. Kasi ano na siya uh hindi naman natin
+binibigay na isa isa, kasi may mga incident tayo na nakawan kasi kaka ano lang, para
+maiwasan natin yung ano, yung tinatawag na mainit sa mata, kasi nga kung tao ang pipick
+doon, or bibigyan ka ng suweldo, Malaki ang chance na makuha or mawala kasi nga dala
+dala nga nila, di katulad ng kay ATM, pwede mo ma access online pwede mo withdraw by
+gcash or transfer sa iba tas smart padala, or mismong sila mismo mag wiwithdraw para
+transparent na makikita nila na yun talaga nakuha nila.
+5
+th Interview Transcript
+I: sa cut off period po, tuwing kailan pina-process ang sweldo at kailan makukuha?
+HRA: So Wednesday ang cut off, so Wednesday siya bibilangin. Tapos same day bibilangin
+siya, kasi diba Wednesday mag p-payroll, Tuesday para ang pinaka last day na bibilangin,
+yung pinaka cut off period, Wednesday ng umaga bibilangin yun, pwedeng hapon meron na
+or tomorrow… uhh Thursday I mean.
+I: Paano po pag nag karoon po ng discrepancies from accounting side, paano po yung pag
+handle niyo doon?
+HRA: Paanong discrepancy?
+I: Kapag po may mali sa DTR, or sa computation or…
+HRA: Ah okay, so pag kulang ng isang araw, binilang naming tas kulang ng isang araw, so ang
+inaano namin is adjustment, tinatawag na adjustment, So the next ano, papasok siya sa sa
+susunod.
+I: Ah sa adjustment na po siya papasok?
+HRA: Oo sa adjustment na siya papasok. Pero kung sakali naman na di siya nasama sa
+bilang, diba nag double check na kayo tas di na siya na sama, kunware wala pangalan niya
+di naipasok pero inaprubahan naman, so lahat sumweldo, siya lang wala kasi wala nga siya
+dun sa listahan blanko yung ano nya, So pag may ganong discrepancy, nilalapit na namin,
+nag uusap si Accounting tsaka si purchasing, sila na yung nag rerelease ng kwan, rereleasan
+na nila ng ano ng pera na. Kunware mga isa, dalawa lang ganun, pero ganun lang di siya,
+bihira siya.
+I: Kapag ka ano naman po, early or late mag time out for break, what if late ang pag time in
+after break.
+HRA: Ang ginagawa naming is disciplinary measures na kasi una bibigyan natin ng warning
+muna, kasi pwedeng ano lang, human factor medyo na late napasarap ng pahinga, human
+factor yun. Pero sa HR kasi, kumbaga regulations ni company na mag time in ka in time.
+Before one tapos after 12. So yung ganon sasabihan natin ng warning, pag wala parin,
+sabihin natin habitually niya ginagawa bibigyan na natin ng disciplinary measures, bibigay
+tayo memo, pero pag paulit ulit parin naka ilang memos na siya, bibigyan natin ng
+suspension. Uhh 1 to 2 memos okay pa yun, tapos pag umulit parin pangatlo suspended na
+siya, pag habitually parin, its either sususpend natin siya ulit or pwede siya ma terminate.
+I: Pero kapag na late siya, kino-consider niyo parin yung bawas nun or?
+HRA: Ah hinde hinde, wala tayong ganun, kasi ng amahirap na sa law, kaya di na natin I
+coconsider. Add ko lang din sa ano, kung sa computation kulang, is kino-compute lang
+naming yung exact amount, binabawas nalang naming siya sa oras, pwedeng ganon.
+Kumbaga pwede ganon, nagcoconsider naman kami minsan.
+I: How are lates computed?
+HRA: Kung babasihin mo sa company handbook, 15 minutes equals to minus 30 minutes ng
+hourly rate, tapos meron naman after ng 1 hour, meron dun half. Pero hindi na naming siya
+pinapractice, bakit? If reasonable naman, kung late niya gusto niya parin pumasok, nag
+coconsider tayo kahit nandun sa handbook, kung valid naman yung reasons, di natin
+cocomputin, di natin siya babawas, kino-compute lang natin yung as is niya. Mostly inaapply
+naming kung late man or kulang yung oras is ano lang kung ano lang yung disciplinary actions
+sa kanila, kunware 8 hours ang pasok, so 7-4, 1 hour ka late so pumasok ka alas otso, so ang
+bilang nalang sayo is 7 hours, as long as late mo is valid. Kumbaga “Uh sir may aksidente po
+nangyari” tumatanggap naman kami ng ganun as proof or as a reason para dun sa late, pero
+wala tayo ano, di tayo nag dededuct, no deduction, kahit late, yung ano lang yung time, kung
+ano man di valid yung ano, is ano nga nag aano kami ng disciplinary measures, yung papel,
+yung memo nag issue kami.
+I: May ibang term pa po ba kayo na ginagamit pag tawag sa mga contractual po ba? Or
+contractual talaga?
+HRA: Ah yes yun lang, contractual.
+I: Ano po yung differences ni Contractual at Probi?
+HRA: De si yun nga, naka probi ang ano nya, 6 months is contractual so probi yun. Its either
+cocontinue mo papunta regularization or extension na kahit 1 to two months kase gusto mo
+pa mapakita performance mo.
+I: Ano po yung agency na namemention niyo po?
+HRA: Metro Power Services Agency.
+I: Sa payroll po, after ng approval ng boss sino po yung mag aabot ng payroll report sa bank?
+HRA: After ng approval ng boss, papasa ni accounting sa designated bank kasi siya naman
+in charge ng lahat ng bank transfer tapos uhh… and other concern regarding sa bank to bank
+transactions.
+I: What are the basis of dependents?
+HRA: Ang basis ng dependent is… siyempre pag single ka, ano dependent mo? Wala pa,
+blanko. Pag single ka wala pa, pwede siyang maging optional, panong optional? Kasi ang
+dependent naman talaga is anak, pero sa ibang mga mandatory natin, pag-ibig, SSS, pwede
+kang mag lagay ng dependent kung sino, kung magulang okay lang, kapatid okay lang din,
+kung asawa okay lang din. Kung hiwalay na kayo, pwede mo siyang di i-declare, pero
+siyempre yung legal na ano mo is kung mamatay ka at siyang nakalagay na dependent mo,
+talo ka, bakit? Kasi sakanya pupunta lahat ng pera mo, kaya dapat regularly updated tayo,
+nag uupdate, so heads up lang din namin to para ma inform yung mga employees namin.
+Kaya kinukuha ang dependents is para malaman din naming yung anak, kung sino man
+makikinabang kung sakali, kasi kung wala na rin magulang wala na rin dependent, eh pero
+may tinuturing siyang dependent at least in case ng emergency contact pwede naming
+tawagin yung tao. Tas legally na ba siya makapag decide kaya nilalagyan ng age para alam
+naming kung makapag decide na siya o hinde. Isa yun sa mga factors nga.
+I: Does it have any effect on payroll?
+HRA: Ah wala wala, ano yun di siya kasama.
+I: Sa gross pay po, kasama na po ba dun yung bonuses? or naka additional po ba yun?
+HRA: Hindi kasama yun, bonuses iba pa yun. Ano yun iba pa yun, kasi sa ibang companies
+ang alam ko ang gross pay siyempre may mga additionals additionals sila, tsaka sila mag
+dededuct para makuha yung pinaka net niya. Bonuses, di naman mandatory yun bonuses so
+additionals nalang yun, pero 13 month is mandatory.

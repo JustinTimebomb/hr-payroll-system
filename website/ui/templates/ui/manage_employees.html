@@ -1,0 +1,1586 @@
+{% extends 'ui/base_modern.html' %}
+
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Manage Employees{% endblock %}
+
+{% block page_css %}
+<style>
+    body {
+        background-color: #f8f9fc;
+        font-family: 'Nunito', sans-serif;
+    }
+    
+    .main-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(33, 40, 50, 0.15);
+        overflow: hidden;
+    }
+    
+    .card-header {
+        background: #4e73df;
+        color: white;
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+        opacity: 0.1;
+    }
+    
+    .card-header .title-section {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .card-header h5 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.5rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+    }
+
+    .card-header h5 .material-symbols-outlined {
+        font-size: 1.75rem;
+        vertical-align: middle;
+    }
+    
+    .header-actions {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+    
+    .btn-add-employee {
+        background: linear-gradient(45deg, #1cc88a, #13855c);
+        border: none;
+        border-radius: 25px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        color: white;
+        cursor: pointer;
+    }
+    
+    .btn-add-employee:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        background: linear-gradient(45deg, #13855c, #1cc88a);
+        color: white;
+    }
+
+    .btn-add-employee .material-symbols-outlined,
+    .btn-view-archived .material-symbols-outlined {
+        font-size: 1.1rem;
+        vertical-align: middle;
+    }
+    
+    .btn-view-archived {
+        background: rgba(255, 255, 255, 0.9);
+        color: #5a5c69;
+        border: 2px solid transparent;
+        border-radius: 25px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-view-archived:hover {
+        background: white;
+        color: #5a5c69;
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .table-container {
+        background: white;
+        border-radius: 0 0 15px 15px;
+        overflow: hidden;
+    }
+    
+    .table {
+        margin: 0;
+    }
+    
+    .table thead th {
+        background: linear-gradient(135deg, #f8f9fc 0%, #eaecf4 100%);
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #5a5c69;
+        font-size: 0.75rem;
+    }
+    
+    .table tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #e3e6f0;
+    }
+    
+    .table tbody tr:hover {
+        background: linear-gradient(135deg, #f8f9fc 0%, #eef2ff 100%);
+        transform: scale(1.01);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .table tbody td {
+        padding: 1.2rem 1.5rem;
+        vertical-align: middle;
+        border: none;
+    }
+    
+    .employee-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .employee-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #4e73df;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        box-shadow: 0 4px 8px rgba(78, 115, 223, 0.2);
+    }
+    
+    .employee-details h6 {
+        margin: 0 0 0.2rem 0;
+        font-weight: 700;
+        color: #5a5c69;
+        font-size: 1rem;
+    }
+    
+    .employee-id {
+        font-size: 0.8rem;
+        color: #858796;
+        font-weight: 500;
+    }
+    
+    .position-info .position-title {
+        font-weight: 700;
+        color: #5a5c69;
+        margin: 0 0 0.2rem 0;
+        font-size: 0.9rem;
+    }
+    
+    .department-name {
+        font-size: 0.8rem;
+        color: #858796;
+        margin: 0;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .status-badge.probationary {
+        background: linear-gradient(45deg, #f6c23e, #dda20a);
+        color: white;
+    }
+    
+    .status-badge.regular {
+        background: linear-gradient(45deg, #1cc88a, #13855c);
+        color: white;
+    }
+    
+    .status-badge.contractual {
+        background: linear-gradient(45deg, #36b9cc, #258391);
+        color: white;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-weight: 500;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        border: 2px solid transparent;
+        position: relative;
+    }
+
+    /* Edit Button - Blue Theme (Always Visible) */
+    .action-btn.edit {
+        background: linear-gradient(45deg, #4e73df, #5a82e6);
+        color: white;
+        border-color: #4e73df;
+    }
+
+    .action-btn.edit:hover {
+        background: linear-gradient(45deg, #224abe, #4e73df);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(78, 115, 223, 0.3);
+        border-color: #224abe;
+    }
+
+    /* Archive Button - Red/Orange Theme (Always Visible) */
+    .action-btn.archive {
+        background: linear-gradient(45deg, #e74a3b, #ec5e50);
+        color: white;
+        border-color: #e74a3b;
+    }
+
+    .action-btn.archive:hover {
+        background: linear-gradient(45deg, #c0392b, #e74a3b);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(231, 74, 59, 0.3);
+        border-color: #c0392b;
+    }
+
+    /* Icon styling for better visibility */
+    .action-btn .material-symbols-outlined {
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    /* Specific icon styling for better recognition */
+    .action-btn.edit .material-symbols-outlined {
+        /* Edit icon - pencil/pen for editing */
+    }
+
+    .action-btn.archive .material-symbols-outlined {
+        /* Archive icon - box for archiving */
+    }
+
+    /* Add subtle animation on hover */
+    .action-btn:hover .material-symbols-outlined {
+        transform: scale(1.1);
+        transition: transform 0.2s ease;
+    }
+
+    /* Optional: Add tooltips with better styling */
+    .action-btn[data-bs-toggle="tooltip"] {
+        position: relative;
+    }
+
+    /* Ensure buttons are easily distinguishable for accessibility */
+    .action-btn.edit {
+        /* Blue edit button - already styled above */
+    }
+
+    .action-btn.archive {
+        /* Red archive button - already styled above */
+    }
+
+    /* Add focus states for keyboard navigation */
+    .action-btn:focus {
+        outline: 3px solid rgba(78, 115, 223, 0.5);
+        outline-offset: 2px;
+    }
+
+    .action-btn.archive:focus {
+        outline-color: rgba(231, 74, 59, 0.5);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #858796;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: #d1d3e2;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state h4 {
+        color: #5a5c69;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+
+    
+    /* Modal Styles - Enhanced for better visibility */
+    .modal-backdrop {
+        background-color: rgba(0, 0, 0, 0.7) !important;
+        backdrop-filter: blur(2px);
+    }
+    
+    .modal-content {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 2rem 4rem rgba(0, 0, 0, 0.3);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+    
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+    
+    .modal-header {
+        background: #4e73df;
+        color: white;
+        border-radius: 15px 15px 0 0;
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+    
+    .modal-title {
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+    
+    .btn-close {
+        filter: brightness(0) invert(1);
+        opacity: 0.8;
+    }
+    
+    .modal-body {
+        padding: 2rem;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    
+    .form-section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #4e73df;
+        margin: 2rem 0 1rem 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e3e6f0;
+        position: relative;
+    }
+    
+    .form-section-title:first-child {
+        margin-top: 0;
+    }
+    
+    .form-section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 50px;
+        height: 2px;
+        background: #4e73df;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #5a5c69;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-label.required::after {
+        content: " *";
+        color: #e74a3b;
+        font-weight: 700;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e3e6f0;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        background: #fafbfc;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        background: white;
+    }
+    
+    .form-text {
+        font-size: 0.8rem;
+        color: #858796;
+        margin-top: 0.25rem;
+    }
+    
+    .modal-footer {
+        padding: 1.5rem 2rem;
+        border-top: 1px solid #e3e6f0;
+        background: #f8f9fc;
+    }
+    
+    .modal-footer .btn {
+        border-radius: 25px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .spouse-field {
+        display: none;
+    }
+    
+    .spouse-field.show {
+        display: block;
+    }
+    
+    /* Only show validation errors AFTER form submission attempt */
+    .form-control.is-invalid, .form-select.is-invalid {
+        border-color: #e74a3b;
+    }
+    
+    .invalid-feedback {
+        color: #e74a3b;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+        display: none; /* Hidden by default */
+    }
+    
+    /* Only show validation errors when form has was-validated class */
+    .was-validated .form-control:invalid ~ .invalid-feedback,
+    .was-validated .form-select:invalid ~ .invalid-feedback {
+        display: block;
+    }
+    
+    .was-validated .form-control:invalid,
+    .was-validated .form-select:invalid {
+        border-color: #e74a3b;
+    }
+    
+    /* Loading state for position dropdown */
+    .form-select:disabled {
+        background-color: #f8f9fc;
+        opacity: 0.7;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .card-header {
+            padding: 1rem;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .card-header h5 {
+            font-size: 1.2rem;
+        }
+        
+        .header-actions {
+            flex-direction: column;
+            gap: 0.5rem;
+            width: 100%;
+        }
+        
+        .btn-add-employee,
+        .btn-view-archived {
+            width: 100%;
+            text-align: center;
+        }
+        
+        .table-responsive {
+            font-size: 0.85rem;
+        }
+        
+        .employee-info {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Main Employee Management Card -->
+    <div class="card main-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="title-section">
+                <h5 class="mb-0">
+                    <span class="material-symbols-outlined me-3">groups</span>Employee Management
+                </h5>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'archived_employees_list' %}" class="btn-view-archived">
+                    <span class="material-symbols-outlined me-2">archive</span>View Archived
+                </a>
+                <button type="button" class="btn-add-employee" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                    <span class="material-symbols-outlined me-2">add</span>Add New Employee
+                </button>
+            </div>
+        </div>
+        
+        <!-- Employee Table -->
+        <div class="table-container">
+            {% if employees %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Position</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Hired Date</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employees %}
+                        <tr>
+                            <td>
+                                <div class="employee-info">
+                                    <div class="employee-avatar">
+                                        {{ emp.personnel.name|first }}
+                                    </div>
+                                    <div class="employee-details">
+                                        <h6>{{ emp.personnel.name }}</h6>
+                                        <div class="employee-id">ID: {% if emp.personnel.system_account %}{{ emp.personnel.system_account.username }}{% else %}{{ emp.personnel.employee_id|to_username_format }}{% endif %}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="position-info">
+                                    <div class="position-title">{{ emp.position.position_name|default:"No Position" }}</div>
+                                    <div class="department-name">{{ emp.department.name|default:"No Department" }}</div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="status-badge {{ emp.status|lower }}">{{ emp.status }}</span>
+                            </td>
+                            <td class="text-center">
+                                <strong>{{ emp.date_hired|date:"M d, Y"|default:"Not Set" }}</strong>
+                            </td>
+                            <td class="text-center">
+                                <div class="action-buttons justify-content-center">
+                                    <button type="button" class="action-btn edit edit-employee-btn"
+                                            data-employee-id="{{ emp.personnel.id }}"
+                                            data-bs-toggle="tooltip"
+                                            title="Edit Employee Information"
+                                            aria-label="Edit {{ emp.personnel.name }}">
+                                        <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                                    </button>
+                                    <button type="button" class="action-btn archive archive-btn"
+                                            data-id="{{ emp.personnel.id }}"
+                                            data-name="{{ emp.personnel.name }}"
+                                            data-bs-toggle="tooltip"
+                                            title="Archive Employee (Remove from Active List)"
+                                            aria-label="Archive {{ emp.personnel.name }}">
+                                        <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <span class="material-symbols-outlined" style="font-size: 4rem; color: #6c757d;">groups</span>
+                <h4>No Active Employees Found</h4>
+                <p class="mb-3">Get started by adding your first employee using the "Add New Employee" button above.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Add Employee Modal (HIDDEN BY DEFAULT) -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1" aria-labelledby="addEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content">
+            <form id="addEmployeeForm" method="post" novalidate>
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addEmployeeModalLabel">
+                        <i class="fas fa-user-plus me-2"></i>Add New Employee
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Personal Information Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </h3>
+                        <div class="row">
+                            <!-- SEPARATED NAME FIELDS -->
+                            <div class="col-md-4 mb-3">
+                                <label for="first_name" class="form-label required">First Name</label>
+                                <input type="text" id="first_name" name="first_name" class="form-control" required placeholder="First name">
+                                <div class="invalid-feedback">Please enter the first name.</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="middle_name" class="form-label">Middle Name</label>
+                                <input type="text" id="middle_name" name="middle_name" class="form-control" placeholder="Middle name (optional)">
+                                <div class="form-text">Optional</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="last_name" class="form-label required">Last Name</label>
+                                <input type="text" id="last_name" name="last_name" class="form-control" required placeholder="Last name">
+                                <div class="invalid-feedback">Please enter the last name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="birthdate" class="form-label required">Birthdate</label>
+                                <input type="date" id="birthdate" name="birthdate" class="form-control" required>
+                                <div class="form-text">Format: mm/dd/yyyy</div>
+                                <div class="invalid-feedback">Please enter a valid birthdate.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="birth_place" class="form-label required">Place of Birth</label>
+                                <input type="text" id="birth_place" name="birth_place" class="form-control" required placeholder="Required for official records">
+                                <div class="invalid-feedback">Please enter the place of birth.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="marital_status" class="form-label required">Civil Status</label>
+                                <select id="marital_status" name="marital_status" class="form-select" required>
+                                    <option value="">-- Select Status --</option>
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Widowed">Widow/er</option>
+                                    <option value="Separated">Separated</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a civil status.</div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="present_address" class="form-label required">Present Address</label>
+                                <textarea id="present_address" name="present_address" class="form-control" rows="3" required placeholder="Current residence"></textarea>
+                                <div class="invalid-feedback">Please enter the present address.</div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="provincial_address" class="form-label">Provincial Address</label>
+                                <textarea id="provincial_address" name="provincial_address" class="form-control" rows="3" placeholder="Can be same as present; useful for contact during emergencies"></textarea>
+                                <div class="form-text">Optional - useful for emergency contact</div>
+                            </div>
+                            <div class="col-md-6 mb-3 spouse-field">
+                                <label for="spouse_name" class="form-label required">Spouse's Name</label>
+                                <input type="text" id="spouse_name" name="spouse_name" class="form-control" placeholder="Enter spouse's full name">
+                                <div class="invalid-feedback">Please enter spouse's name.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-phone me-2"></i>Contact Information
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="contact_number" class="form-label required">Mobile Number</label>
+                                <input type="tel" id="contact_number" name="contact_number" class="form-control" required placeholder="09xxxxxxxxx" pattern="09[0-9]{9}">
+                                <div class="form-text">For emergency contact and notifications</div>
+                                <div class="invalid-feedback">Please enter a valid 11-digit mobile number starting with 09.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="emergency_contact_name" class="form-label required">Emergency Contact Name</label>
+                                <input type="text" id="emergency_contact_name" name="emergency_contact_name" class="form-control" required placeholder="Emergency contact person">
+                                <div class="invalid-feedback">Please enter emergency contact name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="emergency_contact_number" class="form-label required">Emergency Contact Number</label>
+                                <input type="tel" id="emergency_contact_number" name="emergency_contact_number" class="form-control" required placeholder="09xxxxxxxxx" pattern="09[0-9]{9}">
+                                <div class="form-text">Critical for safety protocols</div>
+                                <div class="invalid-feedback">Please enter a valid emergency contact number.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employment Details Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-briefcase me-2"></i>Employment Details
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="department" class="form-label required">Department</label>
+                                <select id="department" name="department" class="form-select" required>
+                                    <option value="">-- Select Department --</option>
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">Please select a department.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="position" class="form-label required">Position</label>
+                                <select id="position" name="position" class="form-select" required disabled>
+                                    <option value="">-- Select a department first --</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a position.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="date_hired" class="form-label required">Date Hired</label>
+                                <input type="date" id="date_hired" name="date_hired" class="form-control" required>
+                                <div class="form-text">Start of probation; used to track regularization date</div>
+                                <div class="invalid-feedback">Please enter the date hired.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="latest_evaluation" class="form-label">Latest Evaluation Date</label>
+                                <input type="date" id="latest_evaluation" name="latest_evaluation" class="form-control">
+                                <div class="form-text">Optional; for performance tracking</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="basic_salary" class="form-label required">Salary Rate (Daily)</label>
+                                <input type="number" id="basic_salary" name="basic_salary" class="form-control" step="0.01" min="{{ minimum_wage }}" required placeholder="{{ basic_salary_rate }}" value="{{ basic_salary_rate }}">
+                                <div class="form-text">Standard rate: ₱{{ basic_salary_rate }}/day (Minimum: ₱{{ minimum_wage }}/day)</div>
+                                <div class="invalid-feedback">Please enter a valid salary rate (minimum ₱{{ minimum_wage }}/day).</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="shift" class="form-label required">Shift Schedule</label>
+                                <select id="shift" name="shift" class="form-select" required>
+                                    <option value="">-- Select Shift --</option>
+                                    {% for shift in shifts %}
+                                        <option value="{{ shift.id }}">{{ shift.name }} ({{ shift.start_time|time:"g:i A" }} - {{ shift.end_time|time:"g:i A" }})</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Morning, Afternoon, Rotating — depends on department</div>
+                                <div class="invalid-feedback">Please select a shift schedule.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="biometrics_id" class="form-label">Biometrics ID</label>
+                                <input type="text" id="biometrics_id" name="biometrics_id" class="form-control" placeholder="Must match ZKTeco device">
+                                <div class="form-text">Optional - Leave blank if biometrics not yet enrolled</div>
+                                <div class="invalid-feedback">Please enter the biometrics ID.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Government & Benefits Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-id-card me-2"></i>Government & Benefits
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="sss" class="form-label">SSS Number</label>
+                                <input type="text" id="sss" name="sss_number" class="form-control" placeholder="34-1234567-8" pattern="[0-9]{2}-[0-9]{7}-[0-9]{1}" maxlength="12">
+                                <div class="form-text">Optional - Leave blank if employee doesn't have SSS yet (Format: 34-1234567-8)</div>
+                                <div class="invalid-feedback">Please enter a valid SSS number (format: 34-1234567-8).</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="philhealth" class="form-label">PhilHealth Number</label>
+                                <input type="text" id="philhealth" name="philhealth" class="form-control" placeholder="12-345678901-2">
+                                <div class="form-text">Optional - Leave blank if employee doesn't have PhilHealth yet</div>
+                                <div class="invalid-feedback">Please enter a valid PhilHealth number.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="pag_ibig" class="form-label">Pag-IBIG Number</label>
+                                <input type="text" id="pag_ibig" name="pag_ibig" class="form-control" placeholder="1234-5678-9012">
+                                <div class="form-text">Optional - Leave blank if employee doesn't have Pag-IBIG yet</div>
+                                <div class="invalid-feedback">Please enter a valid Pag-IBIG number.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="tin" class="form-label">TIN (Tax Identification Number)</label>
+                                <input type="text" id="tin" name="tin" class="form-control" placeholder="123-456-789-000">
+                                <div class="form-text">Optional - Leave blank if employee doesn't have TIN yet</div>
+                                <div class="invalid-feedback">Please enter a valid TIN.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Save Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Employee Modal (HIDDEN BY DEFAULT) -->
+<div class="modal fade" id="editEmployeeModal" tabindex="-1" aria-labelledby="editEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editEmployeeForm" method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" id="edit_employee_id" name="employee_id">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editEmployeeModalLabel">
+                        <i class="fas fa-user-edit me-2"></i>Edit Employee
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Personal Information Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </h3>
+                        <div class="row">
+                            <!-- SEPARATED NAME FIELDS -->
+                            <div class="col-md-4 mb-3">
+                                <label for="edit_first_name" class="form-label required">First Name</label>
+                                <input type="text" id="edit_first_name" name="first_name" class="form-control" required placeholder="First name">
+                                <div class="invalid-feedback">Please enter the first name.</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="edit_middle_name" class="form-label">Middle Name</label>
+                                <input type="text" id="edit_middle_name" name="middle_name" class="form-control" placeholder="Middle name (optional)">
+                                <div class="form-text">Optional</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="edit_last_name" class="form-label required">Last Name</label>
+                                <input type="text" id="edit_last_name" name="last_name" class="form-control" required placeholder="Last name">
+                                <div class="invalid-feedback">Please enter the last name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_birthdate" class="form-label required">Birthdate</label>
+                                <input type="date" id="edit_birthdate" name="birthdate" class="form-control" required>
+                                <div class="form-text">Format: mm/dd/yyyy</div>
+                                <div class="invalid-feedback">Please enter a valid birthdate.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_birth_place" class="form-label required">Place of Birth</label>
+                                <input type="text" id="edit_birth_place" name="birth_place" class="form-control" required placeholder="Required for official records">
+                                <div class="invalid-feedback">Please enter the place of birth.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_marital_status" class="form-label required">Civil Status</label>
+                                <select id="edit_marital_status" name="marital_status" class="form-select" required>
+                                    <option value="">-- Select Status --</option>
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Widowed">Widow/er</option>
+                                    <option value="Separated">Separated</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a civil status.</div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="edit_present_address" class="form-label required">Present Address</label>
+                                <textarea id="edit_present_address" name="present_address" class="form-control" rows="3" required placeholder="Current residence"></textarea>
+                                <div class="invalid-feedback">Please enter the present address.</div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="edit_provincial_address" class="form-label">Provincial Address</label>
+                                <textarea id="edit_provincial_address" name="provincial_address" class="form-control" rows="3" placeholder="Can be same as present; useful for contact during emergencies"></textarea>
+                                <div class="form-text">Optional - useful for emergency contact</div>
+                            </div>
+                            <div class="col-md-6 mb-3 edit-spouse-field">
+                                <label for="edit_spouse_name" class="form-label required">Spouse's Name</label>
+                                <input type="text" id="edit_spouse_name" name="spouse_name" class="form-control" placeholder="Enter spouse's full name">
+                                <div class="invalid-feedback">Please enter spouse's name.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-phone me-2"></i>Contact Information
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_contact_number" class="form-label required">Mobile Number</label>
+                                <input type="tel" id="edit_contact_number" name="contact_number" class="form-control" required placeholder="09xxxxxxxxx" pattern="09[0-9]{9}">
+                                <div class="form-text">For emergency contact and notifications</div>
+                                <div class="invalid-feedback">Please enter a valid 11-digit mobile number starting with 09.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_emergency_contact_name" class="form-label required">Emergency Contact Name</label>
+                                <input type="text" id="edit_emergency_contact_name" name="emergency_contact_name" class="form-control" required placeholder="Emergency contact person">
+                                <div class="invalid-feedback">Please enter emergency contact name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_emergency_contact_number" class="form-label required">Emergency Contact Number</label>
+                                <input type="tel" id="edit_emergency_contact_number" name="emergency_contact_number" class="form-control" required placeholder="09xxxxxxxxx" pattern="09[0-9]{9}">
+                                <div class="form-text">Critical for safety protocols</div>
+                                <div class="invalid-feedback">Please enter a valid emergency contact number.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employment Details Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-briefcase me-2"></i>Employment Details
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_department" class="form-label required">Department</label>
+                                <select id="edit_department" name="department" class="form-select" required>
+                                    <option value="">-- Select Department --</option>
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">Please select a department.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_position" class="form-label required">Position</label>
+                                <select id="edit_position" name="position" class="form-select" required>
+                                    <option value="">-- Select a department first --</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a position.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_date_hired" class="form-label required">Date Hired</label>
+                                <input type="date" id="edit_date_hired" name="date_hired" class="form-control" required>
+                                <div class="form-text">Start of probation; used to track regularization date</div>
+                                <div class="invalid-feedback">Please enter the date hired.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_latest_evaluation" class="form-label">Latest Evaluation Date</label>
+                                <input type="date" id="edit_latest_evaluation" name="latest_evaluation" class="form-control">
+                                <div class="form-text">Optional; for performance tracking</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_basic_salary" class="form-label required">Salary Rate (Daily)</label>
+                                <input type="number" id="edit_basic_salary" name="basic_salary" class="form-control" step="0.01" min="{{ minimum_wage }}" required placeholder="{{ basic_salary_rate }}">
+                                <div class="form-text">Standard rate: ₱{{ basic_salary_rate }}/day (Minimum: ₱{{ minimum_wage }}/day)</div>
+                                <div class="invalid-feedback">Please enter a valid salary rate (minimum ₱{{ minimum_wage }}/day).</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_shift" class="form-label required">Shift Schedule</label>
+                                <select id="edit_shift" name="shift" class="form-select" required>
+                                    <option value="">-- Select Shift --</option>
+                                    {% for shift in shifts %}
+                                        <option value="{{ shift.id }}">{{ shift.name }} ({{ shift.start_time|time:"g:i A" }} - {{ shift.end_time|time:"g:i A" }})</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Morning, Afternoon, Rotating — depends on department</div>
+                                <div class="invalid-feedback">Please select a shift schedule.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_biometrics_id" class="form-label">Biometrics ID</label>
+                                <input type="text" id="edit_biometrics_id" name="biometrics_id" class="form-control" placeholder="Must match ZKTeco device">
+                                <div class="form-text">Optional - Leave blank if biometrics not yet enrolled</div>
+                                <div class="invalid-feedback">Please enter the biometrics ID.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Government & Benefits Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-id-card me-2"></i>Government & Benefits
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_sss" class="form-label">SSS Number</label>
+                                <input type="text" id="edit_sss" name="sss_number" class="form-control" placeholder="34-1234567-8" pattern="[0-9]{2}-[0-9]{7}-[0-9]{1}" maxlength="12">
+                                <div class="form-text">Optional - Leave blank if employee doesn't have SSS yet (Format: 34-1234567-8)</div>
+                                <div class="invalid-feedback">Please enter a valid SSS number (format: 34-1234567-8).</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_philhealth" class="form-label">PhilHealth Number</label>
+                                <input type="text" id="edit_philhealth" name="philhealth" class="form-control" placeholder="12-345678901-2">
+                                <div class="form-text">Optional - Leave blank if employee doesn't have PhilHealth yet</div>
+                                <div class="invalid-feedback">Please enter a valid PhilHealth number.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_pag_ibig" class="form-label">Pag-IBIG Number</label>
+                                <input type="text" id="edit_pag_ibig" name="pag_ibig" class="form-control" placeholder="1234-5678-9012">
+                                <div class="form-text">Optional - Leave blank if employee doesn't have Pag-IBIG yet</div>
+                                <div class="invalid-feedback">Please enter a valid Pag-IBIG number.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_tin" class="form-label">TIN (Tax Identification Number)</label>
+                                <input type="text" id="edit_tin" name="tin" class="form-control" placeholder="123-456-789-000">
+                                <div class="form-text">Optional - Leave blank if employee doesn't have TIN yet</div>
+                                <div class="invalid-feedback">Please enter a valid TIN.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Update Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Archive Confirmation Modal (HIDDEN BY DEFAULT) -->
+<div class="modal fade" id="archiveConfirmModal" tabindex="-1" aria-labelledby="archiveConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="archiveConfirmModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirm Archive
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-archive fa-3x text-warning mb-3"></i>
+                    <p class="mb-3">Are you sure you want to archive <strong id="archiveEmployeeName"></strong>?</p>
+                    <p class="text-muted small">This action can be undone by restoring the employee later.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <button type="button" id="confirmArchiveBtn" class="btn btn-danger">
+                    <i class="fas fa-archive me-1"></i>Archive Employee
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // --- Form Validation ---
+    const form = document.getElementById('addEmployeeForm');
+    const maritalStatusSelect = document.getElementById('marital_status');
+    const spouseField = document.querySelector('.spouse-field');
+    const spouseNameInput = document.getElementById('spouse_name');
+
+    // Show/hide spouse field based on marital status
+    maritalStatusSelect.addEventListener('change', function() {
+        if (this.value === 'Married') {
+            spouseField.classList.add('show');
+            spouseNameInput.required = true;
+        } else {
+            spouseField.classList.remove('show');
+            spouseNameInput.required = false;
+            spouseNameInput.value = '';
+        }
+    });
+
+    // Custom validation functions
+    function validateAge(birthdate) {
+        const today = new Date();
+        const birth = new Date(birthdate);
+        const age = today.getFullYear() - birth.getFullYear();
+        const monthDiff = today.getMonth() - birth.getMonth();
+        
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+            age--;
+        }
+        
+        return age >= 18;
+    }
+
+    function validateFutureDate(date) {
+        const today = new Date();
+        const inputDate = new Date(date);
+        return inputDate <= today;
+    }
+
+    function validateMobileNumber(number) {
+        const pattern = /^09[0-9]{9}$/;
+        return pattern.test(number);
+    }
+
+    function validateSSS(sss) {
+        // CORRECT PHILIPPINE SSS FORMAT: 34-1234567-8 (2 digits - 7 digits - 1 digit)
+        const pattern = /^[0-9]{2}-[0-9]{7}-[0-9]{1}$/;
+        return pattern.test(sss);
+    }
+
+    // Real-time validation (but don't show errors until form submission)
+    document.getElementById('birthdate').addEventListener('change', function() {
+        if (this.value && !validateAge(this.value)) {
+            this.setCustomValidity('Employee must be at least 18 years old.');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    document.getElementById('date_hired').addEventListener('change', function() {
+        if (this.value && !validateFutureDate(this.value)) {
+            this.setCustomValidity('Date hired cannot be in the future.');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    document.getElementById('contact_number').addEventListener('input', function() {
+        if (this.value && !validateMobileNumber(this.value)) {
+            this.setCustomValidity('Please enter a valid 11-digit mobile number starting with 09.');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    document.getElementById('emergency_contact_number').addEventListener('input', function() {
+        if (this.value && !validateMobileNumber(this.value)) {
+            this.setCustomValidity('Please enter a valid 11-digit mobile number starting with 09.');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+
+
+    // --- Archive Employee Logic ---
+    let employeeToArchiveId = null;
+
+    document.addEventListener('click', function(e) {
+        const archiveBtn = e.target.closest('.archive-btn');
+        if (archiveBtn) {
+            e.preventDefault();
+            employeeToArchiveId = archiveBtn.dataset.id;
+            document.getElementById('archiveEmployeeName').textContent = archiveBtn.dataset.name;
+            const archiveModal = new bootstrap.Modal(document.getElementById('archiveConfirmModal'));
+            archiveModal.show();
+        }
+    });
+
+    document.getElementById('confirmArchiveBtn').addEventListener('click', function() {
+        if (!employeeToArchiveId) return;
+
+        this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Archiving...';
+        this.disabled = true;
+
+        fetch(`/employees/archive/${employeeToArchiveId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert('Error archiving employee: ' + (data.error || 'Unknown error'));
+                this.innerHTML = '<i class="fas fa-archive me-1"></i>Archive Employee';
+                this.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while archiving the employee.');
+            this.innerHTML = '<i class="fas fa-archive me-1"></i>Archive Employee';
+            this.disabled = false;
+        });
+    });
+
+    // --- Add Employee Form Submission ---
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Validate form
+        if (!form.checkValidity()) {
+            e.stopPropagation();
+            form.classList.add('was-validated'); // This triggers validation error display
+            return;
+        }
+
+        // Combine name fields into full name for backend compatibility
+        const firstName = document.getElementById('first_name').value.trim();
+        const middleName = document.getElementById('middle_name').value.trim();
+        const lastName = document.getElementById('last_name').value.trim();
+        
+        let fullName = firstName;
+        if (middleName) {
+            fullName += ' ' + middleName;
+        }
+        fullName += ' ' + lastName;
+
+        const formData = new FormData(form);
+        formData.set('name', fullName); // Add combined name for backend
+        
+        const submitBtn = this.querySelector('[type="submit"]');
+        
+        // Show loading state
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+        submitBtn.disabled = true;
+
+        // Submit to the correct endpoint
+        fetch('/file_maintenance/employees/add/', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': csrfToken }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Close modal and reload page
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addEmployeeModal'));
+                modal.hide();
+                
+                // Show success message
+                alert('Employee added successfully!');
+                
+                // Reload page to show new employee
+                window.location.reload();
+            } else {
+                alert('Error: ' + (data.message || 'An unknown error occurred.'));
+                // Reset button
+                submitBtn.innerHTML = '<i class="fas fa-save me-1"></i>Save Employee';
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while submitting the form.');
+            // Reset button
+            submitBtn.innerHTML = '<i class="fas fa-save me-1"></i>Save Employee';
+            submitBtn.disabled = false;
+        });
+    });
+
+    // --- Dynamic Department/Position Dropdown (Dependent Dropdowns) ---
+    // Function to handle department/position dependency
+    function setupDepartmentPositionDropdown(departmentSelectId, positionSelectId) {
+        const departmentSelect = document.getElementById(departmentSelectId);
+        const positionSelect = document.getElementById(positionSelectId);
+
+        if (!departmentSelect || !positionSelect) {
+            console.error(`Could not find elements: ${departmentSelectId} or ${positionSelectId}`);
+            return;
+        }
+
+        departmentSelect.addEventListener('change', function() {
+            const departmentId = this.value;
+
+            // Reset position dropdown
+            positionSelect.innerHTML = '<option value="">Loading positions...</option>';
+            positionSelect.disabled = true;
+
+            if (departmentId) {
+                fetch(`/api/positions/${departmentId}/`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        positionSelect.innerHTML = '<option value="">-- Select Position --</option>';
+
+                        // Handle different response formats
+                        const positions = data.positions || data;
+
+                        if (positions && positions.length > 0) {
+                            positions.forEach(position => {
+                                const option = document.createElement('option');
+                                option.value = position.id;
+                                option.textContent = position.position_name;
+                                positionSelect.appendChild(option);
+                            });
+                            positionSelect.disabled = false;
+                        } else {
+                            positionSelect.innerHTML = '<option value="">-- No positions available for this department --</option>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching positions:', error);
+                        positionSelect.innerHTML = '<option value="">-- Error loading positions --</option>';
+                    });
+            } else {
+                positionSelect.innerHTML = '<option value="">-- Select a department first --</option>';
+            }
+        });
+    }
+
+    // Setup for Add Employee form
+    setupDepartmentPositionDropdown('department', 'position');
+
+    // Setup for Edit Employee form
+    setupDepartmentPositionDropdown('edit_department', 'edit_position');
+
+    // Set today's date as default for date hired
+    const dateHiredInput = document.getElementById('date_hired');
+    if (dateHiredInput && !dateHiredInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateHiredInput.value = today;
+    }
+
+    // --- SSS Number Auto-Formatting and Validation ---
+    document.getElementById('sss').addEventListener('input', function(e) {
+        // 1. Format the input value
+        let input = e.target.value.replace(/\D/g, ''); // Remove all non-digits
+        if (input.length > 10) {
+            input = input.substring(0, 10); // Limit to 10 digits total
+        }
+
+        let formattedInput = '';
+        if (input.length > 2) {
+            formattedInput = input.substring(0, 2) + '-';
+            if (input.length > 9) {
+                formattedInput += input.substring(2, 9) + '-' + input.substring(9);
+            } else {
+                formattedInput += input.substring(2);
+            }
+        } else {
+            formattedInput = input;
+        }
+        e.target.value = formattedInput;
+
+        // 2. Validate the formatted value only if not empty (optional field)
+        if (e.target.value && e.target.value.trim() !== '' && !validateSSS(e.target.value)) {
+            e.target.setCustomValidity('Please enter a valid SSS number (format: 34-1234567-8).');
+        } else {
+            e.target.setCustomValidity('');
+        }
+    });
+
+    document.getElementById('philhealth').addEventListener('input', function() {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.substring(0, 2) + '-' + value.substring(2);
+        }
+        if (value.length >= 14) {
+            value = value.substring(0, 14) + '-' + value.substring(14, 15);
+        }
+        this.value = value;
+    });
+
+    document.getElementById('pag_ibig').addEventListener('input', function() {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length >= 4) {
+            value = value.substring(0, 4) + '-' + value.substring(4);
+        }
+        if (value.length >= 9) {
+            value = value.substring(0, 9) + '-' + value.substring(9, 13);
+        }
+        this.value = value;
+    });
+
+    document.getElementById('tin').addEventListener('input', function() {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length >= 3) {
+            value = value.substring(0, 3) + '-' + value.substring(3);
+        }
+        if (value.length >= 7) {
+            value = value.substring(0, 7) + '-' + value.substring(7);
+        }
+        if (value.length >= 11) {
+            value = value.substring(0, 11) + '-' + value.substring(11, 14);
+        }
+        this.value = value;
+    });
+
+    // Reset form when modal is closed
+    document.getElementById('addEmployeeModal').addEventListener('hidden.bs.modal', function () {
+        form.reset();
+        form.classList.remove('was-validated'); // Remove validation errors
+        spouseField.classList.remove('show');
+        spouseNameInput.required = false;
+
+        // Reset position dropdown for add form
+        const addPositionSelect = document.getElementById('position');
+        if (addPositionSelect) {
+            addPositionSelect.innerHTML = '<option value="">-- Select a department first --</option>';
+            addPositionSelect.disabled = true;
+        }
+
+        // Clear any custom validity messages
+        const inputs = form.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            input.setCustomValidity('');
+        });
+    });
+
+    // Reset edit form when modal is closed
+    document.getElementById('editEmployeeModal').addEventListener('hidden.bs.modal', function () {
+        const editForm = document.getElementById('editEmployeeForm');
+        if (editForm) {
+            editForm.reset();
+            editForm.classList.remove('was-validated');
+        }
+
+        // Reset position dropdown for edit form
+        const editPositionSelect = document.getElementById('edit_position');
+        if (editPositionSelect) {
+            editPositionSelect.innerHTML = '<option value="">-- Select a department first --</option>';
+            editPositionSelect.disabled = true;
+        }
+
+        // Clear any custom validity messages
+        const editInputs = editForm?.querySelectorAll('input, select, textarea');
+        editInputs?.forEach(input => {
+            input.setCustomValidity('');
+        });
+    });
+
+    function populateEditForm(data) {
+        // This function receives employee data and populates the edit form fields.
+        // IDs have been corrected to match the modal's HTML.
+
+        document.getElementById('edit_employee_id').value = data.id;
+        document.getElementById('edit_first_name').value = data.first_name || '';
+        document.getElementById('edit_middle_name').value = data.middle_name || '';
+        document.getElementById('edit_last_name').value = data.last_name || '';
+        document.getElementById('edit_birthdate').value = data.birthdate || '';
+        document.getElementById('edit_birth_place').value = data.birth_place || '';
+        document.getElementById('edit_marital_status').value = data.marital_status || '';
+        document.getElementById('edit_spouse_name').value = data.spouse_name || '';
+        document.getElementById('edit_present_address').value = data.present_address || '';
+        document.getElementById('edit_provincial_address').value = data.provincial_address || '';
+        document.getElementById('edit_contact_number').value = data.contact_number || '';
+        document.getElementById('edit_emergency_contact_name').value = data.emergency_contact_name || '';
+        document.getElementById('edit_emergency_contact_number').value = data.emergency_contact_number || '';
+        document.getElementById('edit_department').value = data.department_id || '';
+        document.getElementById('edit_date_hired').value = data.date_hired || '';
+        document.getElementById('edit_latest_evaluation').value = data.latest_evaluation || '';
+        document.getElementById('edit_basic_salary').value = data.basic_salary || '';
+        document.getElementById('edit_shift').value = data.shift_id || '';
+        document.getElementById('edit_biometrics_id').value = data.biometrics_id || '';
+        document.getElementById('edit_sss').value = data.sss_number || '';
+        document.getElementById('edit_philhealth').value = data.philhealth || '';
+        document.getElementById('edit_pag_ibig').value = data.pag_ibig || '';
+        document.getElementById('edit_tin').value = data.tin || '';
+
+        // Trigger change events to handle dynamic fields
+        document.getElementById('edit_department').dispatchEvent(new Event('change'));
+        document.getElementById('edit_marital_status').dispatchEvent(new Event('change'));
+
+        // Set the position after a delay to allow the positions list to load
+        setTimeout(() => {
+            document.getElementById('edit_position').value = data.position_id || '';
+        }, 500); // Adjust delay if needed
+    }
+
+    // --- EDIT EMPLOYEE FUNCTIONALITY ---
+    const editEmployeeModal = new bootstrap.Modal(document.getElementById('editEmployeeModal'));
+    const editForm = document.getElementById('editEmployeeForm');
+
+    // Use event delegation for the edit buttons
+    document.querySelector('.table tbody').addEventListener('click', function(event) {
+        const editButton = event.target.closest('.action-btn.edit');
+        if (editButton) {
+            const employeeId = editButton.dataset.employeeId;
+            if (employeeId) {
+                // Fetch employee data from the server
+                fetch(`/api/get_employee_data/${employeeId}/`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.error) {
+                            alert(data.error);
+                        } else {
+                            populateEditForm(data); // This function should already exist in the template
+                            editEmployeeModal.show();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching employee data:', error);
+                        alert('Could not fetch employee data. Please check the console for errors.');
+                    });
+            }
+        }
+    });
+
+    // Handle the submission of the edit form
+    editForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        const employeeId = document.getElementById('edit_employee_id').value;
+        const formData = new FormData(editForm);
+
+        fetch(`/api/update_employee_data/${employeeId}/`, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                editEmployeeModal.hide();
+                location.reload(); // Reload the page to see the changes
+            } else {
+                alert('Error updating employee: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error updating employee:', error);
+            alert('Could not update employee data. Please check the console for errors.');
+        });
+    });
+
+    // --- Edit Form SSS Number Auto-Formatting and Validation (Optional Field) ---
+    document.getElementById('edit_sss').addEventListener('input', function(e) {
+        // 1. Format the input value
+        let input = e.target.value.replace(/\D/g, ''); // Remove all non-digits
+        if (input.length > 10) {
+            input = input.substring(0, 10); // Limit to 10 digits total
+        }
+
+        let formattedInput = '';
+        if (input.length > 2) {
+            formattedInput = input.substring(0, 2) + '-';
+            if (input.length > 9) {
+                formattedInput += input.substring(2, 9) + '-' + input.substring(9);
+            } else {
+                formattedInput += input.substring(2);
+            }
+        } else {
+            formattedInput = input;
+        }
+        e.target.value = formattedInput;
+
+        // 2. Validate the formatted value only if not empty (optional field)
+        if (e.target.value && e.target.value.trim() !== '' && !validateSSS(e.target.value)) {
+            e.target.setCustomValidity('Please enter a valid SSS number (format: 34-1234567-8).');
+        } else {
+            e.target.setCustomValidity('');
+        }
+    });
+});
+</script>
+{% endblock %}

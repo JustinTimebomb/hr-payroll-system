@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Preview | QCB Mfg. Corp.</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-blue: #2563eb;
+            --primary-color: #2563eb;
+            --primary-color-hover: #1d4ed8;
+            --light-blue: #eff6ff;
+            --dark-blue: #1d4ed8;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-main: #f9fafb;
+            --bg-card: #ffffff;
+            --background-white: #ffffff;
+            --background-light: #f9fafb;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --box-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-main);
+            margin: 0;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .dashboard-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 16px;
+            margin: 0;
+        }
+
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .sidebar-nav li a:hover {
+            background-color: var(--light-blue);
+            color: var(--dark-blue);
+        }
+
+        .sidebar-nav li a.active {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .nav-icon {
+            margin-right: 16px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .main-header {
+            margin-bottom: 32px;
+        }
+
+        .main-header h1 {
+            margin: 0 0 4px 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .main-header p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Dashboard Content Layout */
+        .dashboard-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            max-width: 100%;
+        }
+
+        /* Stats Overview Section */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.employees {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stat-icon.attendance {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .stat-icon.pending {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .stat-icon .material-symbols-outlined {
+            font-size: 28px;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Calendar Section */
+        .calendar-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .calendar-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* Calendar Header */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-main);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .calendar-legend {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-dot.payday {
+            background: #10b981;
+        }
+
+        .legend-dot.cutoff {
+            background: #f59e0b;
+        }
+
+        .legend-dot.custom {
+            background: #8b5cf6;
+        }
+
+        .calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .date-selectors {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .date-selectors select {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        .btn:hover {
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        /* Calendar Grid Layout */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .calendar-main {
+            padding: 1.5rem;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .calendar-sidebar {
+            background: var(--bg-main);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Mock Calendar Table */
+        .calendar-mock {
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .calendar-mock-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .calendar-mock-header div {
+            padding: 1rem 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .calendar-mock-body {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .calendar-mock-day {
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            height: 100px;
+            font-size: 0.875rem;
+            background: var(--bg-card);
+        }
+
+        .calendar-mock-day.today {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--primary-blue);
+        }
+
+        .day-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-mock-day.today .day-number {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .event-label {
+            display: block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 0.25rem;
+            color: white;
+        }
+
+        .event-label.payday {
+            background: #10b981;
+        }
+
+        .event-label.cutoff {
+            background: #f59e0b;
+            color: #92400e;
+        }
+
+        /* Sidebar Cards */
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-card .card-header {
+            padding: 1rem 1.25rem;
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-card .card-header h4 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .sidebar-card .card-body {
+            padding: 1.25rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-sizing: border-box;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-blue);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-blue);
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8125rem;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+            border-color: #f59e0b;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .help-text {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin: 0 0 1rem 0;
+            line-height: 1.4;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .calendar-main {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .calendar-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>QCB Mfg. Corp.</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#" class="active">
+                            <span class="material-symbols-outlined nav-icon">dashboard</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <span class="material-symbols-outlined nav-icon">groups</span>
+                            <span>Manage Employees</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <span class="material-symbols-outlined nav-icon">how_to_reg</span>
+                            <span>Attendance</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <span class="material-symbols-outlined nav-icon">calculate</span>
+                            <span>Payroll</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <span class="material-symbols-outlined nav-icon">description</span>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <span class="material-symbols-outlined nav-icon">settings</span>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <span class="material-symbols-outlined nav-icon">logout</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Dashboard</h1>
+                <p>Welcome back, Juan. Here's your payroll overview.</p>
+            </header>
+            
+            <div class="dashboard-content">
+                <!-- Stats Overview -->
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <div class="stat-icon employees">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">0</div>
+                            <div class="stat-label">Total Employees</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon attendance">
+                            <span class="material-symbols-outlined">fact_check</span>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">0%</div>
+                            <div class="stat-label">Attendance Rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon pending">
+                            <span class="material-symbols-outlined">pending_actions</span>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">0</div>
+                            <div class="stat-label">Pending Payrolls</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar Section -->
+                <div class="calendar-section">
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <div class="calendar-legend">
+                                <div class="legend-item">
+                                    <span class="legend-dot payday"></span>
+                                    <span>Payday</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-dot cutoff"></span>
+                                    <span>Cutoff Date</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-dot custom"></span>
+                                    <span>Custom Event</span>
+                                </div>
+                            </div>
+                            
+                            <div class="calendar-controls">
+                                <div class="date-selectors">
+                                    <select>
+                                        <option>July</option>
+                                    </select>
+                                    <select>
+                                        <option>2025</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="nav-buttons">
+                                    <button class="btn">Today</button>
+                                    <button class="btn">&lt;</button>
+                                    <button class="btn">&gt;</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="calendar-grid">
+                            <div class="calendar-main">
+                                <div class="calendar-mock">
+                                    <div class="calendar-mock-header">
+                                        <div>Mon</div>
+                                        <div>Tue</div>
+                                        <div>Wed</div>
+                                        <div>Thu</div>
+                                        <div>Fri</div>
+                                        <div>Sat</div>
+                                        <div>Sun</div>
+                                    </div>
+                                    <div class="calendar-mock-body">
+                                        <div class="calendar-mock-day"><div class="day-number">1</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">2</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">3</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">4</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">5</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">6</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">7</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">8</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">9</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">10</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">11</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">12</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">13</div><div class="event-label cutoff">Cutoff</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">14</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">15</div><div class="event-label payday">Payday</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">16</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">17</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">18</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">19</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">20</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">21</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">22</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">23</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">24</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">25</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">26</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">27</div></div>
+                                        <div class="calendar-mock-day today"><div class="day-number">28</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">29</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">30</div></div>
+                                        <div class="calendar-mock-day"><div class="day-number">31</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="calendar-sidebar">
+                                <div class="sidebar-card">
+                                    <div class="card-header">
+                                        <h4>Add Custom Event</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label>Select Date</label>
+                                            <input type="date" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Event Name</label>
+                                            <input type="text" class="form-control" placeholder="e.g., Company Holiday">
+                                        </div>
+                                        <button class="btn btn-primary btn-block">
+                                            <span class="material-symbols-outlined">add</span>
+                                            Add Event
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="sidebar-card">
+                                    <div class="card-header">
+                                        <h4>Display Options</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="checkbox-group">
+                                            <label class="checkbox-item">
+                                                <input type="checkbox" checked>
+                                                Show Paydays
+                                            </label>
+                                            <label class="checkbox-item">
+                                                <input type="checkbox" checked>
+                                                Show Cutoff Dates
+                                            </label>
+                                            <label class="checkbox-item">
+                                                <input type="checkbox" checked>
+                                                Show Custom Events
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="sidebar-card">
+                                    <div class="card-header">
+                                        <h4>Manage Payroll Days</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="help-text">Select a date on the calendar to manage its designation.</p>
+                                        <div class="button-group">
+                                            <button class="btn btn-success btn-sm">
+                                                <span class="material-symbols-outlined">payments</span>
+                                                Set as Payday
+                                            </button>
+                                            <button class="btn btn-warning btn-sm">
+                                                <span class="material-symbols-outlined">schedule</span>
+                                                Set as Cutoff
+                                            </button>
+                                            <button class="btn btn-danger btn-sm">
+                                                <span class="material-symbols-outlined">clear</span>
+                                                Clear Designation
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
